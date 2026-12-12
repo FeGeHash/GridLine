@@ -15,7 +15,7 @@ interface DriverDao {
     @Query("SELECT * FROM drivers WHERE season = :season AND isReserve = 1 ORDER BY familyName ASC")
     fun getReserveDriversBySeason(season: String): Flow<List<DriverEntity>>
 
-    @Query("SELECT * FROM drivers WHERE season = :season AND season < :minSeason ORDER BY familyName ASC")
+    @Query("SELECT * FROM drivers WHERE season < :minSeason ORDER BY familyName ASC")
     fun getPastDrivers(minSeason: String): Flow<List<DriverEntity>>
 
     @Query("SELECT * FROM drivers WHERE driverId = :driverId LIMIT 1")

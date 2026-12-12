@@ -86,6 +86,7 @@
     <string name="widget_championship_desc">Shows top 5 driver standings</string>
     <string name="widget_race_weekend">Race Weekend</string>
     <string name="widget_race_weekend_desc">Shows all sessions for the current race weekend</string>
+    <string name="widget_all_finishes_desc">Shows all race finishes for your favorite driver this season</string>
 
     <!-- Countdown -->
     <string name="days">d</string>

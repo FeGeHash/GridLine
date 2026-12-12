@@ -11,6 +11,6 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:updatePeriodMillis="1800000"
-    android:description="Shows all race finishes for your favorite driver this season"
+    android:description="@string/widget_all_finishes_desc"
     android:previewLayout="@layout/glance_default_loading_layout"
     android:initialLayout="@layout/glance_default_loading_layout" />

@@ -7,7 +7,6 @@ import com.gridline.app.data.local.entity.DriverResultEntity
 import com.gridline.app.data.remote.JolpicaApi
 import com.gridline.app.data.remote.dto.DriverDto
 import com.gridline.app.domain.model.Driver
-import com.gridline.app.domain.model.DriverCategory
 import com.gridline.app.domain.model.DriverRaceResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
