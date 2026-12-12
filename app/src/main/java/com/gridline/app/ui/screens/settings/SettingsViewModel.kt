@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.gridline.app.GridLineApplication
 import com.gridline.app.domain.model.Constructor
 import com.gridline.app.domain.model.Driver
+import com.gridline.app.widget.FavoriteDriverWidget
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -16,11 +18,11 @@ data class SettingsUiState(
     val favoriteConstructorName: String? = null,
     val raceReminderEnabled: Boolean = true,
     val qualifyingReminderEnabled: Boolean = false,
-    // Lists for picker dialogs
     val availableDrivers: List<Driver> = emptyList(),
     val availableTeams: List<Constructor> = emptyList()
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as GridLineApplication
     private val preferences = app.appModule.preferences
@@ -33,14 +35,69 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     init {
         viewModelScope.launch {
+            preferences.currentSeason
+                .flatMapLatest { season -> driverRepo.getDriversFlow(season) }
+                .collect { drivers ->
+                    _uiState.update { state ->
+                        val resolvedName = state.favoriteDriverId?.let { id ->
+                            drivers.firstOrNull { it.driverId == id }?.fullName ?: state.favoriteDriverName
+                        }
+                        state.copy(
+                            availableDrivers = drivers,
+                            favoriteDriverName = resolvedName
+                        )
+                    }
+                }
+        }
+        viewModelScope.launch {
             preferences.favoriteDriverId.collect { driverId ->
-                val name = driverId?.let { driverRepo.getDriverById(it)?.fullName }
+                val name = driverId?.let { id ->
+                    _uiState.value.availableDrivers.firstOrNull { it.driverId == id }?.fullName
+                        ?: driverRepo.getDriverById(id)?.fullName
+                }
                 _uiState.update { it.copy(favoriteDriverId = driverId, favoriteDriverName = name) }
             }
         }
         viewModelScope.launch {
+            preferences.currentSeason
+                .flatMapLatest { season ->
+                    combine(
+                        standingsRepo.getConstructorStandingsFlow(season),
+                        constructorRepo.getConstructorsFlow(season)
+                    ) { standings, constructors ->
+                        if (standings.isNotEmpty()) {
+                            standings.map { s ->
+                                Constructor(
+                                    constructorId = s.constructorId,
+                                    name = s.constructorName,
+                                    nationality = s.nationality,
+                                    position = s.position,
+                                    points = s.points
+                                )
+                            }
+                        } else {
+                            constructors
+                        }
+                    }
+                }
+                .collect { teams ->
+                    _uiState.update { state ->
+                        val resolvedName = state.favoriteConstructorId?.let { id ->
+                            teams.firstOrNull { it.constructorId == id }?.name ?: state.favoriteConstructorName
+                        }
+                        state.copy(
+                            availableTeams = teams,
+                            favoriteConstructorName = resolvedName
+                        )
+                    }
+                }
+        }
+        viewModelScope.launch {
             preferences.favoriteConstructorId.collect { constructorId ->
-                val name = constructorId?.let { constructorRepo.getConstructorById(it)?.name }
+                val name = constructorId?.let { id ->
+                    _uiState.value.availableTeams.firstOrNull { it.constructorId == id }?.name
+                        ?: constructorRepo.getConstructorById(id)?.name
+                }
                 _uiState.update { it.copy(favoriteConstructorId = constructorId, favoriteConstructorName = name) }
             }
         }
@@ -54,55 +111,43 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 _uiState.update { it.copy(qualifyingReminderEnabled = enabled) }
             }
         }
-        // Load available drivers
+        ensureOptionsLoaded()
+    }
+
+    private fun ensureOptionsLoaded() {
         viewModelScope.launch {
-            driverRepo.getDriversFlow().collect { drivers ->
-                _uiState.update { it.copy(availableDrivers = drivers) }
-            }
-        }
-        // Load available teams (prefer standings list, fallback to constructor list)
-        viewModelScope.launch {
-            standingsRepo.getConstructorStandingsFlow().collect { standings ->
-                val teams = standings.map { s ->
-                    Constructor(
-                        constructorId = s.constructorId,
-                        name = s.constructorName,
-                        nationality = s.nationality,
-                        position = s.position,
-                        points = s.points
-                    )
-                }
-                _uiState.update { it.copy(availableTeams = teams) }
-            }
-        }
-        // Fallback: if standings is empty, use constructor list
-        viewModelScope.launch {
-            constructorRepo.getConstructorsFlow().collect { constructors ->
-                _uiState.update { state ->
-                    if (state.availableTeams.isEmpty()) {
-                        state.copy(availableTeams = constructors)
-                    } else {
-                        state
-                    }
-                }
-            }
+            val season = preferences.currentSeason.first()
+            try {
+                driverRepo.refreshDrivers(season)
+            } catch (_: Exception) {}
+            try {
+                standingsRepo.refreshConstructorStandings(season)
+            } catch (_: Exception) {}
+            try {
+                constructorRepo.refreshConstructors(season)
+            } catch (_: Exception) {}
         }
     }
 
     fun setFavoriteDriver(driverId: String?) {
-        viewModelScope.launch { preferences.setFavoriteDriver(driverId) }
+        viewModelScope.launch {
+            preferences.setFavoriteDriver(driverId)
+            try {
+                FavoriteDriverWidget.updateAll(app)
+            } catch (_: Exception) {}
+        }
+    }
+
+    fun clearFavoriteDriver() {
+        setFavoriteDriver(null)
     }
 
     fun setFavoriteTeam(constructorId: String?) {
         viewModelScope.launch { preferences.setFavoriteConstructor(constructorId) }
     }
 
-    fun clearFavoriteDriver() {
-        viewModelScope.launch { preferences.setFavoriteDriver(null) }
-    }
-
     fun clearFavoriteTeam() {
-        viewModelScope.launch { preferences.setFavoriteConstructor(null) }
+        setFavoriteTeam(null)
     }
 
     fun setRaceReminder(enabled: Boolean) {

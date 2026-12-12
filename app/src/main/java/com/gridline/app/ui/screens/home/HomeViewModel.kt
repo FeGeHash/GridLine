@@ -74,13 +74,19 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         viewModelScope.launch {
-            // Observe favorite driver
-            val favoriteId = preferences.favoriteDriverId.first()
-            if (favoriteId != null) {
-                driverRepo.getDriverFlow(favoriteId).collect { driver ->
+            // Observe favorite driver reactively as preferences or DB change
+            @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+            preferences.favoriteDriverId
+                .flatMapLatest { favoriteId ->
+                    if (favoriteId != null) {
+                        driverRepo.getDriverFlow(favoriteId)
+                    } else {
+                        flowOf(null)
+                    }
+                }
+                .collect { driver ->
                     _uiState.update { it.copy(favoriteDriver = driver) }
                 }
-            }
         }
 
         viewModelScope.launch {

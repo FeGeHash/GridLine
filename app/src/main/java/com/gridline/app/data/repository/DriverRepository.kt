@@ -39,9 +39,10 @@ class DriverRepository(
             val drivers = driverResponse.MRData.DriverTable.Drivers
 
             // Get constructors to map driver->constructor
-            val constructorResponse = api.getConstructors(season)
-            val constructorMap = constructorResponse.MRData.ConstructorTable.Constructors
-                .associate { it.constructorId to it.name }
+            val constructorMap = try {
+                api.getConstructors(season).MRData.ConstructorTable.Constructors
+                    .associate { it.constructorId to it.name }
+            } catch (_: Exception) { emptyMap() }
 
             // For current season, try to get standings to find constructor associations
             val standingsResponse = try {

@@ -50,9 +50,9 @@ class NextRaceWidget : GlanceAppWidget() {
 }
 
 private val BgColor = Color(0xFF090909)
-private val AccentColor = Color(0xFFE10600)
-private val TextPrimary = Color.White
-private val TextSecondary = Color(0xFF929292)
+private val AccentColor = ColorProvider(Color(0xFFE10600), Color(0xFFE10600))
+private val TextPrimary = ColorProvider(Color.White, Color.White)
+private val TextSecondary = ColorProvider(Color(0xFF929292), Color(0xFF929292))
 
 @Composable
 private fun NextRaceContent(race: Race?) {
@@ -71,42 +71,42 @@ private fun NextRaceContent(race: Race?) {
             ) {
                 Text(
                     text = "No upcoming race",
-                    style = TextStyle(color = ColorProvider(TextSecondary), fontSize = 14.sp)
+                    style = TextStyle(color = TextSecondary, fontSize = 14.sp)
                 )
             }
         } else {
             Column(modifier = GlanceModifier.fillMaxSize()) {
                 Text(
                     text = "NEXT RACE",
-                    style = TextStyle(color = ColorProvider(AccentColor), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    style = TextStyle(color = AccentColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 )
                 Spacer(modifier = GlanceModifier.height(4.dp))
                 Text(
                     text = race.raceName,
-                    style = TextStyle(color = ColorProvider(TextPrimary), fontSize = 18.sp, fontWeight = FontWeight.Bold),
+                    style = TextStyle(color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold),
                     maxLines = 1
                 )
                 Text(
                     text = race.circuit.circuitName,
-                    style = TextStyle(color = ColorProvider(TextSecondary), fontSize = 12.sp),
+                    style = TextStyle(color = TextSecondary, fontSize = 12.sp),
                     maxLines = 1
                 )
                 Spacer(modifier = GlanceModifier.height(8.dp))
                 Text(
                     text = race.date.formatRaceDate(),
-                    style = TextStyle(color = ColorProvider(TextPrimary), fontSize = 12.sp)
+                    style = TextStyle(color = TextPrimary, fontSize = 12.sp)
                 )
                 Spacer(modifier = GlanceModifier.height(8.dp))
                 val countdown = calculateCountdown(race.date, race.time)
                 if (countdown != null) {
                     Text(
                         text = countdown,
-                        style = TextStyle(color = ColorProvider(AccentColor), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        style = TextStyle(color = AccentColor, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                     )
                 } else {
                     Text(
                         text = "Race started",
-                        style = TextStyle(color = ColorProvider(TextSecondary), fontSize = 14.sp)
+                        style = TextStyle(color = TextSecondary, fontSize = 14.sp)
                     )
                 }
             }

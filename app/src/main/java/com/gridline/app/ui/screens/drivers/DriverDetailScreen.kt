@@ -21,7 +21,7 @@ import com.gridline.app.GridLineApplication
 import com.gridline.app.domain.model.Driver
 import com.gridline.app.ui.components.*
 import com.gridline.app.ui.theme.*
-import kotlinx.coroutines.flow.first
+import com.gridline.app.widget.FavoriteDriverWidget
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,8 +40,9 @@ fun DriverDetailScreen(
 
     LaunchedEffect(driverId) {
         driver = driverRepo.getDriverById(driverId)
-        val favId = preferences.favoriteDriverId.first()
-        isFavorite = favId == driverId
+        preferences.favoriteDriverId.collect { favId ->
+            isFavorite = favId == driverId
+        }
     }
 
     Scaffold(
@@ -69,11 +70,12 @@ fun DriverDetailScreen(
                     scope.launch {
                         if (isFavorite) {
                             preferences.setFavoriteDriver(null)
-                            isFavorite = false
                         } else {
                             preferences.setFavoriteDriver(driverId)
-                            isFavorite = true
                         }
+                        try {
+                            FavoriteDriverWidget.updateAll(app)
+                        } catch (_: Exception) {}
                     }
                 }) {
                     Icon(

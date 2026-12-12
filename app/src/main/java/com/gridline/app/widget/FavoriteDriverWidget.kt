@@ -48,9 +48,9 @@ class FavoriteDriverWidget : GlanceAppWidget() {
 
 @Composable
 private fun FavoriteDriverContent(driver: Driver?) {
-    val w = ColorProvider(Color.White)
-    val r = ColorProvider(Color(0xFFE10600))
-    val g = ColorProvider(Color(0xFF929292))
+    val w = ColorProvider(Color.White, Color.White)
+    val r = ColorProvider(Color(0xFFE10600), Color(0xFFE10600))
+    val g = ColorProvider(Color(0xFF929292), Color(0xFF929292))
 
     Box(
         modifier = GlanceModifier

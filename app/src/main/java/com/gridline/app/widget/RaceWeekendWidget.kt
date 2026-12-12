@@ -51,9 +51,9 @@ class RaceWeekendWidget : GlanceAppWidget() {
 
 @Composable
 private fun RaceWeekendContent(race: Race?) {
-    val w = ColorProvider(Color.White)
-    val r = ColorProvider(Color(0xFFE10600))
-    val g = ColorProvider(Color(0xFF929292))
+    val w = ColorProvider(Color.White, Color.White)
+    val r = ColorProvider(Color(0xFFE10600), Color(0xFFE10600))
+    val g = ColorProvider(Color(0xFF929292), Color(0xFF929292))
 
     Box(
         modifier = GlanceModifier

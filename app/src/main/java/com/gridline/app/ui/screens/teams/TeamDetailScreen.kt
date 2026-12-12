@@ -7,8 +7,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,7 +20,6 @@ import com.gridline.app.domain.model.ConstructorStanding
 import com.gridline.app.ui.components.*
 import com.gridline.app.ui.theme.*
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,18 +28,14 @@ fun TeamDetailScreen(
     onBack: () -> Unit
 ) {
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as GridLineApplication
-    val preferences = app.appModule.preferences
-    val scope = rememberCoroutineScope()
-
     var constructor by remember { mutableStateOf<Constructor?>(null) }
     var standing by remember { mutableStateOf<ConstructorStanding?>(null) }
-    var isFavorite by remember { mutableStateOf(false) }
 
     LaunchedEffect(constructorId) {
         constructor = app.appModule.constructorRepository.getConstructorById(constructorId)
-        // Check if this team is the current favorite
-        val favId = preferences.favoriteConstructorId.first()
-        isFavorite = favId == constructorId
+        app.appModule.standingsRepository.getConstructorStandingsFlow().collect { standings ->
+            standing = standings.firstOrNull { it.constructorId == constructorId }
+        }
     }
 
     Scaffold(
@@ -56,30 +49,7 @@ fun TeamDetailScreen(
                 IconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = GridlineTextPrimary)
                 }
-                Text(
-                    "Team Profile",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = GridlineTextPrimary,
-                    modifier = Modifier.weight(1f)
-                )
-                // Favorite toggle button
-                IconButton(onClick = {
-                    scope.launch {
-                        if (isFavorite) {
-                            preferences.setFavoriteConstructor(null)
-                            isFavorite = false
-                        } else {
-                            preferences.setFavoriteConstructor(constructorId)
-                            isFavorite = true
-                        }
-                    }
-                }) {
-                    Icon(
-                        if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        contentDescription = if (isFavorite) "Remove from favorites" else "Set as favorite",
-                        tint = if (isFavorite) GridlineAccent else GridlineTextSecondary
-                    )
-                }
+                Text("Team Profile", style = MaterialTheme.typography.titleMedium, color = GridlineTextPrimary)
             }
         }
     ) { paddingValues ->
@@ -119,33 +89,6 @@ fun TeamDetailScreen(
                     }
                 }
 
-                // Favorite badge
-                if (isFavorite) {
-                    Row(
-                        modifier = Modifier
-                            .padding(horizontal = 16.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(GridlineAccent.copy(alpha = 0.15f))
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Default.Favorite,
-                            contentDescription = null,
-                            tint = GridlineAccent,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "Favorite Team",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = GridlineAccent,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(12.dp))
-                }
-
                 AccentBar(modifier = Modifier.padding(horizontal = 16.dp))
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -159,21 +102,6 @@ fun TeamDetailScreen(
                             StatColumn("Position", "${s.position}")
                             StatColumn("Points", "${s.points.toInt()}")
                             StatColumn("Wins", "${s.wins}")
-                        }
-                    }
-                } ?: run {
-                    GridLineCard {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 8.dp),
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Text(
-                                text = "Standings data not yet loaded",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = GridlineTextSecondary
-                            )
                         }
                     }
                 }
