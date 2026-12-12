@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.gridline.app.GridLineApplication
+import com.gridline.app.domain.model.Constructor
+import com.gridline.app.domain.model.Driver
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -13,7 +15,10 @@ data class SettingsUiState(
     val favoriteConstructorId: String? = null,
     val favoriteConstructorName: String? = null,
     val raceReminderEnabled: Boolean = true,
-    val qualifyingReminderEnabled: Boolean = false
+    val qualifyingReminderEnabled: Boolean = false,
+    // Lists for picker dialogs
+    val availableDrivers: List<Driver> = emptyList(),
+    val availableTeams: List<Constructor> = emptyList()
 )
 
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
@@ -21,6 +26,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private val preferences = app.appModule.preferences
     private val driverRepo = app.appModule.driverRepository
     private val constructorRepo = app.appModule.constructorRepository
+    private val standingsRepo = app.appModule.standingsRepository
 
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
@@ -48,6 +54,55 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 _uiState.update { it.copy(qualifyingReminderEnabled = enabled) }
             }
         }
+        // Load available drivers
+        viewModelScope.launch {
+            driverRepo.getDriversFlow().collect { drivers ->
+                _uiState.update { it.copy(availableDrivers = drivers) }
+            }
+        }
+        // Load available teams (prefer standings list, fallback to constructor list)
+        viewModelScope.launch {
+            standingsRepo.getConstructorStandingsFlow().collect { standings ->
+                val teams = standings.map { s ->
+                    Constructor(
+                        constructorId = s.constructorId,
+                        name = s.constructorName,
+                        nationality = s.nationality,
+                        position = s.position,
+                        points = s.points
+                    )
+                }
+                _uiState.update { it.copy(availableTeams = teams) }
+            }
+        }
+        // Fallback: if standings is empty, use constructor list
+        viewModelScope.launch {
+            constructorRepo.getConstructorsFlow().collect { constructors ->
+                _uiState.update { state ->
+                    if (state.availableTeams.isEmpty()) {
+                        state.copy(availableTeams = constructors)
+                    } else {
+                        state
+                    }
+                }
+            }
+        }
+    }
+
+    fun setFavoriteDriver(driverId: String?) {
+        viewModelScope.launch { preferences.setFavoriteDriver(driverId) }
+    }
+
+    fun setFavoriteTeam(constructorId: String?) {
+        viewModelScope.launch { preferences.setFavoriteConstructor(constructorId) }
+    }
+
+    fun clearFavoriteDriver() {
+        viewModelScope.launch { preferences.setFavoriteDriver(null) }
+    }
+
+    fun clearFavoriteTeam() {
+        viewModelScope.launch { preferences.setFavoriteConstructor(null) }
     }
 
     fun setRaceReminder(enabled: Boolean) {
