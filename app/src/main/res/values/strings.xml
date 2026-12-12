@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GRIDLINE</string>
+    <string name="tagline">YOUR RACE. YOUR GRID.</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_drivers">Drivers</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_standings">Standings</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Home Screen -->
+    <string name="next_race">Next Race</string>
+    <string name="favorite_driver">Favorite Driver</string>
+    <string name="championship">Championship</string>
+    <string name="upcoming_sessions">Upcoming Sessions</string>
+    <string name="no_favorite_driver">Select a favorite driver</string>
+
+    <!-- Drivers -->
+    <string name="drivers">Drivers</string>
+    <string name="driver_profile">Driver Profile</string>
+    <string name="set_favorite">Set as Favorite</string>
+    <string name="nationality">Nationality</string>
+    <string name="date_of_birth">Date of Birth</string>
+    <string name="team">Team</string>
+    <string name="number">Number</string>
+    <string name="points">Points</string>
+    <string name="position">Position</string>
+
+    <!-- Teams -->
+    <string name="teams">Teams</string>
+    <string name="team_profile">Team Profile</string>
+    <string name="constructor_points">Constructor Points</string>
+
+    <!-- Calendar -->
+    <string name="calendar">Calendar</string>
+    <string name="race_weekend">Race Weekend</string>
+    <string name="circuit">Circuit</string>
+    <string name="location">Location</string>
+    <string name="race_date">Race Date</string>
+    <string name="practice_1">Practice 1</string>
+    <string name="practice_2">Practice 2</string>
+    <string name="practice_3">Practice 3</string>
+    <string name="sprint_qualifying">Sprint Qualifying</string>
+    <string name="sprint">Sprint</string>
+    <string name="qualifying">Qualifying</string>
+    <string name="race">Race</string>
+
+    <!-- Standings -->
+    <string name="driver_standings">Driver Standings</string>
+    <string name="constructor_standings">Constructor Standings</string>
+
+    <!-- Widget Studio -->
+    <string name="widget_studio">Widget Studio</string>
+    <string name="background_color">Background Color</string>
+    <string name="accent_color">Accent Color</string>
+    <string name="text_color">Text Color</string>
+    <string name="layout">Layout</string>
+    <string name="corner_radius">Corner Radius</string>
+    <string name="widget_preview">Widget Preview</string>
+    <string name="save_configuration">Save Configuration</string>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="notifications">Notifications</string>
+    <string name="refresh_preferences">Refresh Preferences</string>
+    <string name="about">About</string>
+    <string name="version">Version</string>
+    <string name="premium">GRIDLINE Premium</string>
+
+    <!-- States -->
+    <string name="loading">Loading…</string>
+    <string name="error_loading">Failed to load data</string>
+    <string name="retry">Retry</string>
+    <string name="no_data">No data available</string>
+    <string name="offline">You are offline</string>
+    <string name="last_updated">Last updated: %s</string>
+
+    <!-- Widget Labels -->
+    <string name="widget_next_race">Next Race</string>
+    <string name="widget_next_race_desc">Shows the next upcoming race with countdown</string>
+    <string name="widget_favorite_driver">Favorite Driver</string>
+    <string name="widget_favorite_driver_desc">Shows your favorite driver standings</string>
+    <string name="widget_championship">Championship</string>
+    <string name="widget_championship_desc">Shows top 5 driver standings</string>
+    <string name="widget_race_weekend">Race Weekend</string>
+    <string name="widget_race_weekend_desc">Shows all sessions for the current race weekend</string>
+    <string name="widget_all_finishes_desc">Shows all race finishes for your favorite driver this season</string>
+
+    <!-- Countdown -->
+    <string name="days">d</string>
+    <string name="hours">h</string>
+    <string name="minutes">m</string>
+    <string name="race_starts_in">Race starts in</string>
+</resources>
