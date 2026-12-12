@@ -118,7 +118,8 @@ fun SettingsScreen(
 
     if (showDriverPicker) {
         DriverPickerDialog(
-            drivers = uiState.availableDrivers,
+            primaryDrivers = uiState.primaryDrivers,
+            reserveDrivers = uiState.reserveDrivers,
             selectedDriverId = uiState.favoriteDriverId,
             onDriverSelected = { driver ->
                 viewModel.setFavoriteDriver(driver.driverId)
@@ -151,25 +152,20 @@ fun SettingsScreen(
 
 @Composable
 private fun DriverPickerDialog(
-    drivers: List<Driver>,
+    primaryDrivers: List<Driver>,
+    reserveDrivers: List<Driver>,
     selectedDriverId: String?,
     onDriverSelected: (Driver) -> Unit,
     onClear: () -> Unit,
     onDismiss: () -> Unit
 ) {
     var searchQuery by remember { mutableStateOf("") }
-    val filteredDrivers = remember(drivers, searchQuery) {
-        if (searchQuery.isBlank()) {
-            drivers
-        } else {
-            val q = searchQuery.trim()
-            drivers.filter {
-                it.fullName.contains(q, ignoreCase = true) ||
-                    it.code?.contains(q, ignoreCase = true) == true ||
-                    it.constructorName?.contains(q, ignoreCase = true) == true ||
-                    it.permanentNumber?.contains(q, ignoreCase = true) == true
-            }
-        }
+    val allDrivers = primaryDrivers + reserveDrivers
+    val filteredPrimary = remember(primaryDrivers, searchQuery) {
+        if (searchQuery.isBlank()) primaryDrivers else primaryDrivers.filterMatches(searchQuery)
+    }
+    val filteredReserve = remember(reserveDrivers, searchQuery) {
+        if (searchQuery.isBlank()) reserveDrivers else reserveDrivers.filterMatches(searchQuery)
     }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -193,9 +189,9 @@ private fun DriverPickerDialog(
                             fontWeight = FontWeight.Bold,
                             color = GridlineTextPrimary
                         )
-                        if (drivers.isNotEmpty()) {
+                        if (allDrivers.isNotEmpty()) {
                             Text(
-                                text = "${filteredDrivers.size} of ${drivers.size} drivers",
+                                text = "${filteredPrimary.size + filteredReserve.size} of ${allDrivers.size} drivers",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = GridlineTextSecondary
                             )
@@ -235,7 +231,7 @@ private fun DriverPickerDialog(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                if (drivers.isEmpty()) {
+                if (allDrivers.isEmpty()) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -252,7 +248,7 @@ private fun DriverPickerDialog(
                         contentPadding = PaddingValues(vertical = 4.dp)
                     ) {
                         if (searchQuery.isBlank()) {
-                            item {
+                            item(key = "none_option") {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -274,8 +270,36 @@ private fun DriverPickerDialog(
                             }
                         }
 
-                        if (filteredDrivers.isEmpty()) {
-                            item {
+                        // Current Drivers section
+                        if (filteredPrimary.isNotEmpty()) {
+                            item(key = "current_header") {
+                                SectionHeader("Current Drivers")
+                            }
+                            items(filteredPrimary, key = { "p_${it.driverId}" }) { driver ->
+                                DriverPickerRow(
+                                    driver = driver,
+                                    isSelected = driver.driverId == selectedDriverId,
+                                    onClick = { onDriverSelected(driver) }
+                                )
+                            }
+                        }
+
+                        // Reserve Drivers section
+                        if (filteredReserve.isNotEmpty()) {
+                            item(key = "reserve_header") {
+                                SectionHeader("Reserve Drivers")
+                            }
+                            items(filteredReserve, key = { "r_${it.driverId}" }) { driver ->
+                                DriverPickerRow(
+                                    driver = driver,
+                                    isSelected = driver.driverId == selectedDriverId,
+                                    onClick = { onDriverSelected(driver) }
+                                )
+                            }
+                        }
+
+                        if (filteredPrimary.isEmpty() && filteredReserve.isEmpty()) {
+                            item(key = "no_results") {
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -285,54 +309,79 @@ private fun DriverPickerDialog(
                                     Text("No matching drivers", color = GridlineTextSecondary)
                                 }
                             }
-                        } else {
-                            items(filteredDrivers, key = { it.driverId }) { driver ->
-                                val isSelected = driver.driverId == selectedDriverId
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { onDriverSelected(driver) }
-                                        .padding(vertical = 12.dp, horizontal = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    if (driver.constructorId != null) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(10.dp)
-                                                .clip(CircleShape)
-                                                .background(getTeamColor(driver.constructorId))
-                                        )
-                                        Spacer(modifier = Modifier.width(10.dp))
-                                    }
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = driver.fullName,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                            color = if (isSelected) GridlineAccent else GridlineTextPrimary
-                                        )
-                                        val subtitle = listOfNotNull(
-                                            driver.permanentNumber?.let { "#$it" },
-                                            driver.constructorName
-                                        ).joinToString(" · ")
-                                        if (subtitle.isNotEmpty()) {
-                                            Text(
-                                                text = subtitle,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = GridlineTextSecondary
-                                            )
-                                        }
-                                    }
-                                    if (isSelected) {
-                                        Icon(Icons.Default.Check, "Selected", tint = GridlineAccent)
-                                    }
-                                }
-                            }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DriverPickerRow(
+    driver: Driver,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 12.dp, horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (driver.constructorId != null) {
+            Box(
+                modifier = Modifier
+                    .size(10.dp)
+                    .clip(CircleShape)
+                    .background(getTeamColor(driver.constructorId))
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = driver.fullName,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                color = if (isSelected) GridlineAccent else GridlineTextPrimary
+            )
+            val subtitle = listOfNotNull(
+                driver.permanentNumber?.let { "#$it" },
+                driver.constructorName
+            ).joinToString(" · ")
+            if (subtitle.isNotEmpty()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = GridlineTextSecondary
+                )
+            }
+        }
+        if (isSelected) {
+            Icon(Icons.Default.Check, "Selected", tint = GridlineAccent)
+        }
+    }
+}
+
+@Composable
+private fun SectionHeader(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        color = GridlineAccent,
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
+    )
+}
+
+private fun List<Driver>.filterMatches(query: String): List<Driver> {
+    val q = query.trim()
+    return filter {
+        it.fullName.contains(q, ignoreCase = true) ||
+            it.code?.contains(q, ignoreCase = true) == true ||
+            it.constructorName?.contains(q, ignoreCase = true) == true ||
+            it.permanentNumber?.contains(q, ignoreCase = true) == true
     }
 }
 

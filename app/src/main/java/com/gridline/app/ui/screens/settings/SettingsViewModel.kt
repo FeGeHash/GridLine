@@ -19,6 +19,8 @@ data class SettingsUiState(
     val raceReminderEnabled: Boolean = true,
     val qualifyingReminderEnabled: Boolean = false,
     val availableDrivers: List<Driver> = emptyList(),
+    val primaryDrivers: List<Driver> = emptyList(),
+    val reserveDrivers: List<Driver> = emptyList(),
     val availableTeams: List<Constructor> = emptyList()
 )
 
@@ -44,6 +46,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                         }
                         state.copy(
                             availableDrivers = drivers,
+                            primaryDrivers = drivers.filter { it.hasStandings },
+                            reserveDrivers = drivers.filter { !it.hasStandings },
                             favoriteDriverName = resolvedName
                         )
                     }

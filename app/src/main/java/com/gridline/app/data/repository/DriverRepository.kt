@@ -223,7 +223,8 @@ private fun DriverEntity.toDomain(): Driver {
         dateOfBirth = dateOfBirth,
         nationality = nationality,
         constructorId = constructorId,
-        constructorName = constructorName
+        constructorName = constructorName,
+        hasStandings = hasStandings
     )
 }
 

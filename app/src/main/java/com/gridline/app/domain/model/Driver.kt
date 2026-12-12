@@ -13,6 +13,7 @@ data class Driver(
     val nationality: String?,
     val constructorId: String? = null,
     val constructorName: String? = null,
+    val hasStandings: Boolean = false,
     // Standings info
     val position: Int? = null,
     val points: Double? = null
