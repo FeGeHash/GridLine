@@ -9,7 +9,6 @@ import com.gridline.app.worker.WidgetUpdateWorker
 
 /**
  * Manual dependency injection container.
- * Avoids Hilt/Koin overhead for a solo-dev project.
  * All dependencies are lazy singletons.
  */
 class AppModule(private val context: Context) {
@@ -24,7 +23,7 @@ class AppModule(private val context: Context) {
     }
 
     val driverRepository: DriverRepository by lazy {
-        DriverRepository(api, database.driverDao())
+        DriverRepository(api, database.driverDao(), database.driverResultDao())
     }
 
     val constructorRepository: ConstructorRepository by lazy {

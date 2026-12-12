@@ -9,6 +9,15 @@ interface DriverDao {
     @Query("SELECT * FROM drivers WHERE season = :season ORDER BY familyName ASC")
     fun getDriversBySeason(season: String): Flow<List<DriverEntity>>
 
+    @Query("SELECT * FROM drivers WHERE season = :season AND hasStandings = 1 ORDER BY familyName ASC")
+    fun getPrimaryDriversBySeason(season: String): Flow<List<DriverEntity>>
+
+    @Query("SELECT * FROM drivers WHERE season = :season AND isReserve = 1 ORDER BY familyName ASC")
+    fun getReserveDriversBySeason(season: String): Flow<List<DriverEntity>>
+
+    @Query("SELECT * FROM drivers WHERE season = :season AND season < :minSeason ORDER BY familyName ASC")
+    fun getPastDrivers(minSeason: String): Flow<List<DriverEntity>>
+
     @Query("SELECT * FROM drivers WHERE driverId = :driverId LIMIT 1")
     suspend fun getDriverById(driverId: String): DriverEntity?
 
@@ -83,4 +92,19 @@ interface StandingsDao {
 
     @Query("SELECT COUNT(*) FROM driver_standings WHERE season = :season")
     suspend fun getDriverStandingsCount(season: String): Int
+}
+
+@Dao
+interface DriverResultDao {
+    @Query("SELECT * FROM driver_results WHERE driverId = :driverId AND season = :season ORDER BY round ASC")
+    fun getResultsByDriverAndSeason(driverId: String, season: String): Flow<List<DriverResultEntity>>
+
+    @Query("SELECT * FROM driver_results WHERE driverId = :driverId AND season = :season ORDER BY round ASC")
+    suspend fun getResultsSync(driverId: String, season: String): List<DriverResultEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(results: List<DriverResultEntity>)
+
+    @Query("DELETE FROM driver_results WHERE driverId = :driverId AND season = :season")
+    suspend fun deleteByDriverAndSeason(driverId: String, season: String)
 }

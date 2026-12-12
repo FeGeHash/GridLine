@@ -9,37 +9,6 @@ import com.gridline.app.domain.model.*
  */
 object Mappers {
 
-    // === Driver ===
-    fun DriverDto.toEntity(season: String, constructorId: String? = null, constructorName: String? = null, lastUpdated: Long = System.currentTimeMillis()): DriverEntity {
-        return DriverEntity(
-            driverId = driverId,
-            permanentNumber = permanentNumber,
-            code = code,
-            givenName = givenName,
-            familyName = familyName,
-            dateOfBirth = dateOfBirth,
-            nationality = nationality,
-            constructorId = constructorId,
-            constructorName = constructorName,
-            season = season,
-            lastUpdated = lastUpdated
-        )
-    }
-
-    fun DriverEntity.toDomain(): Driver {
-        return Driver(
-            driverId = driverId,
-            permanentNumber = permanentNumber,
-            code = code,
-            givenName = givenName,
-            familyName = familyName,
-            dateOfBirth = dateOfBirth,
-            nationality = nationality,
-            constructorId = constructorId,
-            constructorName = constructorName
-        )
-    }
-
     // === Constructor ===
     fun ConstructorDto.toEntity(season: String, lastUpdated: Long = System.currentTimeMillis()): ConstructorEntity {
         return ConstructorEntity(
@@ -92,31 +61,24 @@ object Mappers {
     fun RaceEntity.toDomain(): Race {
         val sessions = mutableListOf<Session>()
 
-        // Sprint qualifying
         if (sprintQualifyingDate != null) {
             sessions.add(Session(SessionType.SPRINT_QUALIFYING, sprintQualifyingDate, sprintQualifyingTime))
         }
-        // FP1
         if (fp1Date != null) {
             sessions.add(Session(SessionType.PRACTICE_1, fp1Date, fp1Time))
         }
-        // FP2
         if (fp2Date != null) {
             sessions.add(Session(SessionType.PRACTICE_2, fp2Date, fp2Time))
         }
-        // Sprint
         if (sprintDate != null) {
             sessions.add(Session(SessionType.SPRINT, sprintDate, sprintTime))
         }
-        // FP3
         if (fp3Date != null) {
             sessions.add(Session(SessionType.PRACTICE_3, fp3Date, fp3Time))
         }
-        // Qualifying
         if (qualifyingDate != null) {
             sessions.add(Session(SessionType.QUALIFYING, qualifyingDate, qualifyingTime))
         }
-        // Race
         sessions.add(Session(SessionType.RACE, date, time))
 
         return Race(

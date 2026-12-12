@@ -59,7 +59,6 @@ fun WidgetStudioScreen(
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
         ) {
-            // Widget type selector
             Text(
                 text = "SELECT WIDGET",
                 style = MaterialTheme.typography.labelMedium,
@@ -69,7 +68,8 @@ fun WidgetStudioScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 16.dp)
+                    .verticalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 WidgetType.entries.forEach { widget ->
@@ -87,7 +87,6 @@ fun WidgetStudioScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Widget preview
             Text(
                 text = "PREVIEW",
                 style = MaterialTheme.typography.labelMedium,
@@ -105,16 +104,24 @@ fun WidgetStudioScreen(
                     .padding(16.dp),
                 contentAlignment = Alignment.Center
             ) {
-                WidgetPreviewContent(
-                    widgetType = selectedWidget,
-                    accentColorHex = accentColor,
-                    textColorHex = textColor
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = selectedWidget.displayName,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(android.graphics.Color.parseColor(textColor))
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Preview",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(android.graphics.Color.parseColor(accentColor))
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Customization options
             Text(
                 text = "CUSTOMIZE",
                 style = MaterialTheme.typography.labelMedium,
@@ -122,28 +129,10 @@ fun WidgetStudioScreen(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
 
-            // Background Color
-            ColorPickerRow(
-                label = "Background",
-                selectedColor = bgColor,
-                onColorSelected = { viewModel.setBgColor(it) }
-            )
+            ColorPickerRow(label = "Background", selectedColor = bgColor, onColorSelected = { viewModel.setBgColor(it) })
+            ColorPickerRow(label = "Accent", selectedColor = accentColor, onColorSelected = { viewModel.setAccentColor(it) })
+            ColorPickerRow(label = "Text", selectedColor = textColor, onColorSelected = { viewModel.setTextColor(it) })
 
-            // Accent Color
-            ColorPickerRow(
-                label = "Accent",
-                selectedColor = accentColor,
-                onColorSelected = { viewModel.setAccentColor(it) }
-            )
-
-            // Text Color
-            ColorPickerRow(
-                label = "Text",
-                selectedColor = textColor,
-                onColorSelected = { viewModel.setTextColor(it) }
-            )
-
-            // Corner Radius
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -159,15 +148,11 @@ fun WidgetStudioScreen(
                 onValueChange = { viewModel.setCornerRadius(it.toInt()) },
                 valueRange = 0f..32f,
                 modifier = Modifier.padding(horizontal = 16.dp),
-                colors = SliderDefaults.colors(
-                    thumbColor = GridlineAccent,
-                    activeTrackColor = GridlineAccent
-                )
+                colors = SliderDefaults.colors(thumbColor = GridlineAccent, activeTrackColor = GridlineAccent)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Save button
             Button(
                 onClick = {
                     viewModel.saveConfiguration()
@@ -188,36 +173,7 @@ fun WidgetStudioScreen(
 }
 
 @Composable
-private fun WidgetPreviewContent(
-    widgetType: WidgetType,
-    accentColorHex: String,
-    textColorHex: String
-) {
-    val accent = try { Color(android.graphics.Color.parseColor(accentColorHex)) } catch (e: Exception) { GridlineAccent }
-    val textCol = try { Color(android.graphics.Color.parseColor(textColorHex)) } catch (e: Exception) { GridlineTextPrimary }
-
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = widgetType.displayName,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = textCol
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Preview",
-            style = MaterialTheme.typography.bodySmall,
-            color = accent
-        )
-    }
-}
-
-@Composable
-private fun ColorPickerRow(
-    label: String,
-    selectedColor: String,
-    onColorSelected: (String) -> Unit
-) {
+private fun ColorPickerRow(label: String, selectedColor: String, onColorSelected: (String) -> Unit) {
     val presetColors = listOf(
         "#090909" to "Dark",
         "#151515" to "Gray",
@@ -233,15 +189,14 @@ private fun ColorPickerRow(
         Text(label, style = MaterialTheme.typography.bodyMedium, color = GridlineTextPrimary)
         Spacer(modifier = Modifier.height(4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            presetColors.forEach { (hex, name) ->
+            presetColors.forEach { (hex, _) ->
                 Box(
                     modifier = Modifier
                         .size(32.dp)
                         .clip(RoundedCornerShape(50))
                         .background(Color(android.graphics.Color.parseColor(hex)))
                         .then(
-                            if (hex == selectedColor)
-                                Modifier.border(2.dp, GridlineAccent, RoundedCornerShape(50))
+                            if (hex == selectedColor) Modifier.border(2.dp, GridlineAccent, RoundedCornerShape(50))
                             else Modifier
                         )
                         .clickable { onColorSelected(hex) }

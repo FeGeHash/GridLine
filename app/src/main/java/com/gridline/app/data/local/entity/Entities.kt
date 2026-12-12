@@ -18,6 +18,8 @@ data class DriverEntity(
     val constructorId: String?,
     val constructorName: String?,
     val season: String,
+    val isReserve: Boolean = false,
+    val hasStandings: Boolean = false,
     val lastUpdated: Long
 )
 
@@ -50,7 +52,6 @@ data class RaceEntity(
     val lng: Double?,
     val date: String,
     val time: String?,
-    // Session times stored as JSON-like strings
     val fp1Date: String?, val fp1Time: String?,
     val fp2Date: String?, val fp2Time: String?,
     val fp3Date: String?, val fp3Time: String?,
@@ -94,5 +95,27 @@ data class ConstructorStandingEntity(
     val points: Double,
     val wins: Int,
     val season: String,
+    val lastUpdated: Long
+)
+
+/**
+ * Cached driver race result for current season.
+ */
+@Entity(tableName = "driver_results")
+data class DriverResultEntity(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val driverId: String,
+    val season: String,
+    val round: Int,
+    val raceName: String,
+    val circuitName: String,
+    val circuitLocation: String,
+    val date: String,
+    val position: Int?,
+    val positionText: String?,
+    val points: Double?,
+    val grid: Int?,
+    val status: String?,
+    val constructorName: String?,
     val lastUpdated: Long
 )

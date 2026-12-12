@@ -10,7 +10,6 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Coordinates background data refresh and widget updates.
- * Uses WorkManager for reliable background execution.
  */
 class WidgetUpdateWorker(
     private val context: Context,
@@ -20,9 +19,6 @@ class WidgetUpdateWorker(
     private val preferences: UserPreferences
 ) {
 
-    /**
-     * Performs a full data refresh from API.
-     */
     suspend fun refreshAllData(): Result<Unit> {
         val season = preferences.currentSeason.first()
         val results = listOf(
@@ -42,6 +38,7 @@ class WidgetUpdateWorker(
         FavoriteDriverWidget.updateAll(context)
         ChampionshipWidget.updateAll(context)
         RaceWeekendWidget.updateAll(context)
+        AllFinishesWidget.updateAll(context)
 
         preferences.setLastRefreshTime(System.currentTimeMillis())
         return Result.success(Unit)
@@ -51,9 +48,6 @@ class WidgetUpdateWorker(
         private const val WORK_NAME_PERIODIC = "gridline_periodic_refresh"
         private const val WORK_NAME_ONETIME = "gridline_one_time_refresh"
 
-        /**
-         * Schedules periodic data refresh every 30 minutes.
-         */
         fun schedulePeriodicUpdate(context: Context) {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -71,9 +65,6 @@ class WidgetUpdateWorker(
             )
         }
 
-        /**
-         * Enqueues a one-time immediate refresh.
-         */
         fun enqueueOneTimeRefresh(context: Context) {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -92,9 +83,6 @@ class WidgetUpdateWorker(
     }
 }
 
-/**
- * WorkManager worker that performs data refresh.
- */
 class RefreshWorker(
     context: Context,
     params: WorkerParameters

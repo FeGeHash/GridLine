@@ -13,9 +13,10 @@ import com.gridline.app.data.local.entity.*
         ConstructorEntity::class,
         RaceEntity::class,
         DriverStandingEntity::class,
-        ConstructorStandingEntity::class
+        ConstructorStandingEntity::class,
+        DriverResultEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -23,6 +24,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun constructorDao(): ConstructorDao
     abstract fun raceDao(): RaceDao
     abstract fun standingsDao(): StandingsDao
+    abstract fun driverResultDao(): DriverResultDao
 
     companion object {
         @Volatile

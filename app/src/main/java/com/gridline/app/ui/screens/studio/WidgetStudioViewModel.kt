@@ -8,9 +8,6 @@ import com.gridline.app.data.preferences.UserPreferences
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-/**
- * ViewModel for Widget Studio - manages widget customization state.
- */
 class WidgetStudioViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as GridLineApplication
     val preferences: UserPreferences = app.appModule.preferences
@@ -18,7 +15,6 @@ class WidgetStudioViewModel(application: Application) : AndroidViewModel(applica
     private val _selectedWidget = MutableStateFlow(WidgetType.NEXT_RACE)
     val selectedWidget: StateFlow<WidgetType> = _selectedWidget.asStateFlow()
 
-    // Customization state
     private val _bgColor = MutableStateFlow("#090909")
     val bgColor: StateFlow<String> = _bgColor.asStateFlow()
 
@@ -63,6 +59,12 @@ class WidgetStudioViewModel(application: Application) : AndroidViewModel(applica
                     _textColor.value = preferences.getWidgetPref(UserPreferences.RW_TEXT_COLOR).first() ?: "#FFFFFF"
                     _cornerRadius.value = preferences.getIntWidgetPref(UserPreferences.RW_CORNER_RADIUS).first() ?: 16
                 }
+                WidgetType.ALL_FINISHES -> {
+                    _bgColor.value = "#090909"
+                    _accentColor.value = "#E10600"
+                    _textColor.value = "#FFFFFF"
+                    _cornerRadius.value = 16
+                }
             }
         }
     }
@@ -100,6 +102,7 @@ class WidgetStudioViewModel(application: Application) : AndroidViewModel(applica
                     preferences.setStringPref(UserPreferences.RW_TEXT_COLOR, _textColor.value)
                     preferences.setIntPref(UserPreferences.RW_CORNER_RADIUS, _cornerRadius.value)
                 }
+                WidgetType.ALL_FINISHES -> {}
             }
         }
     }
@@ -109,5 +112,6 @@ enum class WidgetType(val displayName: String) {
     NEXT_RACE("Next Race"),
     FAVORITE_DRIVER("Favorite Driver"),
     CHAMPIONSHIP("Championship"),
-    RACE_WEEKEND("Race Weekend")
+    RACE_WEEKEND("Race Weekend"),
+    ALL_FINISHES("All Finishes")
 }

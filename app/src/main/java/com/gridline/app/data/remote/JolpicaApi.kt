@@ -86,6 +86,17 @@ interface JolpicaApi {
         @Query("limit") limit: Int = 100
     ): RaceResponse
 
+    /**
+     * Get all race results for a driver in a season.
+     * Used for "all finishes" widget and driver stats.
+     */
+    @GET("{season}/drivers/{driverId}/results.json")
+    suspend fun getDriverSeasonResults(
+        @Path("season") season: String,
+        @Path("driverId") driverId: String,
+        @Query("limit") limit: Int = 100
+    ): RaceResponse
+
     companion object {
         const val BASE_URL = "https://api.jolpi.ca/ergast/f1/"
     }
