@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.gridline.app.GridLineApplication
 import com.gridline.app.domain.model.*
+import com.gridline.app.ui.theme.AppTheme
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -24,6 +25,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val driverRepo = app.appModule.driverRepository
     private val standingsRepo = app.appModule.standingsRepository
     private val preferences = app.appModule.preferences
+
+    val theme: Flow<AppTheme> = preferences.appTheme
 
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()

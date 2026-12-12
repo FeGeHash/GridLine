@@ -171,7 +171,8 @@ fun GridLineCard(
 fun CountdownDisplay(
     targetDate: String,
     targetTime: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    theme: AppTheme = LocalAppTheme.current
 ) {
     var countdown by remember { mutableStateOf(calculateCountdown(targetDate, targetTime)) }
 

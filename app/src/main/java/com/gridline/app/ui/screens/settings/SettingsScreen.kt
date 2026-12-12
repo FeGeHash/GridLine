@@ -1,10 +1,9 @@
 package com.gridline.app.ui.screens.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,18 +11,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.gridline.app.domain.model.Constructor
-import com.gridline.app.domain.model.Driver
 import com.gridline.app.ui.components.AccentBar
 import com.gridline.app.ui.theme.*
 
@@ -33,7 +29,8 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-
+    val currentTheme by viewModel.currentTheme.collectAsState(initial = AppTheme.CARBON)
+    var showThemePicker by remember { mutableStateOf(false) }
     var showDriverPicker by remember { mutableStateOf(false) }
     var showTeamPicker by remember { mutableStateOf(false) }
 
@@ -41,6 +38,7 @@ fun SettingsScreen(
         Text(
             text = "Settings",
             style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
             color = GridlineTextPrimary,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
         )
@@ -52,7 +50,18 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(vertical = 8.dp)
         ) {
-            // Favorites Section
+            // Appearance Section
+            SettingsSectionHeader("Appearance")
+
+            SettingsItem(
+                title = "Theme",
+                subtitle = currentTheme.displayName,
+                onClick = { showThemePicker = true }
+            )
+
+            HorizontalDivider(color = GridlineBorder, modifier = Modifier.padding(vertical = 8.dp))
+
+            // Favorites
             SettingsSectionHeader("Favorites")
 
             SettingsItem(
@@ -69,7 +78,7 @@ fun SettingsScreen(
 
             HorizontalDivider(color = GridlineBorder, modifier = Modifier.padding(vertical = 8.dp))
 
-            // Widget Studio
+            // Widgets
             SettingsSectionHeader("Widgets")
 
             SettingsItem(
@@ -116,10 +125,22 @@ fun SettingsScreen(
         }
     }
 
+    // Theme Picker Dialog
+    if (showThemePicker) {
+        ThemePickerDialog(
+            selectedTheme = currentTheme,
+            onThemeSelected = { theme ->
+                viewModel.setTheme(theme)
+                showThemePicker = false
+            },
+            onDismiss = { showThemePicker = false }
+        )
+    }
+
+    // Driver Picker Dialog
     if (showDriverPicker) {
         DriverPickerDialog(
-            primaryDrivers = uiState.primaryDrivers,
-            reserveDrivers = uiState.reserveDrivers,
+            drivers = uiState.availableDrivers,
             selectedDriverId = uiState.favoriteDriverId,
             onDriverSelected = { driver ->
                 viewModel.setFavoriteDriver(driver.driverId)
@@ -133,6 +154,7 @@ fun SettingsScreen(
         )
     }
 
+    // Team Picker Dialog
     if (showTeamPicker) {
         TeamPickerDialog(
             teams = uiState.availableTeams,
@@ -151,246 +173,9 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun DriverPickerDialog(
-    primaryDrivers: List<Driver>,
-    reserveDrivers: List<Driver>,
-    selectedDriverId: String?,
-    onDriverSelected: (Driver) -> Unit,
-    onClear: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    var searchQuery by remember { mutableStateOf("") }
-    val allDrivers = primaryDrivers + reserveDrivers
-    val filteredPrimary = remember(primaryDrivers, searchQuery) {
-        if (searchQuery.isBlank()) primaryDrivers else primaryDrivers.filterMatches(searchQuery)
-    }
-    val filteredReserve = remember(reserveDrivers, searchQuery) {
-        if (searchQuery.isBlank()) reserveDrivers else reserveDrivers.filterMatches(searchQuery)
-    }
-
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(0.8f),
-            shape = RoundedCornerShape(16.dp),
-            color = GridlineBackgroundSecondary
-        ) {
-            Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Select Favorite Driver",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = GridlineTextPrimary
-                        )
-                        if (allDrivers.isNotEmpty()) {
-                            Text(
-                                text = "${filteredPrimary.size + filteredReserve.size} of ${allDrivers.size} drivers",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = GridlineTextSecondary
-                            )
-                        }
-                    }
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, "Close", tint = GridlineTextSecondary)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Search drivers…", color = GridlineTextTertiary) },
-                    leadingIcon = {
-                        Icon(Icons.Default.Search, contentDescription = null, tint = GridlineTextSecondary)
-                    },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear search", tint = GridlineTextSecondary)
-                            }
-                        }
-                    },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = GridlineAccent,
-                        unfocusedBorderColor = GridlineBorder,
-                        cursorColor = GridlineAccent,
-                        focusedTextColor = GridlineTextPrimary,
-                        unfocusedTextColor = GridlineTextPrimary
-                    ),
-                    singleLine = true
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                if (allDrivers.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("No drivers loaded yet", color = GridlineTextSecondary)
-                    }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentPadding = PaddingValues(vertical = 4.dp)
-                    ) {
-                        if (searchQuery.isBlank()) {
-                            item(key = "none_option") {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { onClear() }
-                                        .padding(vertical = 12.dp, horizontal = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "None",
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = GridlineTextSecondary,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    if (selectedDriverId == null) {
-                                        Icon(Icons.Default.Check, "Selected", tint = GridlineAccent)
-                                    }
-                                }
-                                HorizontalDivider(color = GridlineBorder.copy(alpha = 0.4f))
-                            }
-                        }
-
-                        // Current Drivers section
-                        if (filteredPrimary.isNotEmpty()) {
-                            item(key = "current_header") {
-                                SectionHeader("Current Drivers")
-                            }
-                            items(filteredPrimary, key = { "p_${it.driverId}" }) { driver ->
-                                DriverPickerRow(
-                                    driver = driver,
-                                    isSelected = driver.driverId == selectedDriverId,
-                                    onClick = { onDriverSelected(driver) }
-                                )
-                            }
-                        }
-
-                        // Reserve Drivers section
-                        if (filteredReserve.isNotEmpty()) {
-                            item(key = "reserve_header") {
-                                SectionHeader("Reserve Drivers")
-                            }
-                            items(filteredReserve, key = { "r_${it.driverId}" }) { driver ->
-                                DriverPickerRow(
-                                    driver = driver,
-                                    isSelected = driver.driverId == selectedDriverId,
-                                    onClick = { onDriverSelected(driver) }
-                                )
-                            }
-                        }
-
-                        if (filteredPrimary.isEmpty() && filteredReserve.isEmpty()) {
-                            item(key = "no_results") {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 24.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text("No matching drivers", color = GridlineTextSecondary)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DriverPickerRow(
-    driver: Driver,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 12.dp, horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (driver.constructorId != null) {
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .clip(CircleShape)
-                    .background(getTeamColor(driver.constructorId))
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = driver.fullName,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                color = if (isSelected) GridlineAccent else GridlineTextPrimary
-            )
-            val subtitle = listOfNotNull(
-                driver.permanentNumber?.let { "#$it" },
-                driver.constructorName
-            ).joinToString(" · ")
-            if (subtitle.isNotEmpty()) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = GridlineTextSecondary
-                )
-            }
-        }
-        if (isSelected) {
-            Icon(Icons.Default.Check, "Selected", tint = GridlineAccent)
-        }
-    }
-}
-
-@Composable
-private fun SectionHeader(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.Bold,
-        color = GridlineAccent,
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
-    )
-}
-
-private fun List<Driver>.filterMatches(query: String): List<Driver> {
-    val q = query.trim()
-    return filter {
-        it.fullName.contains(q, ignoreCase = true) ||
-            it.code?.contains(q, ignoreCase = true) == true ||
-            it.constructorName?.contains(q, ignoreCase = true) == true ||
-            it.permanentNumber?.contains(q, ignoreCase = true) == true
-    }
-}
-
-@Composable
-private fun TeamPickerDialog(
-    teams: List<Constructor>,
-    selectedTeamId: String?,
-    onTeamSelected: (Constructor) -> Unit,
-    onClear: () -> Unit,
+private fun ThemePickerDialog(
+    selectedTheme: AppTheme,
+    onThemeSelected: (AppTheme) -> Unit,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
@@ -403,7 +188,7 @@ private fun TeamPickerDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Select Favorite Team",
+                    text = "Select Theme",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = GridlineTextPrimary
@@ -414,76 +199,40 @@ private fun TeamPickerDialog(
             }
         },
         text = {
-            if (teams.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(120.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("No teams loaded yet", color = GridlineTextSecondary)
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 400.dp),
-                    contentPadding = PaddingValues(vertical = 4.dp)
-                ) {
-                    item {
-                        Row(
+            Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                AppTheme.entries.forEach { theme ->
+                    val isSelected = theme == selectedTheme
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onThemeSelected(theme) }
+                            .padding(vertical = 12.dp, horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Theme color preview
+                        Box(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onClear() }
-                                .padding(vertical = 12.dp, horizontal = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .background(theme.accentPrimary)
+                                .border(2.dp, if (isSelected) GridlineTextPrimary else Color.Transparent, CircleShape)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "None",
+                                text = theme.displayName,
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = GridlineTextSecondary,
-                                modifier = Modifier.weight(1f)
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                color = if (isSelected) theme.accentPrimary else GridlineTextPrimary
                             )
-                            if (selectedTeamId == null) {
-                                Icon(Icons.Default.Check, "Selected", tint = GridlineAccent)
-                            }
+                            Text(
+                                text = theme.description,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = GridlineTextSecondary
+                            )
                         }
-                    }
-
-                    items(teams, key = { it.constructorId }) { team ->
-                        val isSelected = team.constructorId == selectedTeamId
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onTeamSelected(team) }
-                                .padding(vertical = 12.dp, horizontal = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(12.dp)
-                                    .clip(RoundedCornerShape(3.dp))
-                                    .background(getTeamColor(team.constructorId))
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = team.name,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (isSelected) GridlineAccent else GridlineTextPrimary
-                                )
-                                team.nationality?.let {
-                                    Text(
-                                        text = it,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = GridlineTextSecondary
-                                    )
-                                }
-                            }
-                            if (isSelected) {
-                                Icon(Icons.Default.Check, "Selected", tint = GridlineAccent)
-                            }
+                        if (isSelected) {
+                            Icon(Icons.Default.Check, "Selected", tint = theme.accentPrimary)
                         }
                     }
                 }
@@ -520,18 +269,7 @@ private fun SettingsItem(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(text = title, style = MaterialTheme.typography.bodyLarge, color = GridlineTextPrimary)
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (onClick != null) GridlineAccent else GridlineTextSecondary
-            )
-        }
-        if (onClick != null) {
-            Text(
-                text = "›",
-                style = MaterialTheme.typography.titleLarge,
-                color = GridlineAccent
-            )
+            Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = GridlineTextSecondary)
         }
     }
 }
@@ -564,4 +302,194 @@ private fun SwitchSettingItem(
             )
         )
     }
+}
+
+@Composable
+private fun DriverPickerDialog(
+    drivers: List<Driver>,
+    selectedDriverId: String?,
+    onDriverSelected: (Driver) -> Unit,
+    onClear: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = GridlineBackgroundSecondary,
+        title = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Select Favorite Driver",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = GridlineTextPrimary
+                )
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Default.Close, "Close", tint = GridlineTextSecondary)
+                }
+            }
+        },
+        text = {
+            Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                // None option
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onClear() }
+                        .padding(vertical = 12.dp, horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "None",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = GridlineTextSecondary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (selectedDriverId == null) {
+                        Icon(Icons.Default.Check, "Selected", tint = GridlineAccent)
+                    }
+                }
+                HorizontalDivider(color = GridlineBorder.copy(alpha = 0.5f))
+
+                // Driver list
+                drivers.forEach { driver ->
+                    val isSelected = driver.driverId == selectedDriverId
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onDriverSelected(driver) }
+                            .padding(vertical = 12.dp, horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (driver.constructorId != null) {
+                            Box(
+                                modifier = Modifier
+                                    .size(10.dp)
+                                    .clip(CircleShape)
+                                    .background(getTeamColor(driver.constructorId))
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = driver.fullName,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                color = if (isSelected) GridlineAccent else GridlineTextPrimary
+                            )
+                            driver.constructorName?.let {
+                                Text(
+                                    text = it,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = GridlineTextSecondary
+                                )
+                            }
+                        }
+                        if (isSelected) {
+                            Icon(Icons.Default.Check, "Selected", tint = GridlineAccent)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {}
+    )
+}
+
+@Composable
+private fun TeamPickerDialog(
+    teams: List<Constructor>,
+    selectedTeamId: String?,
+    onTeamSelected: (Constructor) -> Unit,
+    onClear: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = GridlineBackgroundSecondary,
+        title = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Select Favorite Team",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = GridlineTextPrimary
+                )
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Default.Close, "Close", tint = GridlineTextSecondary)
+                }
+            }
+        },
+        text = {
+            Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                // None option
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onClear() }
+                        .padding(vertical = 12.dp, horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "None",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = GridlineTextSecondary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (selectedTeamId == null) {
+                        Icon(Icons.Default.Check, "Selected", tint = GridlineAccent)
+                    }
+                }
+                HorizontalDivider(color = GridlineBorder.copy(alpha = 0.5f))
+
+                // Team list
+                teams.forEach { team ->
+                    val isSelected = team.constructorId == selectedTeamId
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onTeamSelected(team) }
+                            .padding(vertical = 12.dp, horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .clip(CircleShape)
+                                .background(getTeamColor(team.constructorId))
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = team.name,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                color = if (isSelected) GridlineAccent else GridlineTextPrimary
+                            )
+                            team.nationality?.let {
+                                Text(
+                                    text = it,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = GridlineTextSecondary
+                                )
+                            }
+                        }
+                        if (isSelected) {
+                            Icon(Icons.Default.Check, "Selected", tint = GridlineAccent)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {}
+    )
 }

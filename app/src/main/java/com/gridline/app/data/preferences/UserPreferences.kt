@@ -4,29 +4,34 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
+import com.gridline.app.ui.theme.AppTheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/**
- * User preferences stored via DataStore.
- * Handles favorites, widget customization, notification settings.
- */
 class UserPreferences(private val context: Context) {
 
     companion object {
         private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "gridline_preferences")
 
-        // Favorite selections
+        // Theme
+        val APP_THEME = stringPreferencesKey("app_theme")
+
+        // Favorites
         val FAVORITE_DRIVER_ID = stringPreferencesKey("favorite_driver_id")
         val FAVORITE_CONSTRUCTOR_ID = stringPreferencesKey("favorite_constructor_id")
 
-        // Current season
+        // Season
         val CURRENT_SEASON = stringPreferencesKey("current_season")
 
-        // Notification settings
+        // Notifications
         val RACE_REMINDER_ENABLED = booleanPreferencesKey("race_reminder_enabled")
         val QUALIFYING_REMINDER_ENABLED = booleanPreferencesKey("qualifying_reminder_enabled")
-        val REMINDER_MINUTES_BEFORE = intPreferencesKey("reminder_minutes_before")
+
+        // Animation
+        val REDUCED_MOTION = booleanPreferencesKey("reduced_motion")
+
+        // Last refresh
+        val LAST_REFRESH_TIME = longPreferencesKey("last_refresh_time")
 
         // Widget customization - Next Race
         val NR_BG_COLOR = stringPreferencesKey("nr_bg_color")
@@ -35,6 +40,7 @@ class UserPreferences(private val context: Context) {
         val NR_LAYOUT = stringPreferencesKey("nr_layout")
         val NR_SHOW_COUNTDOWN = booleanPreferencesKey("nr_show_countdown")
         val NR_CORNER_RADIUS = intPreferencesKey("nr_corner_radius")
+        val NR_SHOW_PORTRAIT = booleanPreferencesKey("nr_show_portrait")
 
         // Widget customization - Favorite Driver
         val FD_BG_COLOR = stringPreferencesKey("fd_bg_color")
@@ -42,6 +48,8 @@ class UserPreferences(private val context: Context) {
         val FD_TEXT_COLOR = stringPreferencesKey("fd_text_color")
         val FD_LAYOUT = stringPreferencesKey("fd_layout")
         val FD_CORNER_RADIUS = intPreferencesKey("fd_corner_radius")
+        val FD_SHOW_PORTRAIT = booleanPreferencesKey("fd_show_portrait")
+        val FD_PORTRAIT_CROP = stringPreferencesKey("fd_portrait_crop")
 
         // Widget customization - Championship
         val CH_BG_COLOR = stringPreferencesKey("ch_bg_color")
@@ -58,8 +66,22 @@ class UserPreferences(private val context: Context) {
         val RW_LAYOUT = stringPreferencesKey("rw_layout")
         val RW_CORNER_RADIUS = intPreferencesKey("rw_corner_radius")
 
-        // Last data refresh
-        val LAST_REFRESH_TIME = longPreferencesKey("last_refresh_time")
+        // Widget customization - All Finishes
+        val AF_BG_COLOR = stringPreferencesKey("af_bg_color")
+        val AF_ACCENT_COLOR = stringPreferencesKey("af_accent_color")
+        val AF_TEXT_COLOR = stringPreferencesKey("af_text_color")
+        val AF_LAYOUT = stringPreferencesKey("af_layout")
+        val AF_CORNER_RADIUS = intPreferencesKey("af_corner_radius")
+    }
+
+    // === Theme ===
+    val appTheme: Flow<AppTheme> = context.dataStore.data.map { prefs ->
+        val name = prefs[APP_THEME] ?: AppTheme.CARBON.name
+        try { AppTheme.valueOf(name) } catch (e: Exception) { AppTheme.CARBON }
+    }
+
+    suspend fun setAppTheme(theme: AppTheme) {
+        context.dataStore.edit { it[APP_THEME] = theme.name }
     }
 
     // === Favorites ===
@@ -90,13 +112,8 @@ class UserPreferences(private val context: Context) {
     }
 
     // === Notifications ===
-    val raceReminderEnabled: Flow<Boolean> = context.dataStore.data.map {
-        it[RACE_REMINDER_ENABLED] ?: true
-    }
-
-    val qualifyingReminderEnabled: Flow<Boolean> = context.dataStore.data.map {
-        it[QUALIFYING_REMINDER_ENABLED] ?: false
-    }
+    val raceReminderEnabled: Flow<Boolean> = context.dataStore.data.map { it[RACE_REMINDER_ENABLED] ?: true }
+    val qualifyingReminderEnabled: Flow<Boolean> = context.dataStore.data.map { it[QUALIFYING_REMINDER_ENABLED] ?: false }
 
     suspend fun setRaceReminder(enabled: Boolean) {
         context.dataStore.edit { it[RACE_REMINDER_ENABLED] = enabled }
@@ -106,15 +123,17 @@ class UserPreferences(private val context: Context) {
         context.dataStore.edit { it[QUALIFYING_REMINDER_ENABLED] = enabled }
     }
 
+    // === Animation ===
+    val reducedMotion: Flow<Boolean> = context.dataStore.data.map { it[REDUCED_MOTION] ?: false }
+
+    suspend fun setReducedMotion(enabled: Boolean) {
+        context.dataStore.edit { it[REDUCED_MOTION] = enabled }
+    }
+
     // === Widget Customization ===
-    fun getWidgetPref(key: Preferences.Key<String>): Flow<String?> =
-        context.dataStore.data.map { it[key] }
-
-    fun getIntWidgetPref(key: Preferences.Key<Int>): Flow<Int?> =
-        context.dataStore.data.map { it[key] }
-
-    fun getBoolWidgetPref(key: Preferences.Key<Boolean>): Flow<Boolean?> =
-        context.dataStore.data.map { it[key] }
+    fun getStringPref(key: Preferences.Key<String>): Flow<String?> = context.dataStore.data.map { it[key] }
+    fun getIntPref(key: Preferences.Key<Int>): Flow<Int?> = context.dataStore.data.map { it[key] }
+    fun getBoolPref(key: Preferences.Key<Boolean>): Flow<Boolean?> = context.dataStore.data.map { it[key] }
 
     suspend fun setStringPref(key: Preferences.Key<String>, value: String) {
         context.dataStore.edit { it[key] = value }
@@ -129,9 +148,7 @@ class UserPreferences(private val context: Context) {
     }
 
     // === Last Refresh ===
-    val lastRefreshTime: Flow<Long> = context.dataStore.data.map {
-        it[LAST_REFRESH_TIME] ?: 0L
-    }
+    val lastRefreshTime: Flow<Long> = context.dataStore.data.map { it[LAST_REFRESH_TIME] ?: 0L }
 
     suspend fun setLastRefreshTime(time: Long) {
         context.dataStore.edit { it[LAST_REFRESH_TIME] = time }
