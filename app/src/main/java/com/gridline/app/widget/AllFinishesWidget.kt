@@ -106,7 +106,7 @@ private fun AllFinishesContent(favoriteId: String?, results: List<DriverRaceResu
                         .cornerRadius(8.dp)
                         .background(cardBg)
                         .padding(8.dp),
-                    horizontalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = GlanceModifier.defaultWeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(text = "TOTAL PTS", style = TextStyle(color = g, fontSize = 7.sp))

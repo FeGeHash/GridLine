@@ -134,7 +134,7 @@ private fun FavoriteDriverContent(driver: Driver?, standing: DriverStanding?) {
                         .cornerRadius(10.dp)
                         .background(cardBg)
                         .padding(10.dp),
-                    horizontalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     // Position
                     Column(modifier = GlanceModifier.defaultWeight(), horizontalAlignment = Alignment.CenterHorizontally) {

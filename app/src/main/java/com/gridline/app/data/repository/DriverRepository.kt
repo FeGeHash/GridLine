@@ -162,7 +162,7 @@ class DriverRepository(
                     points = result?.points?.toDoubleOrNull(),
                     grid = result?.grid?.toIntOrNull(),
                     status = result?.status,
-                    constructorName = result?.Constructors?.firstOrNull()?.name,
+                    constructorName = result?.Constructors?.firstOrNull()?.name ?: result?.Constructor?.name,
                     lastUpdated = System.currentTimeMillis()
                 )
             }

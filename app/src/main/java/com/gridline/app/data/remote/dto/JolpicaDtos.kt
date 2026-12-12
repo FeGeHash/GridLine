@@ -118,7 +118,8 @@ data class RaceDto(
     val SecondPractice: SessionDto? = null,
     val ThirdPractice: SessionDto? = null,
     val Qualifying: SessionDto? = null,
-    val Sprint: SprintScheduleDto? = null
+    val Sprint: SprintScheduleDto? = null,
+    val Results: List<ResultDto> = emptyList()
 )
 
 @Serializable
@@ -148,6 +149,43 @@ data class SprintScheduleDto(
     val date: String,
     val time: String? = null,
     val SprintQualifying: SessionDto? = null
+)
+
+// Race Results
+@Serializable
+data class ResultDto(
+    val number: String,
+    val position: String,
+    val positionText: String? = null,
+    val points: String,
+    val Driver: DriverDto? = null,
+    val Constructors: List<ConstructorDto> = emptyList(),
+    val Constructor: ConstructorDto? = null,
+    val grid: String? = null,
+    val laps: String? = null,
+    val status: String? = null,
+    val Time: TimeDto? = null,
+    val FastestLap: FastestLapDto? = null
+)
+
+@Serializable
+data class TimeDto(
+    val millis: String? = null,
+    val time: String? = null
+)
+
+@Serializable
+data class FastestLapDto(
+    val rank: String? = null,
+    val lap: String? = null,
+    val Time: TimeDto? = null,
+    val AverageSpeed: AverageSpeedDto? = null
+)
+
+@Serializable
+data class AverageSpeedDto(
+    val units: String? = null,
+    val speed: String? = null
 )
 
 // Standings
