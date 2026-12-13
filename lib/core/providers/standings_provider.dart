@@ -9,8 +9,17 @@ class StandingsProvider extends ChangeNotifier {
   bool _isLoading = false;
 
   List<DriverStanding> get driverStandings => _driverStandings;
+  List<DriverStanding> get driverStandingsTop5 => _driverStandings.length >= 5
+      ? _driverStandings.sublist(0, 5)
+      : _driverStandings;
   List<ConstructorStanding> get constructorStandings => _constructorStandings;
   bool get isLoading => _isLoading;
+
+  /// Get championship position for a driver (1-based), returns null if not found
+  int? getDriverStandingPosition(String driverId) {
+    final idx = _driverStandings.indexWhere((s) => s.driverId == driverId);
+    return idx >= 0 ? idx + 1 : null;
+  }
 
   Future<void> loadStandings({String season = 'current'}) async {
     _isLoading = true;

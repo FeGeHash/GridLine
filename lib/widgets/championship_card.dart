@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/providers/standings_provider.dart';
-import '../core/theme/theme_data.dart';
+import '../core/providers/favorites_provider.dart';
+import '../core/utils/image_resolver.dart';
 
 class ChampionshipCard extends StatelessWidget {
   const ChampionshipCard({super.key});
@@ -9,123 +10,207 @@ class ChampionshipCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final standings = context.watch<StandingsProvider>();
+    final standingsProvider = context.watch<StandingsProvider>();
+    final favoritesProvider = context.watch<FavoritesProvider>();
+    final top5 = standingsProvider.driverStandingsTop5;
+    final favoriteDriverId = favoritesProvider.favoriteDriverId;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: theme.colorScheme.outline.withValues(alpha: 0.15),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Header
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.emoji_events_outlined,
-                      color: theme.colorScheme.primary,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'CHAMPIONSHIP',
-                      style: theme.textTheme.labelLarge,
-                    ),
-                  ],
+                Icon(Icons.flag, color: theme.colorScheme.onSurface, size: 20),
+                const SizedBox(width: 10),
+                Text(
+                  'CHAMPIONSHIP',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.5,
+                    color: theme.colorScheme.onSurface,
+                  ),
                 ),
-                TextButton(
-                  onPressed: () {},
-                  child: Text(
-                    'SEE ALL →',
-                    style: theme.textTheme.labelMedium,
+                const Spacer(),
+                Text(
+                  'SEE ALL',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.arrow_forward,
+                  size: 14,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, indent: 20, endIndent: 20),
+          // Rows
+          ...top5.asMap().entries.map((entry) {
+            final index = entry.key;
+            final standing = entry.value;
+            final isFavorite = standing.driverId == favoriteDriverId;
+
+            return _StandingRow(
+              position: index + 1,
+              driverId: standing.driverId,
+              driverName: standing.driverName,
+              teamName: standing.teamName,
+              points: standing.points,
+              teamColor: theme.colorScheme.primary,
+              isFavorite: isFavorite,
+            );
+          }),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+}
+
+class _StandingRow extends StatelessWidget {
+  final int position;
+  final String driverId;
+  final String driverName;
+  final String teamName;
+  final double? points;
+  final Color teamColor;
+  final bool isFavorite;
+
+  const _StandingRow({
+    required this.position,
+    required this.driverId,
+    required this.driverName,
+    required this.teamName,
+    required this.points,
+    required this.teamColor,
+    required this.isFavorite,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: isFavorite
+            ? theme.colorScheme.primary.withValues(alpha: 0.12)
+            : Colors.transparent,
+        border: isFavorite
+            ? Border.all(
+                color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                width: 1,
+              )
+            : null,
+        boxShadow: isFavorite
+            ? [
+                BoxShadow(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                  blurRadius: 12,
+                  spreadRadius: 1,
+                ),
+              ]
+            : null,
+      ),
+      child: Row(
+        children: [
+          // Position
+          SizedBox(
+            width: 28,
+            child: Text(
+              '$position',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: isFavorite
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          // Team logo
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: ImageResolver.teamImage(teamName, fit: BoxFit.contain),
+            ),
+          ),
+          const SizedBox(width: 14),
+          // Driver info
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  driverName,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  teamName,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            if (standings.driverStandings.isEmpty)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: CircularProgressIndicator(),
+          ),
+          // Points
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                points != null ? '${points!.round()}' : '--',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.onSurface,
                 ),
-              )
-            else
-              ...standings.driverStandings.take(5).map((standing) {
-                final teamColor = TeamColors.getColor(standing.constructorId);
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(
-                    children: [
-                      // Position
-                      Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: standing.position <= 3
-                              ? theme.colorScheme.primary.withValues(alpha: 0.2)
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Center(
-                          child: Text(
-                            '${standing.position}',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: standing.position <= 3
-                                  ? theme.colorScheme.primary
-                                  : theme.colorScheme.onSurface,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      // Team color indicator
-                      Container(
-                        width: 4,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: teamColor,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      // Driver info
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              standing.driverName,
-                              style: theme.textTheme.bodyLarge?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            Text(
-                              standing.constructorName ?? '',
-                              style: theme.textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                      // Points
-                      Text(
-                        '${standing.points.toInt()}',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(
-                        ' pts',
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
-          ],
-        ),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                'pts',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

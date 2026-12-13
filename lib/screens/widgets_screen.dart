@@ -1,10 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../core/providers/races_provider.dart';
-import '../core/providers/standings_provider.dart';
-import '../core/providers/favorites_provider.dart';
-import '../core/providers/drivers_provider.dart';
-import '../core/theme/theme_data.dart';
 import '../widgets/favorite_driver_card.dart';
 import '../widgets/championship_card.dart';
 import '../widgets/upcoming_race_card.dart';
@@ -15,49 +10,173 @@ class WidgetsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'GRIDLINE',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 2,
+      backgroundColor: theme.colorScheme.surface,
+      body: Stack(
+        children: [
+          // Subtle checkered pattern background
+          _CheckeredBackground(),
+          // Top red glow
+          Positioned(
+            top: -100,
+            left: -50,
+            child: Container(
+              width: 300,
+              height: 300,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    theme.colorScheme.primary.withValues(alpha: 0.15),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications_outlined),
-            onPressed: () {},
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          await context.read<RacesProvider>().loadRaces();
-          await context.read<StandingsProvider>().loadStandings();
-          await context.read<DriversProvider>().loadDrivers();
-        },
-        color: theme.colorScheme.primary,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const FavoriteDriverCard(),
-                const SizedBox(height: 16),
-                const ChampionshipCard(),
-                const SizedBox(height: 16),
-                const UpcomingRaceCard(),
-                const SizedBox(height: 24),
+          // Content
+          SafeArea(
+            child: CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: [
+                // Header
+                SliverToBoxAdapter(child: _buildHeader(context)),
+                // Cards
+                const SliverToBoxAdapter(child: FavoriteDriverCard()),
+                const SliverToBoxAdapter(child: ChampionshipCard()),
+                const SliverToBoxAdapter(child: UpcomingRaceCard()),
+                // Bottom spacing for nav
+                const SliverToBoxAdapter(child: SizedBox(height: 100)),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
+
+  Widget _buildHeader(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    'GRID',
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w900,
+                      color: theme.colorScheme.onSurface,
+                      letterSpacing: 2,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                  Text(
+                    'LINE',
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w900,
+                      color: theme.colorScheme.primary,
+                      letterSpacing: 2,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'YOUR RACE. YOUR GRID.',
+                style: TextStyle(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                  letterSpacing: 2.5,
+                ),
+              ),
+            ],
+          ),
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+              border: Border.all(
+                color: theme.colorScheme.outline.withValues(alpha: 0.15),
+              ),
+            ),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(
+                  Icons.notifications_outlined,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
+                  size: 22,
+                ),
+                Positioned(
+                  right: 10,
+                  top: 8,
+                  child: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CheckeredBackground extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: 0.03,
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: _CheckeredPainter(),
+      ),
+    );
+  }
+}
+
+class _CheckeredPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = Colors.white;
+    const squareSize = 20.0;
+
+    for (double x = 0; x < size.width; x += squareSize) {
+      for (double y = 0; y < size.height; y += squareSize) {
+        final row = (y / squareSize).floor();
+        final col = (x / squareSize).floor();
+        if ((row + col) % 2 == 0) {
+          canvas.drawRect(
+            Rect.fromLTWH(x, y, squareSize, squareSize),
+            paint,
+          );
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(CustomPainter oldDelegate) => false;
 }
