@@ -110,35 +110,16 @@ class _DuelState extends State<DuelScreen> {
                         fontWeight: FontWeight.w900,
                         fontStyle: FontStyle.italic,
                         color: Colors.white.withValues(alpha: .23)))),
-          Positioned(
-              top: d.driverId == 'max_verstappen' ? 17 : 8,
-              bottom: d.driverId == 'max_verstappen' ? 0 : -19,
-              left: -28,
-              right: -28,
-              child: AnimatedSwitcher(
-                  duration: Duration(
-                      milliseconds:
-                          MediaQuery.disableAnimationsOf(context) ? 0 : 240),
-                  child: Transform(
-                      key: ValueKey(d.driverId),
-                      alignment: Alignment.center,
-                      transform: Matrix4.identity()
-                        ..setEntry(3, 2, .001)
-                        ..rotateY(first ? -.26 : .26)
-                        ..rotateZ(first ? .046 : -.046),
-                      child: Transform.flip(
-                          flipX: d.driverId == 'max_verstappen'
-                              ? first
-                              : d.driverId == 'leclerc' && !first,
-                          child: FittedBox(
-                              fit: BoxFit.contain,
-                              child: d.driverId == 'max_verstappen'
-                                  ? Image.asset(
-                                      'assets/images/verstappen_duel.webp',
-                                      height: 197,
-                                      semanticLabel: d.driverName)
-                                  : ImageResolver.heroPortrait(
-                                      d.driverId, d.driverName)))))),
+          Positioned.fill(
+            top: 14,
+            child: AnimatedSwitcher(
+              duration: Duration(
+                  milliseconds:
+                      MediaQuery.disableAnimationsOf(context) ? 0 : 240),
+              child: DuelPortrait(
+                  key: ValueKey(d.driverId), driver: d, onLeft: first),
+            ),
+          ),
           const DecoratedBox(
               decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -216,21 +197,40 @@ class _DuelState extends State<DuelScreen> {
                 Row(children: [side(a, true), side(b, false)]),
                 Align(
                     alignment: const Alignment(0, .15),
-                    child: IgnorePointer(
-                        child: Transform.rotate(
-                            angle: -.1,
-                            child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 6),
-                                decoration: BoxDecoration(
-                                    color: Colors.black,
-                                    border: Border.all(color: Colors.white30),
-                                    borderRadius: BorderRadius.circular(10)),
-                                child: const Text('VS',
-                                    style: TextStyle(
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 17,
-                                        fontStyle: FontStyle.italic))))))
+                    child: Tooltip(
+                        message: 'Swap drivers',
+                        child: Semantics(
+                            button: true,
+                            child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => setState(() {
+                                      left = b.driverId;
+                                      right = a.driverId;
+                                    }),
+                                child: SizedBox.square(
+                                    dimension: 54,
+                                    child: Center(
+                                        child: Transform.rotate(
+                                            angle: -.1,
+                                            child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 6),
+                                                decoration: BoxDecoration(
+                                                    color: Colors.black,
+                                                    border: Border.all(
+                                                        color: Colors.white30),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            10)),
+                                                child: const Text('VS',
+                                                    style: TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.w900,
+                                                        fontSize: 17,
+                                                        fontStyle: FontStyle
+                                                            .italic)))))))))),
               ])),
           const SizedBox(height: 16),
           SegmentedButton<bool>(
@@ -394,5 +394,62 @@ class _DuelState extends State<DuelScreen> {
                 ]);
               })
         ]);
+  }
+}
+
+/// Each slot has a separately rendered pose, keeping the suit artwork upright.
+class DuelPortrait extends StatelessWidget {
+  const DuelPortrait({super.key, required this.driver, required this.onLeft});
+  final DriverStanding driver;
+  final bool onLeft;
+
+  static const roster = {
+    'antonelli',
+    'verstappen',
+    'russell',
+    'norris',
+    'hamilton',
+    'leclerc',
+    'piastri',
+    'hadjar',
+    'lawson',
+    'gasly',
+    'lindblad',
+    'colapinto',
+    'bearman',
+    'bortoleto',
+    'hulkenberg',
+    'sainz',
+    'ocon',
+    'alonso',
+    'albon',
+    'tsunoda',
+    'hirakawa',
+    'stroll',
+    'bottas',
+    'perez',
+    'camara',
+  };
+
+  static String? asset(String driverId, {required bool onLeft}) {
+    final key = driverId.toLowerCase().split('_').last;
+    if (!roster.contains(key)) return null;
+    return 'assets/images/duels/${key}_${onLeft ? "left" : "right"}.webp';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final path = asset(driver.driverId, onLeft: onLeft);
+    Widget fallback() => FittedBox(
+        fit: BoxFit.contain,
+        child: ImageResolver.heroPortrait(driver.driverId, driver.driverName));
+    if (path == null) return fallback();
+    return Image.asset(path,
+        semanticLabel: driver.driverName,
+        alignment: Alignment.bottomCenter,
+        fit: BoxFit.contain,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (_, __, ___) => fallback());
   }
 }

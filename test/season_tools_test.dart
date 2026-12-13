@@ -122,6 +122,12 @@ void main() {
     await t.tap(find.text('Last five'));
     await t.pumpAndSettle();
     expect(find.text('125'), findsOneWidget);
+    await t.tap(find.text('VS'));
+    await t.pumpAndSettle();
+    final sides =
+        t.widgetList<DuelPortrait>(find.byType(DuelPortrait)).toList();
+    expect(sides.map((s) => s.driver.driverId), ['d2', 'd1']);
+    expect(sides.map((s) => s.onLeft), [true, false]);
     expect(api.calls, 2);
   });
 }

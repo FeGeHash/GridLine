@@ -48,6 +48,7 @@ flutter:
   assets:
     - assets/standings_2026.json
     - assets/images/
+    - assets/images/duels/
     - assets/images/circuits/
     - assets/flags/
     - assets/images/drivers/albon.webp
