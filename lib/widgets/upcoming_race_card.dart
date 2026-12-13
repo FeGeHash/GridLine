@@ -1,3 +1,4 @@
+import '../core/theme/dashboard.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -79,13 +80,17 @@ class _UpcomingRaceCardState extends State<UpcomingRaceCard> {
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         padding: const EdgeInsets.all(32),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
+          color:
+              theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.15)),
+          border: Border.all(
+              color: theme.colorScheme.outline.withValues(alpha: 0.15)),
         ),
         child: Column(
           children: [
-            Icon(Icons.event_busy, size: 64, color: theme.colorScheme.onSurface.withValues(alpha: 0.3)),
+            Icon(Icons.event_busy,
+                size: 64,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.3)),
             const SizedBox(height: 16),
             Text('No Upcoming Race', style: theme.textTheme.titleMedium),
           ],
@@ -98,13 +103,7 @@ class _UpcomingRaceCardState extends State<UpcomingRaceCard> {
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.15),
-        ),
-      ),
+      decoration: dashboardPanel(theme.colorScheme.primary),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -180,7 +179,8 @@ class _UpcomingRaceCardState extends State<UpcomingRaceCard> {
                         nextRace.circuit.circuitName,
                         style: TextStyle(
                           fontSize: 12,
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.5),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -204,7 +204,8 @@ class _UpcomingRaceCardState extends State<UpcomingRaceCard> {
             ),
           ),
           // Session schedule - show actual data if available
-          if (nextRace.firstPracticeDateTime != null || nextRace.qualifyingDateTime != null)
+          if (nextRace.firstPracticeDateTime != null ||
+              nextRace.qualifyingDateTime != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               child: Row(
@@ -213,7 +214,8 @@ class _UpcomingRaceCardState extends State<UpcomingRaceCard> {
                     Expanded(
                       child: _SessionInfo(
                         date: _formatShortDate(nextRace.firstPracticeDateTime!),
-                        session: 'FP1 ${_formatShortTime(nextRace.firstPracticeDateTime!)}',
+                        session:
+                            'FP1 ${_formatShortTime(nextRace.firstPracticeDateTime!)}',
                         showDivider: true,
                       ),
                     ),
@@ -221,7 +223,8 @@ class _UpcomingRaceCardState extends State<UpcomingRaceCard> {
                     Expanded(
                       child: _SessionInfo(
                         date: _formatShortDate(nextRace.qualifyingDateTime!),
-                        session: 'Qualifying ${_formatShortTime(nextRace.qualifyingDateTime!)}',
+                        session:
+                            'Qualifying ${_formatShortTime(nextRace.qualifyingDateTime!)}',
                         showDivider: nextRace.raceDateTime != null,
                       ),
                     ),
@@ -229,7 +232,8 @@ class _UpcomingRaceCardState extends State<UpcomingRaceCard> {
                     Expanded(
                       child: _SessionInfo(
                         date: _formatShortDate(nextRace.raceDateTime!),
-                        session: 'Race ${_formatShortTime(nextRace.raceDateTime!)}',
+                        session:
+                            'Race ${_formatShortTime(nextRace.raceDateTime!)}',
                         showDivider: false,
                       ),
                     ),
@@ -243,7 +247,20 @@ class _UpcomingRaceCardState extends State<UpcomingRaceCard> {
 
   String _formatShortDate(DateTime date) {
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ];
     return '${days[date.weekday - 1]}, ${months[date.month - 1]} ${date.day}';
   }
 
@@ -273,7 +290,8 @@ class _CountdownUnit extends StatelessWidget {
           style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.w900,
-            color: isRed ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+            color:
+                isRed ? theme.colorScheme.primary : theme.colorScheme.onSurface,
             fontStyle: FontStyle.italic,
             height: 1,
           ),

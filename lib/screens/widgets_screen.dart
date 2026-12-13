@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+
 import '../widgets/favorite_driver_card.dart';
 import '../widgets/championship_card.dart';
 import '../widgets/upcoming_race_card.dart';
@@ -12,7 +12,7 @@ class WidgetsScreen extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
+      backgroundColor: Colors.black,
       body: Stack(
         children: [
           // Subtle checkered pattern background
@@ -37,19 +37,22 @@ class WidgetsScreen extends StatelessWidget {
           ),
           // Content
           SafeArea(
-            child: CustomScrollView(
-              physics: const BouncingScrollPhysics(),
-              slivers: [
-                // Header
-                SliverToBoxAdapter(child: _buildHeader(context)),
-                // Cards
-                const SliverToBoxAdapter(child: FavoriteDriverCard()),
-                const SliverToBoxAdapter(child: ChampionshipCard()),
-                const SliverToBoxAdapter(child: UpcomingRaceCard()),
-                // Bottom spacing for nav
-                const SliverToBoxAdapter(child: SizedBox(height: 100)),
-              ],
-            ),
+            child: Center(
+                child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: CustomScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      slivers: [
+                        // Header
+                        SliverToBoxAdapter(child: _buildHeader(context)),
+                        // Cards
+                        const SliverToBoxAdapter(child: FavoriteDriverCard()),
+                        const SliverToBoxAdapter(child: ChampionshipCard()),
+                        const SliverToBoxAdapter(child: UpcomingRaceCard()),
+                        // Bottom spacing for nav
+                        const SliverToBoxAdapter(child: SizedBox(height: 100)),
+                      ],
+                    ))),
           ),
         ],
       ),
@@ -74,20 +77,20 @@ class WidgetsScreen extends StatelessWidget {
                   Text(
                     'GRID',
                     style: TextStyle(
-                      fontSize: 28,
+                      fontSize: 36,
                       fontWeight: FontWeight.w900,
                       color: theme.colorScheme.onSurface,
-                      letterSpacing: 2,
+                      letterSpacing: -1.5,
                       fontStyle: FontStyle.italic,
                     ),
                   ),
                   Text(
                     'LINE',
                     style: TextStyle(
-                      fontSize: 28,
+                      fontSize: 36,
                       fontWeight: FontWeight.w900,
                       color: theme.colorScheme.primary,
-                      letterSpacing: 2,
+                      letterSpacing: -1.5,
                       fontStyle: FontStyle.italic,
                     ),
                   ),
@@ -110,7 +113,8 @@ class WidgetsScreen extends StatelessWidget {
             height: 44,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+              color: theme.colorScheme.surfaceContainerHighest
+                  .withValues(alpha: 0.5),
               border: Border.all(
                 color: theme.colorScheme.outline.withValues(alpha: 0.15),
               ),
@@ -147,25 +151,36 @@ class WidgetsScreen extends StatelessWidget {
 class _CheckeredBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: 0.03,
+    return Positioned.fill(
       child: CustomPaint(
-        size: Size.infinite,
-        painter: _CheckeredPainter(),
-      ),
+          painter: _CheckeredPainter(Theme.of(context).colorScheme.primary)),
     );
   }
 }
 
 class _CheckeredPainter extends CustomPainter {
+  const _CheckeredPainter(this.accent);
+  final Color accent;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = Colors.white;
-    const squareSize = 20.0;
+    final edge = (size.width + size.width.clamp(0, 560)) / 2;
+    final streak = Paint()
+      ..strokeWidth = 3
+      ..color = accent.withValues(alpha: .36);
+    for (final offset in [0.0, 13.0]) {
+      canvas.drawLine(
+          Offset(edge + offset, 60), Offset(edge - 136 + offset, 196), streak);
+      canvas.drawLine(Offset(edge - 202 + offset, 0),
+          Offset(edge - 300 + offset, 98), streak);
+    }
+    final paint = Paint()..color = Colors.white.withValues(alpha: .025);
+    canvas.skew(-.55, 0);
+    const squareSize = 34.0;
 
     // Limit drawing to viewport for performance
     final maxX = size.width.clamp(0, 2000);
-    final maxY = size.height.clamp(0, 4000);
+    final maxY = size.height.clamp(0, 190);
 
     for (double x = 0; x < maxX; x += squareSize) {
       for (double y = 0; y < maxY; y += squareSize) {
@@ -182,5 +197,6 @@ class _CheckeredPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(CustomPainter oldDelegate) => false;
+  bool shouldRepaint(_CheckeredPainter oldDelegate) =>
+      accent != oldDelegate.accent;
 }

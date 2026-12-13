@@ -28,7 +28,11 @@ class FavoriteDriverCard extends StatelessWidget {
     // Try to get position and points from standings
     final standingIndex = standingsProvider.driverStandings
         .indexWhere((s) => s.driverId == favoriteDriverId);
-    final position = standingIndex >= 0 ? standingIndex + 1 : null;
+    final standing = standingIndex >= 0
+        ? standingsProvider.driverStandings[standingIndex]
+        : null;
+    final position = standing?.position;
+    final team = standing?.constructorName ?? driver.constructorName;
 
     // Get points from standings if available, fallback to driver points
     double? points;
@@ -55,7 +59,7 @@ class FavoriteDriverCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(19),
         child: Container(
-          height: 260,
+          height: 216,
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.centerLeft,
@@ -72,13 +76,24 @@ class FavoriteDriverCard extends StatelessWidget {
               // Driver portrait (full background, right-aligned)
               Positioned(
                 top: 0,
+                left: 0,
                 right: 0,
                 bottom: 0,
-                width: 220,
-                child: ImageResolver.driverImage(
-                  driver.driverId,
-                  fit: BoxFit.cover,
-                ),
+                child: Center(
+                    child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (bounds) => const LinearGradient(
+                    colors: [
+                      Colors.transparent,
+                      Colors.white,
+                      Colors.white,
+                      Colors.transparent
+                    ],
+                    stops: [0, .24, .76, 1],
+                  ).createShader(bounds),
+                  child: ImageResolver.driverImage(driver.fullName,
+                      width: 215, height: 216),
+                )),
               ),
               // Fade gradient overlay on the left
               Positioned(
@@ -126,7 +141,8 @@ class FavoriteDriverCard extends StatelessWidget {
                 right: 20,
                 child: Row(
                   children: [
-                    Icon(Icons.star, color: theme.colorScheme.primary, size: 18),
+                    Icon(Icons.star,
+                        color: theme.colorScheme.primary, size: 18),
                     const SizedBox(width: 8),
                     const Text(
                       'FAVORITE DRIVER',
@@ -153,14 +169,14 @@ class FavoriteDriverCard extends StatelessWidget {
               // Driver number + name on left
               Positioned(
                 left: 20,
-                bottom: 50,
+                bottom: 22,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '#${driver.displayNumber}',
+                      driver.displayNumber,
                       style: TextStyle(
-                        fontSize: 72,
+                        fontSize: 52,
                         fontWeight: FontWeight.w900,
                         color: theme.colorScheme.primary,
                         height: 0.9,
@@ -169,7 +185,7 @@ class FavoriteDriverCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     SizedBox(
-                      width: 160,
+                      width: 118,
                       child: Text(
                         driver.fullName,
                         style: const TextStyle(
@@ -181,7 +197,7 @@ class FavoriteDriverCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    if (driver.constructorName != null)
+                    if (team != null)
                       Row(
                         children: [
                           Container(
@@ -193,14 +209,14 @@ class FavoriteDriverCard extends StatelessWidget {
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(6),
                               child: ImageResolver.teamImage(
-                                driver.constructorName!,
+                                team,
                                 fit: BoxFit.contain,
                               ),
                             ),
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            driver.constructorName!,
+                            team,
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -215,14 +231,14 @@ class FavoriteDriverCard extends StatelessWidget {
               // Position + Points on right
               Positioned(
                 right: 20,
-                bottom: 50,
+                bottom: 22,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      position != null ? '${position}st' : '--',
+                      position != null ? 'P$position' : '--',
                       style: const TextStyle(
-                        fontSize: 42,
+                        fontSize: 32,
                         fontWeight: FontWeight.w900,
                         color: Colors.white,
                         height: 1,
@@ -286,11 +302,15 @@ class FavoriteDriverCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(Icons.person_outline, size: 64, color: theme.colorScheme.onSurface.withValues(alpha: 0.3)),
+          Icon(Icons.person_outline,
+              size: 64,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.3)),
           const SizedBox(height: 16),
-          Text('No Favorite Driver Selected', style: theme.textTheme.titleMedium),
+          Text('No Favorite Driver Selected',
+              style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
-          Text('Go to Settings to pick your favorite driver', style: theme.textTheme.bodySmall),
+          Text('Go to Settings to pick your favorite driver',
+              style: theme.textTheme.bodySmall),
         ],
       ),
     );

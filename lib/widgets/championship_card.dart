@@ -1,3 +1,4 @@
+import '../core/theme/dashboard.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/providers/standings_provider.dart';
@@ -20,17 +21,22 @@ class ChampionshipCard extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         padding: const EdgeInsets.all(32),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
+          color:
+              theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.15)),
+          border: Border.all(
+              color: theme.colorScheme.outline.withValues(alpha: 0.15)),
         ),
         child: Column(
           children: [
-            Icon(Icons.leaderboard, size: 64, color: theme.colorScheme.onSurface.withValues(alpha: 0.3)),
+            Icon(Icons.leaderboard,
+                size: 64,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.3)),
             const SizedBox(height: 16),
             Text('No Standings Data', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
-            Text('Standings will appear once data loads', style: theme.textTheme.bodySmall),
+            Text('Standings will appear once data loads',
+                style: theme.textTheme.bodySmall),
           ],
         ),
       );
@@ -38,13 +44,7 @@ class ChampionshipCard extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.15),
-        ),
-      ),
+      decoration: dashboardPanel(theme.colorScheme.primary),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -123,11 +123,11 @@ class _StandingRow extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         color: isFavorite
-            ? theme.colorScheme.primary.withValues(alpha: 0.12)
+            ? theme.colorScheme.primary.withValues(alpha: 0.32)
             : Colors.transparent,
         border: isFavorite
             ? Border.all(
@@ -163,6 +163,11 @@ class _StandingRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
+          Container(
+              width: 3,
+              height: 28,
+              color: constructorAccent(teamName) ?? theme.colorScheme.outline),
+          const SizedBox(width: 8),
           // Team logo
           Container(
             width: 32,

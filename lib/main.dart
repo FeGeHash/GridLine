@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/dashboard.dart';
 import 'core/providers/theme_provider.dart';
 import 'core/providers/favorites_provider.dart';
 import 'core/providers/drivers_provider.dart';
@@ -38,10 +39,20 @@ class GridLineApp extends StatelessWidget {
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, child) {
+          final favorite = context.watch<FavoritesProvider>().favoriteDriverId;
+          final standings = context.watch<StandingsProvider>().driverStandings;
+          final driver =
+              context.watch<DriversProvider>().getDriverById(favorite ?? '');
+          final standing =
+              standings.where((s) => s.driverId == favorite).firstOrNull;
+          final base = AppTheme.getThemeData(themeProvider.currentTheme);
+          final accent = constructorAccent(
+              standing?.constructorId ?? driver?.constructorId);
           return MaterialApp(
             title: 'GRIDLINE',
             debugShowCheckedModeBanner: false,
-            theme: AppTheme.getThemeData(themeProvider.currentTheme),
+            theme: base.copyWith(
+                colorScheme: base.colorScheme.copyWith(primary: accent)),
             home: const MainNavigation(),
           );
         },
@@ -100,11 +111,14 @@ class _MainNavigationState extends State<MainNavigation> {
             left: 16,
             right: 16,
             bottom: 16,
-            child: _CustomBottomNav(
-              currentIndex: _currentIndex,
-              onTap: (index) => setState(() => _currentIndex = index),
-              selectedColor: selectedColor,
-            ),
+            child: Center(
+                child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 528),
+                    child: _CustomBottomNav(
+                      currentIndex: _currentIndex,
+                      onTap: (index) => setState(() => _currentIndex = index),
+                      selectedColor: selectedColor,
+                    ))),
           ),
         ],
       ),
@@ -130,7 +144,7 @@ class _CustomBottomNav extends StatelessWidget {
     return Container(
       height: 68,
       decoration: BoxDecoration(
-        color: Color.lerp(theme.colorScheme.surface, Colors.black, 0.3)!,
+        color: const Color(0xff09090b),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: theme.colorScheme.outline.withValues(alpha: 0.15),
@@ -205,7 +219,9 @@ class _NavItem extends StatelessWidget {
           margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            color: isSelected ? selectedColor.withValues(alpha: 0.15) : Colors.transparent,
+            color: isSelected
+                ? selectedColor.withValues(alpha: 0.15)
+                : Colors.transparent,
             boxShadow: isSelected
                 ? [
                     BoxShadow(
@@ -221,7 +237,9 @@ class _NavItem extends StatelessWidget {
             children: [
               Icon(
                 isSelected ? activeIcon : icon,
-                color: isSelected ? selectedColor : Colors.white.withValues(alpha: 0.5),
+                color: isSelected
+                    ? selectedColor
+                    : Colors.white.withValues(alpha: 0.5),
                 size: 22,
               ),
               const SizedBox(height: 4),
@@ -230,7 +248,9 @@ class _NavItem extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  color: isSelected ? selectedColor : Colors.white.withValues(alpha: 0.5),
+                  color: isSelected
+                      ? selectedColor
+                      : Colors.white.withValues(alpha: 0.5),
                 ),
               ),
             ],
