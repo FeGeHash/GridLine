@@ -1,3 +1,4 @@
+import 'core/services/alerts.dart';
 import 'widgets/launcher_publisher.dart';
 import 'core/services/home_widget.dart';
 import 'screens/widget_studio.dart';
@@ -58,6 +59,7 @@ class GridLineApp extends StatelessWidget {
           final accent = constructorAccent(
               standing?.constructorId ?? driver?.constructorId);
           return MaterialApp(
+            navigatorKey: alertNavigator,
             title: 'GRIDLINE',
             debugShowCheckedModeBanner: false,
             theme: base.copyWith(
@@ -83,7 +85,7 @@ class _MainNavigationState extends State<MainNavigation>
 
   void _updateNewsRefresh() {
     _newsTimer?.cancel();
-    if (_currentIndex != 1 ||
+    if (_currentIndex != 2 ||
         WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed)
       return;
     final news = context.read<NewsProvider>();
@@ -107,6 +109,7 @@ class _MainNavigationState extends State<MainNavigation>
   bool _initialized = false;
 
   final List<Widget> _screens = const [
+    WidgetsScreen(main: true),
     WidgetsScreen(),
     NewsScreen(),
     SettingsScreen(),
@@ -129,6 +132,7 @@ class _MainNavigationState extends State<MainNavigation>
       final newsProvider = context.read<NewsProvider>();
       newsProvider.loadNews();
       newsProvider.loadBookmarks();
+      setupAlerts();
     });
   }
 
@@ -140,15 +144,20 @@ class _MainNavigationState extends State<MainNavigation>
     return Scaffold(
       body: Stack(
         children: [
-          if(androidHome) const Positioned.fill(child:LauncherPublisher()),
-          ColoredBox(color: Colors.black, child: TweenAnimationBuilder<double>(
-            tween: Tween(end: _currentIndex.toDouble()),
-            duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 280),
-            curve: Curves.easeOutCubic,
-            child: IndexedStack(index: _currentIndex, children: _screens),
-            builder: (_, value, child) => Transform.translate(
-              offset: Offset((_currentIndex - value)*12, 0), child: child),
-          )),
+          if (androidHome) const Positioned.fill(child: LauncherPublisher()),
+          ColoredBox(
+              color: Colors.black,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: _currentIndex.toDouble()),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 280),
+                curve: Curves.easeOutCubic,
+                child: IndexedStack(index: _currentIndex, children: _screens),
+                builder: (_, value, child) => Transform.translate(
+                    offset: Offset((_currentIndex - value) * 12, 0),
+                    child: child),
+              )),
           // Custom bottom navigation
           Positioned(
             left: 16,
@@ -207,27 +216,34 @@ class _CustomBottomNav extends StatelessWidget {
       child: Row(
         children: [
           _NavItem(
+              label: 'Main',
+              icon: Icons.home_outlined,
+              activeIcon: Icons.home_rounded,
+              isSelected: currentIndex == 0,
+              onTap: () => onTap(0),
+              selectedColor: selectedColor),
+          _NavItem(
             label: 'Widgets',
             icon: Icons.grid_view,
             activeIcon: Icons.grid_view_rounded,
-            isSelected: currentIndex == 0,
-            onTap: () => onTap(0),
+            isSelected: currentIndex == 1,
+            onTap: () => onTap(1),
             selectedColor: selectedColor,
           ),
           _NavItem(
             label: 'News',
             icon: Icons.article_outlined,
             activeIcon: Icons.article_rounded,
-            isSelected: currentIndex == 1,
-            onTap: () => onTap(1),
+            isSelected: currentIndex == 2,
+            onTap: () => onTap(2),
             selectedColor: selectedColor,
           ),
           _NavItem(
             label: 'Settings',
             icon: Icons.settings_outlined,
             activeIcon: Icons.settings_rounded,
-            isSelected: currentIndex == 2,
-            onTap: () => onTap(2),
+            isSelected: currentIndex == 3,
+            onTap: () => onTap(3),
             selectedColor: selectedColor,
           ),
         ],

@@ -11,6 +11,7 @@ import '../core/providers/pro_provider.dart';
 import '../core/theme/theme_data.dart';
 import 'paywall_screen.dart';
 import 'news_screen.dart';
+import 'season_archive.dart';
 import '../core/utils/image_resolver.dart';
 import 'statistics_screen.dart';
 import 'race_weekend_screen.dart';
@@ -64,6 +65,7 @@ class SettingsScreen extends StatelessWidget {
               );
             },
           ),
+          _ProFeatureTile(title:'Historical seasons',subtitle:'Championships, year comparisons and race results',icon:Icons.history,theme:theme,onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SeasonArchive()))),
           _ProFeatureTile(
             title: 'Race Weekend PRO',
             subtitle: 'Full schedule, session results, reminders',
@@ -393,8 +395,9 @@ class _FavoriteTeamSelectorState extends State<_FavoriteTeamSelector> {
     _TeamEntry(id: 'alpine', name: 'Alpine'),
     _TeamEntry(id: 'williams', name: 'Williams'),
     _TeamEntry(id: 'haas', name: 'Haas'),
-    _TeamEntry(id: 'kick_sauber', name: 'Kick Sauber'),
-    _TeamEntry(id: 'rb', name: 'RB'),
+    _TeamEntry(id: 'audi', name: 'Audi'),
+    _TeamEntry(id:'cadillac',name:'Cadillac'),
+    _TeamEntry(id: 'rb', name: 'Racing Bulls'),
   ];
 
   @override

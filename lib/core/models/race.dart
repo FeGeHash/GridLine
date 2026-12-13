@@ -15,6 +15,8 @@ class Race {
   final String? thirdPracticeTime;
   final String? qualifyingDate;
   final String? qualifyingTime;
+  final String? shootoutDate, shootoutTime;
+  DateTime? get shootoutDateTime => _parseDateTime(shootoutDate, shootoutTime);
   final String? sprintDate;
   final String? sprintTime;
 
@@ -33,6 +35,8 @@ class Race {
     this.thirdPracticeTime,
     this.qualifyingDate,
     this.qualifyingTime,
+    this.shootoutDate,
+    this.shootoutTime,
     this.sprintDate,
     this.sprintTime,
   });
@@ -45,14 +49,13 @@ class Race {
       _parseDateTime(thirdPracticeDate, thirdPracticeTime);
   DateTime? get qualifyingDateTime =>
       _parseDateTime(qualifyingDate, qualifyingTime);
-  DateTime? get sprintDateTime =>
-      _parseDateTime(sprintDate, sprintTime);
+  DateTime? get sprintDateTime => _parseDateTime(sprintDate, sprintTime);
   DateTime? get raceDateTime => _parseDateTime(date, time);
 
   DateTime? _parseDateTime(String? dateStr, String? timeStr) {
     if (dateStr == null) return null;
     try {
-      final time = timeStr ?? '00:00:00';
+      final time = (timeStr ?? '00:00:00').replaceFirst(RegExp(r'Z$'), '');
       return DateTime.parse('${dateStr}T${time}Z');
     } catch (_) {
       return null;
@@ -75,6 +78,10 @@ class Race {
       thirdPracticeTime: json['ThirdPractice']?['time'],
       qualifyingDate: json['Qualifying']?['date'],
       qualifyingTime: json['Qualifying']?['time'],
+      shootoutDate:
+          (json['SprintQualifying'] ?? json['SprintShootout'])?['date'],
+      shootoutTime:
+          (json['SprintQualifying'] ?? json['SprintShootout'])?['time'],
       sprintDate: json['Sprint']?['date'],
       sprintTime: json['Sprint']?['time'],
     );
@@ -123,8 +130,9 @@ class Session {
     this.time,
   });
 
-  String? get startDateTimeIso =>
-      time != null ? '${date}T${time}Z' : '${date}T00:00:00Z';
+  String? get startDateTimeIso => time != null
+      ? '${date}T${time!.replaceFirst(RegExp(r"Z$"), "")}Z'
+      : '${date}T00:00:00Z';
 }
 
 enum SessionType {

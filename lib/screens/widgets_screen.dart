@@ -1,3 +1,6 @@
+import 'alerts_screen.dart';
+import 'race_weekend_screen.dart';
+import 'season_archive.dart';
 import 'package:provider/provider.dart';
 import '../core/providers/pro_provider.dart';
 import 'widget_studio.dart';
@@ -9,7 +12,8 @@ import '../widgets/championship_card.dart';
 import '../widgets/launcher_cards.dart';
 
 class WidgetsScreen extends StatelessWidget {
-  const WidgetsScreen({super.key});
+  final bool main;
+  const WidgetsScreen({super.key, this.main = false});
 
   @override
   Widget build(BuildContext context) {
@@ -59,33 +63,78 @@ class WidgetsScreen extends StatelessWidget {
                     child: CustomScrollView(
                       physics: const BouncingScrollPhysics(),
                       slivers: [
-                        // Header
-                        SliverToBoxAdapter(child: _buildHeader(context)),
-                        SliverToBoxAdapter(
-                            child: Align(
-                                alignment: Alignment.centerRight,
-                                child: TextButton.icon(
-                                    onPressed: layouts.ready ? edit : null,
-                                    icon: Icon(
-                                        pro ? Icons.tune : Icons.lock_outline,
-                                        size: 17),
-                                    label: const Text('Customize widgets')))),
-                        SliverToBoxAdapter(
-                            child: GestureDetector(
-                                onLongPress: edit,
-                                child: design == null
-                                    ? Column(children: [
-                                        AnimatedSwitcher(
-                                            duration: const Duration(
-                                                milliseconds: 330),
-                                            switchInCurve: Curves.easeOut,
-                                            child: FavoriteDriverCard(
-                                                key: ValueKey(favorite))),
-                                        const ChampionshipCard(),
-                                        const MonacoWeekend(),
-                                        const MonacoWeekend(sessions: true)
-                                      ])
-                                    : CustomDashboard(design: design))),
+                        if (main) ...[
+                          SliverToBoxAdapter(child: _buildHeader(context)),
+                          SliverToBoxAdapter(
+                              child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 330),
+                                  child: FavoriteDriverCard(
+                                      key: ValueKey(favorite)))),
+                          const SliverToBoxAdapter(child: ChampionshipCard()),
+                          SliverToBoxAdapter(
+                              child: Wrap(
+                                  alignment: WrapAlignment.center,
+                                  children: [
+                                TextButton.icon(
+                                    onPressed: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (_) =>
+                                                const SeasonArchive())),
+                                    icon: const Icon(Icons.history),
+                                    label: const Text('Seasons')),
+                                TextButton.icon(
+                                    onPressed: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (_) =>
+                                                const RaceWeekendScreen())),
+                                    icon: const Icon(Icons.flag_outlined),
+                                    label: const Text('Race weekend')),
+                              ])),
+                          const SliverToBoxAdapter(child: MonacoWeekend()),
+                        ] else ...[
+                          SliverToBoxAdapter(
+                              child: Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(18, 24, 18, 12),
+                                  child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text('WIDGETS',
+                                            style: theme.textTheme.titleLarge),
+                                        const SizedBox(height: 12),
+                                        const Text(
+                                            'Hold an empty spot on your home screen, then choose Widgets → GRIDLINE. Add as many cards as you like.'),
+                                        const SizedBox(height: 16),
+                                        FilledButton.icon(
+                                            onPressed:
+                                                layouts.ready ? edit : null,
+                                            icon: Icon(pro
+                                                ? Icons.tune
+                                                : Icons.lock_outline),
+                                            label: const Text(
+                                                'Widget Studio  •  PRO')),
+                                        if (design != null)
+                                          const Padding(
+                                              padding: EdgeInsets.only(top: 18),
+                                              child: Text('YOUR LAYOUTS')),
+                                      ]))),
+                          if (design != null)
+                            SliverToBoxAdapter(
+                                child: CustomDashboard(design: design)),
+                          const SliverToBoxAdapter(
+                              child: Padding(
+                                  padding: EdgeInsets.all(18),
+                                  child: Text('HOME SCREEN PRESETS'))),
+                          const SliverToBoxAdapter(
+                              child: FavoriteDriverCard(launcher: true)),
+                          const SliverToBoxAdapter(child: MonacoWeekend()),
+                          const SliverToBoxAdapter(
+                              child: MonacoWeekend(sessions: true)),
+                          const SliverToBoxAdapter(child: LauncherStandings()),
+                        ],
                         // Bottom spacing for nav
                         const SliverToBoxAdapter(child: SizedBox(height: 100)),
                       ],
@@ -140,29 +189,7 @@ class WidgetsScreen extends StatelessWidget {
                 color: theme.colorScheme.outline.withValues(alpha: 0.15),
               ),
             ),
-            child: Stack(
-              alignment: Alignment.center,
-              clipBehavior: Clip.none,
-              children: [
-                Icon(
-                  Icons.notifications_outlined,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
-                  size: 29,
-                ),
-                Positioned(
-                  right: 5,
-                  top: 5,
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            child: const DriverBell(),
           ),
         ],
       ),

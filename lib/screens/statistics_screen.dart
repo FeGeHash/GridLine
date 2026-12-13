@@ -1,3 +1,4 @@
+import 'season_archive.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/providers/standings_provider.dart';
@@ -70,17 +71,7 @@ class StatisticsScreen extends StatelessWidget {
             child: const _DriverComparison(),
           ),
           const SizedBox(height: 16),
-          _StatsCard(
-            title: 'QUALIFYING VS RACE',
-            icon: Icons.speed,
-            child: const _QualifyingVsRace(),
-          ),
-          const SizedBox(height: 16),
-          _StatsCard(
-            title: 'HISTORICAL SEASONS',
-            icon: Icons.history,
-            child: const _HistoricalSeasons(),
-          ),
+          const SeasonLink(),
           const SizedBox(height: 100),
         ],
       ),
@@ -139,7 +130,7 @@ class StatisticsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Advanced Statistics includes detailed driver analytics, head-to-head comparisons, qualifying vs race pace analysis, and historical season data.',
+                    'Advanced Statistics includes detailed driver analytics, head-to-head comparisons, grid-to-finish results, and historical season data.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14,
@@ -456,129 +447,6 @@ class _DriverStatCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _QualifyingVsRace extends StatelessWidget {
-  const _QualifyingVsRace();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      children: [
-        const Text(
-          'Qualifying vs Race Performance',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 16),
-        Container(
-          height: 180,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Center(
-            child: Icon(
-              Icons.speed,
-              size: 64,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          'Coming soon: Detailed pace analysis and lap time comparisons',
-          style: TextStyle(
-            fontSize: 12,
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _HistoricalSeasons extends StatelessWidget {
-  const _HistoricalSeasons();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      children: [
-        const Text(
-          'Historical Season Data',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 16),
-        ...List.generate(5, (index) {
-          final year = 2024 - index;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Row(
-              children: [
-                Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Center(
-                    child: Text(
-                      '$year',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Season',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        'Champion, standings, and race results',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  Icons.arrow_forward_ios,
-                  size: 16,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
-                ),
-              ],
-            ),
-          );
-        }),
-      ],
     );
   }
 }

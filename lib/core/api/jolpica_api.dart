@@ -32,8 +32,8 @@ class JolpicaApi {
 
   Future<List<Driver>> getDrivers({String season = 'current'}) async {
     try {
-      final response = await _dio.get('$season/drivers.json',
-          queryParameters: {'limit': 100});
+      final response = await _dio
+          .get('$season/drivers.json', queryParameters: {'limit': 100});
       final drivers = response.data['MRData']['DriverTable']['Drivers'] as List;
       return drivers.map((e) => Driver.fromJson(e)).toList();
     } catch (e) {
@@ -41,11 +41,10 @@ class JolpicaApi {
     }
   }
 
-  Future<List<Constructor>> getConstructors(
-      {String season = 'current'}) async {
+  Future<List<Constructor>> getConstructors({String season = 'current'}) async {
     try {
-      final response = await _dio.get('$season/constructors.json',
-          queryParameters: {'limit': 100});
+      final response = await _dio
+          .get('$season/constructors.json', queryParameters: {'limit': 100});
       final constructors =
           response.data['MRData']['ConstructorTable']['Constructors'] as List;
       return constructors.map((e) => Constructor.fromJson(e)).toList();
@@ -57,8 +56,8 @@ class JolpicaApi {
   Future<List<DriverStanding>> getDriverStandings(
       {String season = 'current'}) async {
     try {
-      final response = await _dio.get('$season/driverstandings.json',
-          queryParameters: {'limit': 100});
+      final response = await _dio
+          .get('$season/driverstandings.json', queryParameters: {'limit': 100});
       final standingsList =
           response.data['MRData']['StandingsTable']['StandingsLists'] as List;
       if (standingsList.isEmpty) return [];
@@ -101,13 +100,29 @@ class JolpicaApi {
           'circuit': race['Circuit'],
           'date': race['date'],
           'round': race['round'],
-          'position': result?['position'],
+          'position': result?['positionText'] ?? result?['position'],
+          'grid': result?['grid'],
           'points': result?['points'],
-          'constructor': (result?['Constructors'] as List?)?.firstOrNull,
+          'constructor': result?['Constructor'],
         };
       }).toList();
     } catch (e) {
       return [];
     }
+  }
+
+  Future<List<Map<String, dynamic>>> classification(
+      Race race, String event) async {
+    final response = await _dio.get('${race.season}/${race.round}/$event.json',
+        queryParameters: {'limit': 100});
+    final races = response.data['MRData']['RaceTable']['Races'] as List;
+    final key = {
+      'results': 'Results',
+      'qualifying': 'QualifyingResults',
+      'sprint': 'SprintResults'
+    }[event]!;
+    return races.isEmpty
+        ? []
+        : List<Map<String, dynamic>>.from(races.first[key] ?? []);
   }
 }

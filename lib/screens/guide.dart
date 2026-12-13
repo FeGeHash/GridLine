@@ -21,7 +21,7 @@ const policy = [
   ),
   (
     'When you open GridLine',
-    'The app requests racing data from Jolpica F1 and news feeds from BBC Sport, Sky Sports, Motorsport.com, Autosport and PlanetF1. News may refresh even before you visit News. These services and image hosts receive your IP address, requested address and request headers.'
+    'The app requests racing data from Jolpica F1 and news feeds from BBC Sport, Sky Sports, Motorsport.com, Autosport and PlanetF1. If you enable the bell on Main, Android periodically checks these feeds in the background. Matching happens on your device. GridLine saves recent matching links locally to avoid duplicate alerts. Headlines can appear on your lock screen. Turn alerts off with the bell. These services and image hosts receive your IP address, requested address and request headers.'
   ),
   (
     'Reading an article',
@@ -65,7 +65,7 @@ const faq = [
 const steps = [
   (
     'Pick your driver',
-    'Open Settings → Favorite Driver. Choose Current, Reserve or Test, then tap a name. Return to Widgets to see your driver’s colors.',
+    'Open Settings → Favorite Driver. Choose Current, Reserve or Test, then tap a name. Return to Main to see your driver’s colors.',
     Icons.star_rounded,
     '16   LECLERC'
   ),
@@ -77,7 +77,7 @@ const steps = [
   ),
   (
     'Design a layout',
-    'In Widget Studio (Pro), choose a slot and add a stat. Drag it into place, tap to edit and press Save. Add the matching slot to your home screen.',
+    'In Widgets → Widget Studio (Pro), choose a slot and add a stat. Drag it into place, tap to edit and press Save. Add the matching slot to your home screen.',
     Icons.touch_app_outlined,
     'P2   •   POINTS'
   ),

@@ -32,6 +32,9 @@ dependencies:
   # XML parsing for RSS
   xml: ^6.5.0
   webview_flutter: ^4.14.1
+  workmanager: ^0.10.10
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:

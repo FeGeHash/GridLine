@@ -22,6 +22,10 @@ class FavoritesProvider extends ChangeNotifier {
   Future<void> setFavoriteDriver(String? driverId) async {
     _favoriteDriverId = driverId;
     final prefs = await SharedPreferences.getInstance();
+    if (prefs.containsKey('driverNewsSince') && prefs.getString('favoriteDriverId') != driverId) {
+      await prefs.setInt('driverNewsSince',DateTime.now().millisecondsSinceEpoch);
+      await prefs.remove('seenNews');
+    }
     if (driverId != null) {
       await prefs.setString('favoriteDriverId', driverId);
     } else {

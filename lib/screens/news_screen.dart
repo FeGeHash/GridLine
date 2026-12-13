@@ -1,3 +1,8 @@
+import '../core/models/standing.dart';
+import '../core/providers/standings_provider.dart';
+import '../core/api/news_service.dart';
+import '../core/models/roster.dart';
+import '../core/services/alerts.dart';
 import 'paywall_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -7,8 +12,32 @@ import '../core/models/news_article.dart';
 import 'article_viewer_screen.dart';
 import '../core/theme/dashboard.dart';
 
-class NewsScreen extends StatelessWidget {
+class NewsScreen extends StatefulWidget {
   const NewsScreen({super.key});
+  @override
+  State<NewsScreen> createState() => _NewsScreenState();
+}
+
+class _NewsScreenState extends State<NewsScreen> {
+  String? driver, team, source;
+  String search = '';
+  int reset = 0;
+  Widget select(String hint, String? value, Map<String, String> labels,
+          void Function(String?) change) =>
+      DropdownButton<String>(
+          isExpanded: true,
+          value: labels.containsKey(value) ? value : null,
+          hint: Text(hint),
+          items: [
+            DropdownMenuItem(value: null, child: Text(hint)),
+            for (final entry
+                in (labels.entries.toList()
+                  ..sort((a, b) => a.value.compareTo(b.value))))
+              DropdownMenuItem(
+                  value: entry.key,
+                  child: Text(entry.value, overflow: TextOverflow.ellipsis))
+          ],
+          onChanged: (v) => setState(() => change(v)));
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +51,32 @@ class NewsScreen extends StatelessWidget {
                     builder: (context, provider, child) {
                       final theme = Theme.of(context);
 
+                      final rows = context
+                              .watch<StandingsProvider?>()
+                              ?.driverStandings ??
+                          const <DriverStanding>[];
+                      final people = {
+                        for (final entry
+                            in {...reserveRoster, ...testRoster}.entries)
+                          entry.key: entry.value.$2,
+                        for (final d in rows) d.driverId: d.driverName
+                      };
+                      final teams = {
+                        for (final d in rows)
+                          d.constructorName: d.constructorName
+                      };
+                      final articles = provider.filteredArticles
+                          .where((a) =>
+                              !provider.canFilter ||
+                              provider.showBookmarksOnly ||
+                              matchesFilters(a,
+                                  driver: people.containsKey(driver)
+                                      ? driver
+                                      : null,
+                                  team: teams.containsKey(team) ? team : null,
+                                  source: source,
+                                  search: search))
+                          .toList();
                       return RefreshIndicator(
                           onRefresh: provider.loadNews,
                           child: CustomScrollView(
@@ -48,7 +103,7 @@ class NewsScreen extends StatelessWidget {
                                         ),
                                       ),
                                       const Spacer(),
-                                      // Bookmark toggle (PRO feature indicator)
+                                      // Bookmark toggle
                                       if (provider.bookmarkCount > 0)
                                         GestureDetector(
                                           onTap: provider.toggleBookmarksView,
@@ -169,6 +224,54 @@ class NewsScreen extends StatelessWidget {
                               ),
                               const SliverToBoxAdapter(
                                   child: SizedBox(height: 8)),
+                              if (provider.canFilter &&
+                                  !provider.showBookmarksOnly)
+                                SliverToBoxAdapter(
+                                    child: ExpansionTile(
+                                        leading: const Icon(Icons.tune),
+                                        title: Text([
+                                          driver,
+                                          team,
+                                          source,
+                                          if (search.isNotEmpty) search
+                                        ].nonNulls.isEmpty
+                                            ? 'News Pro filters'
+                                            : 'News Pro • Filters active'),
+                                        childrenPadding:
+                                            const EdgeInsets.symmetric(
+                                                horizontal: 18, vertical: 8),
+                                        children: [
+                                      TextField(
+                                          key: ValueKey(reset),
+                                          decoration: const InputDecoration(
+                                              hintText:
+                                                  'Search headlines and summaries',
+                                              prefixIcon: Icon(Icons.search)),
+                                          onChanged: (v) =>
+                                              setState(() => search = v)),
+                                      select('All drivers', driver, people,
+                                          (v) => driver = v),
+                                      select('All teams', team, teams,
+                                          (v) => team = v),
+                                      select(
+                                          'Every publisher',
+                                          source,
+                                          {
+                                            for (final s in NewsService.sources)
+                                              s.name: s.name
+                                          },
+                                          (v) => source = v),
+                                      TextButton(
+                                          onPressed: () {
+                                            provider.selectCategory('All news');
+                                            setState(() {
+                                              driver = team = source = null;
+                                              search = '';
+                                              reset++;
+                                            });
+                                          },
+                                          child: const Text('Clear filters'))
+                                    ])),
                               // News list
                               if (provider.isLoading &&
                                   provider.articles.isEmpty)
@@ -176,8 +279,8 @@ class NewsScreen extends StatelessWidget {
                                   child: Center(
                                       child: CircularProgressIndicator()),
                                 )
-                              else if (provider.filteredArticles.isEmpty)
-                                SliverFillRemaining(
+                              else if (articles.isEmpty)
+                                SliverToBoxAdapter(
                                   child: Center(
                                     child: Column(
                                       mainAxisAlignment:
@@ -193,7 +296,7 @@ class NewsScreen extends StatelessWidget {
                                         Text(
                                           provider.showBookmarksOnly
                                               ? 'No saved articles'
-                                              : 'No news available',
+                                              : 'No matching stories',
                                           style: theme.textTheme.bodyLarge
                                               ?.copyWith(
                                             color: theme.colorScheme.onSurface
@@ -208,12 +311,10 @@ class NewsScreen extends StatelessWidget {
                                 SliverList(
                                   delegate: SliverChildBuilderDelegate(
                                     (context, index) {
-                                      final article =
-                                          provider.filteredArticles[index];
+                                      final article = articles[index];
                                       return _NewsCard(article: article);
                                     },
-                                    childCount:
-                                        provider.filteredArticles.length,
+                                    childCount: articles.length,
                                   ),
                                 ),
                               // Bottom spacing for nav
@@ -233,8 +334,10 @@ class _NewsCard extends StatelessWidget {
   const _NewsCard({required this.article});
 
   void _openArticle(BuildContext context) {
-    Navigator.push(context, MaterialPageRoute<void>(
-      builder: (_) => ArticleViewerScreen(url: article.url)));
+    Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+            builder: (_) => ArticleViewerScreen(url: article.url)));
   }
 
   @override
@@ -370,4 +473,13 @@ class _NewsCard extends StatelessWidget {
       return DateFormat('MMM d').format(date);
     }
   }
+}
+
+bool matchesFilters(NewsArticle a,
+    {String? driver, String? team, String? source, String search = ''}) {
+  final text = normalize(a.title + ' ' + a.description);
+  return (driver == null || mentions(a, driver)) &&
+      (team == null || text.contains(normalize(team))) &&
+      (source == null || source == a.source) &&
+      text.contains(normalize(search.trim()));
 }

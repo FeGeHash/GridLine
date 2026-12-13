@@ -1,3 +1,6 @@
+import 'package:intl/intl.dart';
+import '../core/services/alerts.dart';
+import '../core/api/jolpica_api.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -13,179 +16,28 @@ class RaceWeekendScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final proProvider = context.watch<ProProvider>();
     final racesProvider = context.watch<RacesProvider>();
 
     if (!proProvider.isPro) {
-      return _buildLockedScreen(context);
+      return const PaywallScreen();
     }
 
-    final race = raceRound != null
-        ? racesProvider.getRaceByRound(raceRound!)
-        : racesProvider.nextRace;
-
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          race?.raceName.toUpperCase() ?? 'RACE WEEKEND',
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.5,
-          ),
-        ),
-        actions: [
-          Container(
-            margin: const EdgeInsets.only(right: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [theme.colorScheme.primary, theme.colorScheme.tertiary],
-              ),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.star, color: Colors.white, size: 14),
-                const SizedBox(width: 6),
-                const Text(
-                  'PRO',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                    letterSpacing: 1,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      body: race != null
-          ? ListView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.all(16),
-              children: [
-                _RaceHeader(race: race, theme: theme),
-                const SizedBox(height: 16),
-                _SessionSchedule(race: race, theme: theme),
-                const SizedBox(height: 16),
-                _CountdownTimer(race: race, theme: theme),
-                const SizedBox(height: 16),
-                _CircuitInfo(race: race, theme: theme),
-                const SizedBox(height: 100),
-              ],
-            )
-          : Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.event_busy, size: 64, color: theme.colorScheme.onSurface.withValues(alpha: 0.3)),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No race weekend data available',
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-    );
-  }
-
-  Widget _buildLockedScreen(BuildContext context) {
-    final theme = Theme.of(context);
-    return Scaffold(
-      body: Stack(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [theme.colorScheme.surface, Colors.black],
-              ),
-            ),
-          ),
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 120,
-                    height: 120,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          theme.colorScheme.primary.withValues(alpha: 0.2),
-                          Colors.transparent,
-                        ],
-                      ),
-                      border: Border.all(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.3),
-                        width: 2,
-                      ),
-                    ),
-                    child: Icon(Icons.schedule, size: 60, color: theme.colorScheme.primary),
-                  ),
-                  const SizedBox(height: 32),
-                  const Text(
-                    'Race Weekend PRO',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Full weekend schedule, session results, personalized countdowns, and session reminders.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const PaywallScreen()),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: theme.colorScheme.primary,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      child: const Text(
-                        'UNLOCK PRO',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 2,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+        appBar: AppBar(
+            title: const Text('Race weekend • PRO',
+                style: TextStyle(fontFamily: 'Inter', letterSpacing: 1))),
+        body: SafeArea(
+            child: racesProvider.races.isEmpty
+                ? Center(
+                    child: racesProvider.isLoading
+                        ? const CircularProgressIndicator()
+                        : TextButton.icon(
+                            onPressed: () => racesProvider.loadRaces(),
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('Schedule unavailable • Retry')))
+                : Weekend(racesProvider.races,
+                    raceRound ?? racesProvider.nextRace!.round)));
   }
 }
 
@@ -200,6 +52,13 @@ class _RaceHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
+        image: race.circuit.circuitId == 'monaco'
+            ? const DecorationImage(
+                image: AssetImage('assets/images/monaco.webp'),
+                fit: BoxFit.cover,
+                colorFilter:
+                    ColorFilter.mode(Color(0xaa060609), BlendMode.srcOver))
+            : null,
         gradient: LinearGradient(
           colors: [
             theme.colorScheme.primary.withValues(alpha: 0.15),
@@ -253,371 +112,206 @@ class _RaceHeader extends StatelessWidget {
   }
 }
 
-class _SessionSchedule extends StatelessWidget {
-  final Race race;
-  final ThemeData theme;
-
-  const _SessionSchedule({required this.race, required this.theme});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.15),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 16, 20, 12),
-            child: Row(
-              children: [
-                Icon(Icons.schedule, size: 20),
-                SizedBox(width: 10),
-                Text(
-                  'WEEKEND SCHEDULE',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1, indent: 20, endIndent: 20),
-          if (race.firstPracticeDateTime != null)
-            _SessionRow(
-              name: 'Practice 1',
-              date: race.firstPracticeDateTime!,
-              icon: Icons.play_arrow,
-              theme: theme,
-            ),
-          if (race.secondPracticeDateTime != null)
-            _SessionRow(
-              name: 'Practice 2',
-              date: race.secondPracticeDateTime!,
-              icon: Icons.play_arrow,
-              theme: theme,
-            ),
-          if (race.thirdPracticeDateTime != null)
-            _SessionRow(
-              name: 'Practice 3',
-              date: race.thirdPracticeDateTime!,
-              icon: Icons.play_arrow,
-              theme: theme,
-            ),
-          if (race.qualifyingDateTime != null)
-            _SessionRow(
-              name: 'Qualifying',
-              date: race.qualifyingDateTime!,
-              icon: Icons.timer,
-              isHighlighted: true,
-              theme: theme,
-            ),
-          if (race.raceDateTime != null)
-            _SessionRow(
-              name: 'Race',
-              date: race.raceDateTime!,
-              icon: Icons.flag,
-              isHighlighted: true,
-              theme: theme,
-            ),
-          const SizedBox(height: 8),
-        ],
-      ),
-    );
-  }
+typedef Slot = ({String name, DateTime start, int index, String? endpoint});
+List<Slot> weekendSlots(Race r) {
+  final events = [
+    ('Practice 1', r.firstPracticeDateTime, null),
+    ('Practice 2', r.secondPracticeDateTime, null),
+    ('Practice 3', r.thirdPracticeDateTime, null),
+    ('Sprint qualifying', r.shootoutDateTime, null),
+    ('Sprint', r.sprintDateTime, 'sprint'),
+    ('Qualifying', r.qualifyingDateTime, 'qualifying'),
+    ('Race', r.raceDateTime, 'results')
+  ];
+  return [
+    for (final (i, e) in events.indexed)
+      if (e.$2 != null)
+        (name: e.$1, start: e.$2!.toLocal(), index: i, endpoint: e.$3)
+  ]..sort((a, b) => a.start.compareTo(b.start));
 }
 
-class _SessionRow extends StatelessWidget {
-  final String name;
-  final DateTime date;
-  final IconData icon;
-  final bool isHighlighted;
-  final ThemeData theme;
-
-  const _SessionRow({
-    required this.name,
-    required this.date,
-    required this.icon,
-    this.isHighlighted = false,
-    required this.theme,
-  });
-
+class Weekend extends StatefulWidget {
+  const Weekend(this.races, this.initial, {super.key});
+  final List<Race> races;
+  final int initial;
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: isHighlighted ? theme.colorScheme.primary.withValues(alpha: 0.08) : null,
-      ),
-      child: Row(
-        children: [
-          Icon(
-            icon,
-            color: isHighlighted ? theme.colorScheme.primary : theme.colorScheme.onSurface.withValues(alpha: 0.6),
-            size: 20,
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${_formatDate(date)} at ${_formatTime(date)}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (isHighlighted)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: const Text(
-                'KEY',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  String _formatDate(DateTime date) {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return '${months[date.month - 1]} ${date.day}, ${date.year}';
-  }
-
-  String _formatTime(DateTime date) {
-    return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-  }
+  State<Weekend> createState() => _WeekendState();
 }
 
-class _CountdownTimer extends StatefulWidget {
-  final Race race;
-  final ThemeData theme;
-
-  const _CountdownTimer({required this.race, required this.theme});
-
-  @override
-  State<_CountdownTimer> createState() => _CountdownTimerState();
-}
-
-class _CountdownTimerState extends State<_CountdownTimer> {
-  Timer? _timer;
-
+class _WeekendState extends State<Weekend> {
+  late int round = widget.initial;
+  Set<int> pending = {};
+  late final Timer timer;
+  bool saving = false;
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
-    });
+    timer = Timer.periodic(const Duration(minutes: 1), (_) => setState(() {}));
+    if (supportsAlerts &&
+        widget.races
+            .any((r) => r.raceDateTime?.isAfter(DateTime.now()) == true))
+      loadPending();
+  }
+
+  Future<void> loadPending() async {
+    final requests = await notifications.pendingNotificationRequests();
+    if (mounted) setState(() => pending = requests.map((r) => r.id).toSet());
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    timer.cancel();
     super.dispose();
   }
 
+  Future<void> toggle(Race race, Slot s, int id) async {
+    setState(() => saving = true);
+    try {
+      if (pending.contains(id)) {
+        await notifications.cancel(id: id);
+      } else {
+        await reminder(id, race.raceName, s.name, s.start);
+      }
+      await loadPending();
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text(
+                'Could not update reminder. Check notification permissions.')));
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = widget.theme;
-    final race = widget.race;
-
-    // Use the earliest session time for countdown
-    final target = race.firstPracticeDateTime ?? race.raceDateTime;
-    if (target == null) return const SizedBox.shrink();
-
-    final diff = target.difference(DateTime.now());
-    final days = diff.inDays.clamp(0, 999);
-    final hours = diff.inHours % 24;
-    final minutes = diff.inMinutes % 60;
-    final seconds = diff.inSeconds % 60;
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            theme.colorScheme.primary.withValues(alpha: 0.1),
-            (theme.colorScheme.tertiary).withValues(alpha: 0.05),
+    final race = widget.races.where((r) => r.round == round).firstOrNull ??
+        widget.races.last;
+    final slots = weekendSlots(race);
+    final now = DateTime.now();
+    final next = slots.where((s) => s.start.isAfter(now)).firstOrNull;
+    final wait = next?.start.difference(now);
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      DropdownButton<int>(
+          isExpanded: true,
+          value: race.round,
+          items: [
+            for (final r in widget.races)
+              DropdownMenuItem(
+                  value: r.round,
+                  child: Text('${r.season}  /  R${r.round}   ${r.raceName}',
+                      overflow: TextOverflow.ellipsis))
           ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: theme.colorScheme.primary.withValues(alpha: 0.2),
-        ),
-      ),
-      child: Column(
-        children: [
-          Text(
-            'RACE COUNTDOWN',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
-              letterSpacing: 2,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _CountdownBlock(value: days, label: 'DAYS'),
-              _CountdownBlock(value: hours, label: 'HOURS'),
-              _CountdownBlock(value: minutes, label: 'MINUTES'),
-              _CountdownBlock(value: seconds, label: 'SECS'),
-            ],
-          ),
-        ],
-      ),
-    );
+          onChanged: (v) => setState(() => round = v!)),
+      _RaceHeader(race: race, theme: Theme.of(context)),
+      const SizedBox(height: 18),
+      Text(
+          next == null
+              ? 'Weekend schedule  •  Local time'
+              : '${next.name}  •  ${wait!.inDays}d ${wait.inHours % 24}h ${wait.inMinutes % 60}m',
+          style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: 8),
+      if (next != null)
+        Text(supportsAlerts
+            ? 'Local time  •  Set a reminder about 15 min before a session. Android may delay delivery.'
+            : 'Local time'),
+      for (final s in slots)
+        Builder(builder: (context) {
+          final id = int.parse(race.season) * 1000 + race.round * 10 + s.index;
+          return Card(
+              child: ListTile(
+                  leading: Container(
+                      alignment: Alignment.center,
+                      width: 46,
+                      height: 38,
+                      decoration: BoxDecoration(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .primary
+                              .withValues(alpha: .14),
+                          borderRadius: BorderRadius.circular(10)),
+                      child: Text(
+                          const [
+                            'FP1',
+                            'FP2',
+                            'FP3',
+                            'SQ',
+                            'SPR',
+                            'Q',
+                            'GP'
+                          ][s.index],
+                          style: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontStyle: FontStyle.italic,
+                              color: Theme.of(context).colorScheme.primary))),
+                  title: Text(s.name),
+                  subtitle:
+                      Text(DateFormat('EEE d MMM  •  HH:mm').format(s.start)),
+                  trailing: supportsAlerts &&
+                          (pending.contains(id) ||
+                              s.start.difference(now).inMinutes > 15)
+                      ? IconButton(
+                          tooltip: pending.contains(id)
+                              ? 'Cancel reminder'
+                              : 'Set reminder',
+                          onPressed: saving ? null : () => toggle(race, s, id),
+                          icon: Icon(pending.contains(id) ? Icons.notifications_active : Icons.notifications_none))
+                      : null));
+        }),
+      const SizedBox(height: 16),
+      const Text('SESSION RESULTS'),
+      for (final s in slots)
+        if (s.endpoint != null && !s.start.isAfter(now))
+          Classification(
+              key: ValueKey((race.season, race.round, s.index)),
+              race: race,
+              slot: s),
+      const Text(
+          'Race, sprint and qualifying results appear after publication. Practice times are schedule only.')
+    ]);
   }
 }
 
-class _CountdownBlock extends StatelessWidget {
-  final int value;
-  final String label;
-
-  const _CountdownBlock({required this.value, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      children: [
-        Text(
-          '$value',
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.w900,
-            color: theme.colorScheme.primary,
-            fontStyle: FontStyle.italic,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 10,
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-            letterSpacing: 1,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _CircuitInfo extends StatelessWidget {
+class Classification extends StatefulWidget {
+  const Classification({required this.race, required this.slot, super.key});
   final Race race;
-  final ThemeData theme;
-
-  const _CircuitInfo({required this.race, required this.theme});
-
+  final Slot slot;
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.15),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            children: [
-              Icon(Icons.alt_route, size: 20),
-              SizedBox(width: 10),
-              Text(
-                'CIRCUIT INFO',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          _InfoRow(
-            label: 'Circuit',
-            value: race.circuit.circuitName,
-            theme: theme,
-          ),
-          _InfoRow(
-            label: 'Location',
-            value: race.circuit.location.isNotEmpty ? race.circuit.location : 'Unknown',
-            theme: theme,
-          ),
-        ],
-      ),
-    );
-  }
+  State<Classification> createState() => _ClassificationState();
 }
 
-class _InfoRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final ThemeData theme;
-
-  const _InfoRow({required this.label, required this.value, required this.theme});
-
+class _ClassificationState extends State<Classification> {
+  Future<List<Map<String, dynamic>>>? data;
+  void load() => setState(() =>
+      data = JolpicaApi().classification(widget.race, widget.slot.endpoint!));
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Text(
-            '$label: ',
-            style: TextStyle(
-              fontSize: 13,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ExpansionTile(
+          title: Text(widget.slot.name),
+          onExpansionChanged: (open) {
+            if (open && data == null) load();
+          },
+          children: [
+            FutureBuilder(
+                future: data,
+                builder: (context, snap) {
+                  if (!snap.hasError && !snap.hasData)
+                    return const LinearProgressIndicator();
+                  if (snap.data?.isNotEmpty != true)
+                    return TextButton(
+                        onPressed: load,
+                        child: const Text('Results unavailable • Retry'));
+                  return Column(children: [
+                    for (final row in snap.data!)
+                      ListTile(
+                          leading: Text(
+                              row['positionText'] ?? row['position'] ?? '–'),
+                          title: Text(row['Driver']['familyName']),
+                          subtitle: Text(row['Constructor']['name']),
+                          trailing: Text(row['Q3'] ??
+                              row['Q2'] ??
+                              row['Q1'] ??
+                              "${row['points']} pts"))
+                  ]);
+                })
+          ]);
 }
