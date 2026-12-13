@@ -6,6 +6,7 @@ import 'core/providers/favorites_provider.dart';
 import 'core/providers/drivers_provider.dart';
 import 'core/providers/standings_provider.dart';
 import 'core/providers/races_provider.dart';
+import 'core/providers/news_provider.dart';
 import 'screens/widgets_screen.dart';
 import 'screens/news_screen.dart';
 import 'screens/settings_screen.dart';
@@ -27,6 +28,7 @@ class GridLineApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => DriversProvider()),
         ChangeNotifierProvider(create: (_) => StandingsProvider()),
         ChangeNotifierProvider(create: (_) => RacesProvider()),
+        ChangeNotifierProvider(create: (_) => NewsProvider()),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, child) {
@@ -72,6 +74,7 @@ class _MainNavigationState extends State<MainNavigation> {
       context.read<DriversProvider>().loadDrivers();
       context.read<StandingsProvider>().loadStandings();
       context.read<RacesProvider>().loadRaces();
+      context.read<NewsProvider>().loadNews();
     });
   }
 
