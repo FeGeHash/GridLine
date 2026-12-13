@@ -1,0 +1,8 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <TextView android:id="@+id/prompt" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center" android:textColor="#ffffff" android:background="#101115"
+        android:text="Open GridLine to customize your Pro widget"/>
+    <ImageView android:id="@+id/board" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitCenter" android:contentDescription="GridLine custom widget"/>
+</FrameLayout>

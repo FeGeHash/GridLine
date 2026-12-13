@@ -1,3 +1,6 @@
+import 'package:provider/provider.dart';
+import '../core/providers/pro_provider.dart';
+import 'widget_studio.dart';
 import 'package:flutter/material.dart';
 
 import '../widgets/favorite_driver_card.dart';
@@ -10,6 +13,17 @@ class WidgetsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    final layouts = context.watch<LayoutStore>();
+    final pro = context
+        .watch<ProProvider>()
+        .isFeatureAvailable(ProFeature.unlimitedWidgetCustomization);
+    final design = pro ? layouts.design : null;
+    void edit() {
+      if (layouts.ready)
+        Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const WidgetStudio()));
+    }
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -45,10 +59,25 @@ class WidgetsScreen extends StatelessWidget {
                       slivers: [
                         // Header
                         SliverToBoxAdapter(child: _buildHeader(context)),
-                        // Cards
-                        const SliverToBoxAdapter(child: FavoriteDriverCard()),
-                        const SliverToBoxAdapter(child: ChampionshipCard()),
-                        const SliverToBoxAdapter(child: UpcomingRaceCard()),
+                        SliverToBoxAdapter(
+                            child: Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton.icon(
+                                    onPressed: layouts.ready ? edit : null,
+                                    icon: Icon(
+                                        pro ? Icons.tune : Icons.lock_outline,
+                                        size: 17),
+                                    label: const Text('Customize widgets')))),
+                        SliverToBoxAdapter(
+                            child: GestureDetector(
+                                onLongPress: edit,
+                                child: design == null
+                                    ? const Column(children: [
+                                        FavoriteDriverCard(),
+                                        ChampionshipCard(),
+                                        UpcomingRaceCard()
+                                      ])
+                                    : CustomDashboard(design: design))),
                         // Bottom spacing for nav
                         const SliverToBoxAdapter(child: SizedBox(height: 100)),
                       ],

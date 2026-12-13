@@ -1,3 +1,4 @@
+import '../services/home_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/iap_service.dart';
@@ -50,6 +51,7 @@ class ProProvider extends ChangeNotifier {
     _unlockMethod = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_proKey);
+    await clearHomeWidget();
     await prefs.remove(_proUnlockDate);
     await prefs.remove(_proUnlockMethod);
     notifyListeners();

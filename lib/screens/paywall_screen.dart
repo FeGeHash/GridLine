@@ -128,7 +128,7 @@ class _Plan extends StatelessWidget {
           child: isSelected ? Center(child: Container(width: 12, height: 12, decoration: BoxDecoration(shape: BoxShape.circle, color: theme.colorScheme.primary))) : null),
         const SizedBox(width: 14),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
+          Wrap(children: [
             Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
             if (badge != null) ...[
               const SizedBox(width: 8),

@@ -7,6 +7,12 @@
         android:label="GRIDLINE"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <receiver android:name=".CustomWidget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/custom_widget"/>
+        </receiver>
         <activity
             android:name=".MainActivity"
             android:exported="true"
