@@ -1,3 +1,5 @@
+import 'calendar_screen.dart';
+import 'duel_screen.dart';
 import 'alerts_screen.dart';
 import 'race_weekend_screen.dart';
 import 'season_archive.dart';
@@ -72,26 +74,51 @@ class WidgetsScreen extends StatelessWidget {
                                       key: ValueKey(favorite)))),
                           const SliverToBoxAdapter(child: ChampionshipCard()),
                           SliverToBoxAdapter(
-                              child: Wrap(
-                                  alignment: WrapAlignment.center,
-                                  children: [
-                                TextButton.icon(
-                                    onPressed: () => Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                            builder: (_) =>
-                                                const SeasonArchive())),
-                                    icon: const Icon(Icons.history),
-                                    label: const Text('Seasons')),
-                                TextButton.icon(
-                                    onPressed: () => Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                            builder: (_) =>
-                                                const RaceWeekendScreen())),
-                                    icon: const Icon(Icons.flag_outlined),
-                                    label: const Text('Race weekend')),
-                              ])),
+                              child: Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(14, 4, 14, 10),
+                                  child: Column(children: [
+                                    for (final pair in const [
+                                      [
+                                        (
+                                          'Calendar',
+                                          Icons.calendar_month_outlined,
+                                          SeasonCalendar()
+                                        ),
+                                        (
+                                          'Head to head',
+                                          Icons.compare_arrows,
+                                          DuelScreen()
+                                        )
+                                      ],
+                                      [
+                                        (
+                                          'Seasons',
+                                          Icons.history,
+                                          SeasonArchive()
+                                        ),
+                                        (
+                                          'Race weekend',
+                                          Icons.flag_outlined,
+                                          RaceWeekendScreen()
+                                        )
+                                      ]
+                                    ])
+                                      Row(children: [
+                                        for (final entry in pair)
+                                          Expanded(
+                                              child: TextButton.icon(
+                                                  onPressed: () =>
+                                                      Navigator.push(
+                                                          context,
+                                                          MaterialPageRoute(
+                                                              builder: (_) =>
+                                                                  entry.$3)),
+                                                  icon:
+                                                      Icon(entry.$2, size: 18),
+                                                  label: Text(entry.$1)))
+                                      ])
+                                  ]))),
                           const SliverToBoxAdapter(child: MonacoWeekend()),
                         ] else ...[
                           SliverToBoxAdapter(
@@ -201,8 +228,10 @@ class _CheckeredBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Positioned.fill(
-      child: RepaintBoundary(child: CustomPaint(
-          painter: _CheckeredPainter(Theme.of(context).colorScheme.primary))),
+      child: RepaintBoundary(
+          child: CustomPaint(
+              painter:
+                  _CheckeredPainter(Theme.of(context).colorScheme.primary))),
     );
   }
 }

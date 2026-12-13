@@ -1,3 +1,4 @@
+import 'duel_screen.dart';
 import 'guide.dart';
 import '../core/models/roster.dart';
 import '../core/theme/dashboard.dart';
@@ -54,6 +55,7 @@ class SettingsScreen extends StatelessWidget {
 
           // PRO Features
           _SettingsSectionHeader(title: 'PRO Features', theme: theme),
+          _ProFeatureTile(title:'Head to head',subtitle:'Compare any two drivers over shared races',icon:Icons.compare_arrows,theme:theme,onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const DuelScreen()))),
           _ProFeatureTile(
             title: 'Advanced Statistics',
             subtitle: 'Driver analytics, comparisons, historical data',

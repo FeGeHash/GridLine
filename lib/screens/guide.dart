@@ -17,7 +17,7 @@ const policy = [
   ),
   (
     'On your device',
-    'GridLine stores your favorites, appearance, Pro status, bookmarked links and widget layouts locally. The app also saves widget images that your launcher can display to anyone who can see your home screen.'
+    'GridLine stores your saved races, favorites, appearance, Pro status, bookmarked links and widget layouts locally. The app also saves widget images that your launcher can display to anyone who can see your home screen.'
   ),
   (
     'When you open GridLine',
@@ -37,6 +37,9 @@ const policy = [
   )
 ];
 const faq = [
+ ('How do I save a race?', 'On Main, open Calendar. Tap the bookmark beside a round, then choose Saved. Tap Local to switch the calendar to UTC. The calendar uses the season schedule, while the Monaco widget is a demo.'),
+ ('How does Head to head work?', 'Pick two drivers from the standings. Only Grands Prix both entered count. Last five uses their five most recent shared rounds. Sprint points are excluded.'),
+
   (
     'Why is Monaco always next?',
     'Monaco is a preview for testing the race and session widgets. Check the official race schedule before making plans.'
@@ -51,7 +54,7 @@ const faq = [
   ),
   (
     'What does Pro add?',
-    'Everyone gets the full news feed. Pro adds topic filters and Widget Studio for building your own layouts.'
+    'Everyone gets the full news feed and race calendar. Pro adds driver comparisons, historical seasons, session results, reminders, news filters and Widget Studio.'
   ),
   (
     'Can I read bookmarks offline?',
