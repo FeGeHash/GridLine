@@ -144,15 +144,18 @@ class FavoriteDriverCard extends StatelessWidget {
                     Icon(Icons.star,
                         color: theme.colorScheme.primary, size: 18),
                     const SizedBox(width: 8),
-                    const Text(
-                      'FAVORITE DRIVER',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                    const Spacer(),
+                    const Expanded(
+                        child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'FAVORITE DRIVER',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1.5,
+                              ),
+                            ))),
                     const Text(
                       'SEE PROFILE',
                       style: TextStyle(
