@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'theme_data.dart';
 
 class AppTheme {
-  static ThemeData getThemeData(AppThemeData themeData) {
+  static ThemeData getThemeData(GridLineTheme themeData) {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
@@ -29,7 +29,7 @@ class AppTheme {
           letterSpacing: 2,
         ),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: themeData.cardBackground,
         elevation: 0,
         shape: RoundedRectangleBorder(
