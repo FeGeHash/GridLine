@@ -30,7 +30,11 @@ class GridLineApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => StandingsProvider()),
         ChangeNotifierProvider(create: (_) => RacesProvider()),
         ChangeNotifierProvider(create: (_) => NewsProvider()),
-        ChangeNotifierProvider(create: (_) => ProProvider()..loadProStatus()),
+        ChangeNotifierProvider(create: (_) {
+          final p = ProProvider();
+          p.initialize();
+          return p;
+        }),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, child) {

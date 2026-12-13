@@ -5,7 +5,7 @@ import '../core/providers/favorites_provider.dart';
 import '../core/providers/drivers_provider.dart';
 import '../core/providers/pro_provider.dart';
 import '../core/theme/theme_data.dart';
-import 'pro_unlock_screen.dart';
+import 'paywall_screen.dart';
 import 'statistics_screen.dart';
 import 'race_weekend_screen.dart';
 
@@ -398,7 +398,7 @@ class _ProBannerCard extends StatelessWidget {
           TextButton(
             onPressed: () {
               Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const ProUnlockScreen()),
+                MaterialPageRoute(builder: (_) => const PaywallScreen()),
               );
             },
             child: Text(
@@ -441,7 +441,7 @@ class _ProFeatureTile extends StatelessWidget {
         child: InkWell(
           onTap: isLocked
               ? () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const ProUnlockScreen()),
+                    MaterialPageRoute(builder: (_) => const PaywallScreen()),
                   )
               : onTap,
           borderRadius: BorderRadius.circular(12),

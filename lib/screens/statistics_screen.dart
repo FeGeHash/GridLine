@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import '../core/providers/standings_provider.dart';
 import '../core/providers/drivers_provider.dart';
 import '../core/providers/pro_provider.dart';
-import 'pro_unlock_screen.dart';
+import 'paywall_screen.dart';
 
 class StatisticsScreen extends StatelessWidget {
   const StatisticsScreen({super.key});
@@ -159,7 +159,7 @@ class StatisticsScreen extends StatelessWidget {
                     child: ElevatedButton(
                       onPressed: () {
                         Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const ProUnlockScreen()),
+                          MaterialPageRoute(builder: (_) => const PaywallScreen()),
                         );
                       },
                       style: ElevatedButton.styleFrom(

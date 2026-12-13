@@ -1,41 +1,113 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../services/iap_service.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 
 class ProProvider extends ChangeNotifier {
   static const String _proKey = 'is_pro_unlocked';
   static const String _proUnlockDate = 'pro_unlock_date';
+  static const String _proUnlockMethod = 'pro_unlock_method';
 
   bool _isPro = false;
   DateTime? _unlockDate;
+  String? _unlockMethod; // 'iap' | 'dev' | 'promo'
+  String? _activeProduct; // 'gridline_pro_monthly' etc.
+  bool _isIAPAvailable = false;
+
+  final IAPService _iap = IAPService();
 
   bool get isPro => _isPro;
   DateTime? get unlockDate => _unlockDate;
+  String? get unlockMethod => _unlockMethod;
+  String? get activeProduct => _activeProduct;
+  bool get isIAPAvailable => _isIAPAvailable;
+  bool get isPaidPro => _unlockMethod == 'iap';
+  bool get isDevUnlock => _unlockMethod == 'dev';
 
+  IAPService get iap => _iap;
+
+  Future<void> initialize() async {
+    await loadProStatus();
+    await _iap.initialize();
+
+    _isIAPAvailable = _iap.isAvailable;
+
+    // Set up IAP callbacks
+    _iap.onPurchaseUpdated = _onPurchaseUpdated;
+    _iap.onError = (error) {
+      // Log error
+    };
+
+    notifyListeners();
+  }
+
+  /// Load PRO status from local storage or IAP state
   Future<void> loadProStatus() async {
     final prefs = await SharedPreferences.getInstance();
     _isPro = prefs.getBool(_proKey) ?? false;
+    _unlockMethod = prefs.getString(_proUnlockMethod);
     final dateStr = prefs.getString(_proUnlockDate);
     if (dateStr != null) {
       _unlockDate = DateTime.tryParse(dateStr);
     }
-    notifyListeners();
+
+    // Check if IAP purchase exists
+    if (_isPro && _unlockMethod == 'iap') {
+      final saved = await _iap.getSavedPurchase();
+      _activeProduct = saved['productId'];
+    }
   }
 
-  Future<void> unlockPro() async {
+  /// Called when IAP purchase completes
+  void _onPurchaseUpdated(PurchaseDetails purchase) {
+    if (purchase.status == PurchaseStatus.purchased ||
+        purchase.status == PurchaseStatus.restored) {
+      _unlockFromIAP(purchase);
+    }
+  }
+
+  /// Unlock PRO via in-app purchase
+  Future<void> _unlockFromIAP(PurchaseDetails purchase) async {
     _isPro = true;
     _unlockDate = DateTime.now();
+    _unlockMethod = 'iap';
+    _activeProduct = purchase.productID;
+
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_proKey, true);
     await prefs.setString(_proUnlockDate, _unlockDate!.toIso8601String());
+    await prefs.setString(_proUnlockMethod, 'iap');
+
     notifyListeners();
   }
 
+  /// DEV MODE: Unlock PRO without payment (for testing)
+  /// In production, remove or gate behind debug flag
+  Future<void> unlockDevMode() async {
+    _isPro = true;
+    _unlockDate = DateTime.now();
+    _unlockMethod = 'dev';
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_proKey, true);
+    await prefs.setString(_proUnlockDate, _unlockDate!.toIso8601String());
+    await prefs.setString(_proUnlockMethod, 'dev');
+
+    notifyListeners();
+  }
+
+  /// Lock PRO (for testing or user choice)
   Future<void> lockPro() async {
     _isPro = false;
     _unlockDate = null;
+    _unlockMethod = null;
+    _activeProduct = null;
+
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_proKey);
     await prefs.remove(_proUnlockDate);
+    await prefs.remove(_proUnlockMethod);
+
     notifyListeners();
   }
 
@@ -43,6 +115,12 @@ class ProProvider extends ChangeNotifier {
   bool isFeatureAvailable(ProFeature feature) {
     if (feature.freeFeatures) return true;
     return _isPro;
+  }
+
+  @override
+  void dispose() {
+    _iap.dispose();
+    super.dispose();
   }
 }
 
