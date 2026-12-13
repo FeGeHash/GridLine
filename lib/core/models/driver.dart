@@ -8,8 +8,6 @@ class Driver {
   final String? nationality;
   final String? constructorId;
   final String? constructorName;
-  final int? position;
-  final double? points;
 
   Driver({
     required this.driverId,
@@ -21,15 +19,15 @@ class Driver {
     this.nationality,
     this.constructorId,
     this.constructorName,
-    this.position,
-    this.points,
   });
 
   String get fullName => '$givenName $familyName';
   String get shortName => code ?? familyName.substring(0, 3).toUpperCase();
   String get displayNumber => permanentNumber ?? '?';
+  String get teamName => constructorName ?? '';
 
   factory Driver.fromJson(Map<String, dynamic> json) {
+    final constructors = json['Constructors'] as List?;
     return Driver(
       driverId: json['driverId'] ?? '',
       permanentNumber: json['permanentNumber'],
@@ -38,6 +36,12 @@ class Driver {
       familyName: json['familyName'] ?? '',
       dateOfBirth: json['dateOfBirth'],
       nationality: json['nationality'],
+      constructorId: (constructors != null && constructors.isNotEmpty)
+          ? constructors[0]['constructorId']
+          : null,
+      constructorName: (constructors != null && constructors.isNotEmpty)
+          ? constructors[0]['name']
+          : null,
     );
   }
 }

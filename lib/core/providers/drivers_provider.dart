@@ -15,9 +15,18 @@ class DriversProvider extends ChangeNotifier {
     notifyListeners();
 
     _drivers = await _api.getDrivers(season: season);
-    
+
     _isLoading = false;
     notifyListeners();
+  }
+
+  /// Get a driver by their Ergast driverId
+  Driver? getDriverById(String driverId) {
+    try {
+      return _drivers.firstWhere((d) => d.driverId == driverId);
+    } catch (_) {
+      return null;
+    }
   }
 
   List<Driver> get primaryDrivers =>

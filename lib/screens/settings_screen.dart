@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../core/providers/theme_provider.dart';
 import '../core/providers/favorites_provider.dart';
 import '../core/providers/drivers_provider.dart';
+import '../core/providers/standings_provider.dart';
 import '../core/providers/pro_provider.dart';
 import '../core/theme/theme_data.dart';
 import 'paywall_screen.dart';
@@ -33,6 +34,7 @@ class SettingsScreen extends StatelessWidget {
           // Favorites Section
           _SettingsSectionHeader(title: 'Favorites', theme: theme),
           const _FavoriteDriverSelector(),
+          const SizedBox(height: 8),
           const _FavoriteTeamSelector(),
           const SizedBox(height: 16),
           const Divider(),
@@ -91,6 +93,9 @@ class SettingsScreen extends StatelessWidget {
             subtitle: 'Jolpica F1 API (Free)',
             theme: theme,
           ),
+          // Debug PRO unlock (only visible in debug builds)
+          if (!const bool.fromEnvironment('dart.vm.product'))
+            _DebugProTile(theme: theme),
           const SizedBox(height: 32),
         ],
       ),
@@ -139,10 +144,7 @@ class _ThemeSelector extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Theme',
-              style: theme.textTheme.titleMedium,
-            ),
+            const Text('Theme'),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -185,14 +187,27 @@ class _FavoriteDriverSelectorState extends State<_FavoriteDriverSelector> {
     final theme = Theme.of(context);
     final favorites = context.watch<FavoritesProvider>();
     final drivers = context.watch<DriversProvider>();
+    final standings = context.watch<StandingsProvider>();
 
-    final selectedDriver = favorites.favoriteDriverId != null
-        ? drivers.drivers.firstWhere(
-            (d) => d.driverId == favorites.favoriteDriverId,
-            orElse: () => drivers.drivers.firstOrNull ?? 
-                Driver(driverId: '', givenName: 'None', familyName: ''),
-          )
-        : null;
+    String? driverName;
+    String? teamName;
+    if (favorites.favoriteDriverId != null) {
+      final standing = standings.driverStandings
+          .where((s) => s.driverId == favorites.favoriteDriverId)
+          .firstOrNull;
+      if (standing != null) {
+        driverName = standing.driverName;
+        teamName = standing.teamName;
+      } else {
+        final driver = drivers.drivers
+            .where((d) => d.driverId == favorites.favoriteDriverId)
+            .firstOrNull;
+        if (driver != null) {
+          driverName = driver.fullName;
+          teamName = driver.constructorName;
+        }
+      }
+    }
 
     return Card(
       child: ListTile(
@@ -200,18 +215,17 @@ class _FavoriteDriverSelectorState extends State<_FavoriteDriverSelector> {
           Icons.person,
           color: theme.colorScheme.primary,
         ),
-        title: Text(
-          'Favorite Driver',
-          style: theme.textTheme.bodyLarge,
-        ),
+        title: const Text('Favorite Driver'),
         subtitle: Text(
-          selectedDriver?.fullName ?? 'Tap to select',
+          driverName != null
+              ? teamName != null ? '$driverName ($teamName)' : driverName
+              : 'Tap to select',
           style: theme.textTheme.bodySmall?.copyWith(
-            color: selectedDriver != null ? theme.colorScheme.primary : null,
+            color: driverName != null ? theme.colorScheme.primary : null,
           ),
         ),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () => _showDriverPicker(context, theme, favorites, drivers),
+        onTap: () => _showDriverPicker(context, theme, favorites, standings, drivers),
       ),
     );
   }
@@ -220,7 +234,176 @@ class _FavoriteDriverSelectorState extends State<_FavoriteDriverSelector> {
     BuildContext context,
     ThemeData theme,
     FavoritesProvider favorites,
+    StandingsProvider standings,
     DriversProvider drivers,
+  ) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: theme.colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) {
+        final driverList = standings.driverStandings.map((s) => _DriverEntry(
+          id: s.driverId,
+          name: s.driverName,
+          team: s.teamName,
+        )).toList();
+
+        for (final d in drivers.drivers) {
+          if (!driverList.any((e) => e.id == d.driverId)) {
+            driverList.add(_DriverEntry(
+              id: d.driverId,
+              name: d.fullName,
+              team: d.constructorName,
+            ));
+          }
+        }
+
+        return Container(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Select Favorite Driver',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                height: 400,
+                child: ListView.builder(
+                  itemCount: driverList.length,
+                  itemBuilder: (context, index) {
+                    final entry = driverList[index];
+                    final isSelected = entry.id == favorites.favoriteDriverId;
+                    return ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: TeamColors.getColor(
+                          _normalizeConstructorId(entry.team),
+                        ),
+                        child: Text(
+                          entry.name.split(' ').last.substring(0, 1),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      title: Text(
+                        entry.name,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          color: isSelected ? theme.colorScheme.primary : null,
+                        ),
+                      ),
+                      subtitle: entry.team != null
+                          ? Text(entry.team!, style: theme.textTheme.bodySmall)
+                          : null,
+                      trailing: isSelected
+                          ? Icon(Icons.check, color: theme.colorScheme.primary)
+                          : null,
+                      onTap: () {
+                        favorites.setFavoriteDriver(entry.id);
+                        Navigator.pop(context);
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  String? _normalizeConstructorId(String? teamName) {
+    if (teamName == null) return null;
+    final lower = teamName.toLowerCase();
+    if (lower.contains('red bull')) return 'red_bull';
+    if (lower.contains('mercedes')) return 'mercedes';
+    if (lower.contains('ferrari')) return 'ferrari';
+    if (lower.contains('mclaren')) return 'mclaren';
+    if (lower.contains('aston')) return 'aston_martin';
+    if (lower.contains('alpine')) return 'alpine';
+    if (lower.contains('williams')) return 'williams';
+    if (lower.contains('haas')) return 'haas';
+    if (lower.contains('sauber') || lower.contains('kick')) return 'kick_sauber';
+    if (lower.contains('rb') || lower.contains('visa')) return 'rb';
+    return lower.replaceAll(' ', '_');
+  }
+}
+
+class _DriverEntry {
+  final String id;
+  final String name;
+  final String? team;
+
+  _DriverEntry({required this.id, required this.name, this.team});
+}
+
+class _FavoriteTeamSelector extends StatefulWidget {
+  const _FavoriteTeamSelector();
+
+  @override
+  State<_FavoriteTeamSelector> createState() => _FavoriteTeamSelectorState();
+}
+
+class _FavoriteTeamSelectorState extends State<_FavoriteTeamSelector> {
+  static const List<_TeamEntry> _teams = [
+    _TeamEntry(id: 'red_bull', name: 'Red Bull Racing'),
+    _TeamEntry(id: 'mercedes', name: 'Mercedes'),
+    _TeamEntry(id: 'ferrari', name: 'Ferrari'),
+    _TeamEntry(id: 'mclaren', name: 'McLaren'),
+    _TeamEntry(id: 'aston_martin', name: 'Aston Martin'),
+    _TeamEntry(id: 'alpine', name: 'Alpine'),
+    _TeamEntry(id: 'williams', name: 'Williams'),
+    _TeamEntry(id: 'haas', name: 'Haas'),
+    _TeamEntry(id: 'kick_sauber', name: 'Kick Sauber'),
+    _TeamEntry(id: 'rb', name: 'RB'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final favorites = context.watch<FavoritesProvider>();
+
+    final selectedTeam = _teams.where((t) => t.id == favorites.favoriteConstructorId).firstOrNull;
+
+    return Card(
+      child: ListTile(
+        leading: Icon(
+          Icons.flag,
+          color: theme.colorScheme.primary,
+        ),
+        title: const Text('Favorite Team'),
+        subtitle: Text(
+          selectedTeam?.name ?? 'Tap to select',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: selectedTeam != null ? theme.colorScheme.primary : null,
+          ),
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => _showTeamPicker(context, theme, favorites),
+      ),
+    );
+  }
+
+  void _showTeamPicker(
+    BuildContext context,
+    ThemeData theme,
+    FavoritesProvider favorites,
   ) {
     showModalBottomSheet(
       context: context,
@@ -238,9 +421,9 @@ class _FavoriteDriverSelectorState extends State<_FavoriteDriverSelector> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Select Favorite Driver',
-                    style: theme.textTheme.titleLarge,
+                  const Text(
+                    'Select Favorite Team',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close),
@@ -252,37 +435,33 @@ class _FavoriteDriverSelectorState extends State<_FavoriteDriverSelector> {
               SizedBox(
                 height: 400,
                 child: ListView.builder(
-                  itemCount: drivers.drivers.length,
+                  itemCount: _teams.length,
                   itemBuilder: (context, index) {
-                    final driver = drivers.drivers[index];
-                    final isSelected = driver.driverId == favorites.favoriteDriverId;
+                    final team = _teams[index];
+                    final isSelected = team.id == favorites.favoriteConstructorId;
                     return ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: TeamColors.getColor(driver.constructorId),
+                        backgroundColor: TeamColors.getColor(team.id),
                         child: Text(
-                          driver.displayNumber,
-                          style: TextStyle(
+                          team.name.substring(0, 1),
+                          style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
                       title: Text(
-                        driver.fullName,
+                        team.name,
                         style: theme.textTheme.bodyLarge?.copyWith(
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                           color: isSelected ? theme.colorScheme.primary : null,
                         ),
                       ),
-                      subtitle: Text(
-                        driver.constructorName ?? '',
-                        style: theme.textTheme.bodySmall,
-                      ),
                       trailing: isSelected
                           ? Icon(Icons.check, color: theme.colorScheme.primary)
                           : null,
                       onTap: () {
-                        favorites.setFavoriteDriver(driver.driverId);
+                        favorites.setFavoriteConstructor(team.id);
                         Navigator.pop(context);
                       },
                     );
@@ -297,40 +476,11 @@ class _FavoriteDriverSelectorState extends State<_FavoriteDriverSelector> {
   }
 }
 
-class _FavoriteTeamSelector extends StatefulWidget {
-  const _FavoriteTeamSelector();
+class _TeamEntry {
+  final String id;
+  final String name;
 
-  @override
-  State<_FavoriteTeamSelector> createState() => _FavoriteTeamSelectorState();
-}
-
-class _FavoriteTeamSelectorState extends State<_FavoriteTeamSelector> {
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final favorites = context.watch<FavoritesProvider>();
-
-    return Card(
-      child: ListTile(
-        leading: Icon(
-          Icons.flag,
-          color: theme.colorScheme.primary,
-        ),
-        title: Text(
-          'Favorite Team',
-          style: theme.textTheme.bodyLarge,
-        ),
-        subtitle: Text(
-          favorites.favoriteConstructorId ?? 'Tap to select',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: favorites.favoriteConstructorId != null ? theme.colorScheme.primary : null,
-          ),
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () {},
-      ),
-    );
-  }
+  const _TeamEntry({required this.id, required this.name});
 }
 
 class _ProBannerCard extends StatelessWidget {
@@ -376,10 +526,9 @@ class _ProBannerCard extends StatelessWidget {
               children: [
                 Text(
                   proProvider.isPro ? 'PRO Active' : 'Unlock GRIDLINE PRO',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -501,16 +650,46 @@ class _SettingsItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: ListTile(
-        title: Text(
-          title,
-          style: theme.textTheme.bodyLarge,
-        ),
+        title: Text(title),
         subtitle: Text(
           subtitle,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Debug-only tile to unlock PRO without payment (testing only)
+class _DebugProTile extends StatelessWidget {
+  final ThemeData theme;
+
+  const _DebugProTile({required this.theme});
+
+  @override
+  Widget build(BuildContext context) {
+    final proProvider = context.watch<ProProvider>();
+
+    return Card(
+      color: theme.colorScheme.error.withValues(alpha: 0.05),
+      child: ListTile(
+        leading: Icon(Icons.bug_report, color: theme.colorScheme.error),
+        title: Text(
+          proProvider.isDevUnlock ? 'PRO Unlocked (DEV)' : 'Unlock PRO (DEV MODE)',
+          style: TextStyle(color: theme.colorScheme.error),
+        ),
+        subtitle: const Text('Testing only — remove before release'),
+        trailing: proProvider.isDevUnlock
+            ? TextButton(
+                onPressed: () => proProvider.lockPro(),
+                child: const Text('Lock'),
+              )
+            : TextButton(
+                onPressed: () => proProvider.unlockDevMode(),
+                child: const Text('Unlock'),
+              ),
       ),
     );
   }

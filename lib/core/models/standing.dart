@@ -5,7 +5,7 @@ class DriverStanding {
   final String? driverCode;
   final String? driverNumber;
   final String? constructorId;
-  final String? constructorName;
+  final String constructorName;
   final double points;
   final int wins;
 
@@ -16,10 +16,13 @@ class DriverStanding {
     this.driverCode,
     this.driverNumber,
     this.constructorId,
-    this.constructorName,
+    required this.constructorName,
     required this.points,
     required this.wins,
   });
+
+  /// Alias for constructorName for UI consistency
+  String get teamName => constructorName;
 
   factory DriverStanding.fromJson(Map<String, dynamic> json) {
     final driver = json['Driver'] ?? {};
@@ -27,11 +30,15 @@ class DriverStanding {
     return DriverStanding(
       position: int.tryParse(json['position']?.toString() ?? '0') ?? 0,
       driverId: driver['driverId'] ?? '',
-      driverName: '${driver['givenName'] ?? ''} ${driver['familyName'] ?? ''}',
+      driverName:
+          '${driver['givenName'] ?? ''} ${driver['familyName'] ?? ''}'.trim(),
       driverCode: driver['code'],
       driverNumber: driver['permanentNumber'],
-      constructorId: (constructors.isNotEmpty) ? constructors[0]['constructorId'] : null,
-      constructorName: (constructors.isNotEmpty) ? constructors[0]['name'] : null,
+      constructorId: (constructors.isNotEmpty)
+          ? constructors[0]['constructorId']
+          : null,
+      constructorName:
+          (constructors.isNotEmpty) ? constructors[0]['name'] : 'Unknown',
       points: double.tryParse(json['points']?.toString() ?? '0') ?? 0,
       wins: int.tryParse(json['wins']?.toString() ?? '0') ?? 0,
     );

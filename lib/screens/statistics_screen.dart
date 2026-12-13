@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/providers/standings_provider.dart';
-import '../core/providers/drivers_provider.dart';
 import '../core/providers/pro_provider.dart';
 import 'paywall_screen.dart';
 
@@ -14,12 +13,12 @@ class StatisticsScreen extends StatelessWidget {
     final proProvider = context.watch<ProProvider>();
 
     if (!proProvider.isPro) {
-      return _buildLockedScreen(context, proProvider);
+      return _buildLockedScreen(context);
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
+        title: const Text(
           'STATISTICS',
           style: TextStyle(
             fontSize: 20,
@@ -37,10 +36,10 @@ class StatisticsScreen extends StatelessWidget {
               ),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: Row(
+            child: const Row(
               children: [
                 Icon(Icons.star, color: Colors.white, size: 14),
-                const SizedBox(width: 6),
+                SizedBox(width: 6),
                 Text(
                   'PRO',
                   style: TextStyle(
@@ -88,7 +87,7 @@ class StatisticsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildLockedScreen(BuildContext context, ProProvider proProvider) {
+  Widget _buildLockedScreen(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
       body: Stack(
@@ -98,10 +97,7 @@ class StatisticsScreen extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  theme.colorScheme.surface,
-                  Colors.black,
-                ],
+                colors: [theme.colorScheme.surface, Colors.black],
               ),
             ),
           ),
@@ -116,10 +112,10 @@ class StatisticsScreen extends StatelessWidget {
                     height: 120,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: LinearGradient(
+                      gradient: RadialGradient(
                         colors: [
                           theme.colorScheme.primary.withValues(alpha: 0.2),
-                          theme.colorScheme.tertiary?.withValues(alpha: 0.1) ?? Colors.transparent,
+                          Colors.transparent,
                         ],
                       ),
                       border: Border.all(
@@ -134,12 +130,11 @@ class StatisticsScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 32),
-                  Text(
+                  const Text(
                     'PRO Feature',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -222,11 +217,10 @@ class _StatsCard extends StatelessWidget {
                 const SizedBox(width: 10),
                 Text(
                   title,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1,
-                    color: theme.colorScheme.onSurface,
                   ),
                 ),
               ],
@@ -257,14 +251,14 @@ class _StandingsStats extends StatelessWidget {
     }
 
     final top5 = standings.length >= 5 ? standings.sublist(0, 5) : standings;
-    final maxPoints = standings.first.points ?? 0;
+    final maxPoints = standings.first.points;
 
     return Column(
       children: [
         ...top5.asMap().entries.map((entry) {
           final index = entry.key;
           final standing = entry.value;
-          final points = standing.points ?? 0;
+          final points = standing.points;
           final percentage = maxPoints > 0 ? (points / maxPoints * 100) : 0;
 
           return Padding(
@@ -292,10 +286,9 @@ class _StandingsStats extends StatelessWidget {
                         children: [
                           Text(
                             standing.driverName,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.onSurface,
                             ),
                           ),
                           Text(
@@ -310,10 +303,9 @@ class _StandingsStats extends StatelessWidget {
                     ),
                     Text(
                       '${points.round()} pts',
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.onSurface,
                       ),
                     ),
                   ],
@@ -343,7 +335,6 @@ class _DriverComparison extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final driversProvider = context.watch<DriversProvider>();
     final standingsProvider = context.watch<StandingsProvider>();
 
     final drivers = standingsProvider.driverStandings.take(2).toList();
@@ -364,7 +355,7 @@ class _DriverComparison extends StatelessWidget {
           child: _DriverStatCard(
             name: driver1.driverName,
             team: driver1.teamName,
-            points: driver1.points ?? 0,
+            points: driver1.points,
             position: 1,
             color: theme.colorScheme.primary,
           ),
@@ -381,7 +372,7 @@ class _DriverComparison extends StatelessWidget {
           child: _DriverStatCard(
             name: driver2.driverName,
             team: driver2.teamName,
-            points: driver2.points ?? 0,
+            points: driver2.points,
             position: 2,
             color: theme.colorScheme.tertiary ?? theme.colorScheme.primary,
           ),
@@ -430,7 +421,7 @@ class _DriverStatCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             name,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -456,11 +447,11 @@ class _DriverStatCard extends StatelessWidget {
               color: color,
             ),
           ),
-          Text(
+          const Text(
             'points',
             style: TextStyle(
               fontSize: 11,
-              color: Colors.white.withValues(alpha: 0.6),
+              color: Colors.white,
             ),
           ),
         ],
@@ -477,12 +468,11 @@ class _QualifyingVsRace extends StatelessWidget {
     final theme = Theme.of(context);
     return Column(
       children: [
-        Text(
+        const Text(
           'Qualifying vs Race Performance',
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: theme.colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 16),
@@ -522,12 +512,11 @@ class _HistoricalSeasons extends StatelessWidget {
     final theme = Theme.of(context);
     return Column(
       children: [
-        Text(
+        const Text(
           'Historical Season Data',
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: theme.colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 16),
@@ -563,12 +552,11 @@ class _HistoricalSeasons extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Season $year',
+                      const Text(
+                        'Season',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.onSurface,
                         ),
                       ),
                       Text(

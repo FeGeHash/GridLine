@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/providers/races_provider.dart';
 import '../core/providers/pro_provider.dart';
+import '../core/models/race.dart';
 import 'paywall_screen.dart';
 
 class RaceWeekendScreen extends StatelessWidget {
-  final String? raceId;
+  final int? raceRound;
 
-  const RaceWeekendScreen({super.key, this.raceId});
+  const RaceWeekendScreen({super.key, this.raceRound});
 
   @override
   Widget build(BuildContext context) {
@@ -20,15 +21,15 @@ class RaceWeekendScreen extends StatelessWidget {
       return _buildLockedScreen(context);
     }
 
-    final race = raceId != null
-        ? racesProvider.races.where((r) => r.round == raceId).firstOrNull
+    final race = raceRound != null
+        ? racesProvider.getRaceByRound(raceRound!)
         : racesProvider.nextRace;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
           race?.raceName.toUpperCase() ?? 'RACE WEEKEND',
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.5,
@@ -46,9 +47,9 @@ class RaceWeekendScreen extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(Icons.star, color: Colors.white, size: 14),
+                const Icon(Icons.star, color: Colors.white, size: 14),
                 const SizedBox(width: 6),
-                Text(
+                const Text(
                   'PRO',
                   style: TextStyle(
                     fontSize: 11,
@@ -134,12 +135,11 @@ class RaceWeekendScreen extends StatelessWidget {
                     child: Icon(Icons.schedule, size: 60, color: theme.colorScheme.primary),
                   ),
                   const SizedBox(height: 32),
-                  Text(
+                  const Text(
                     'Race Weekend PRO',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -190,7 +190,7 @@ class RaceWeekendScreen extends StatelessWidget {
 }
 
 class _RaceHeader extends StatelessWidget {
-  final dynamic race;
+  final Race race;
   final ThemeData theme;
 
   const _RaceHeader({required this.race, required this.theme});
@@ -215,7 +215,7 @@ class _RaceHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Round ${race.round}',
+            'ROUND ${race.round}',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.bold,
@@ -226,15 +226,14 @@ class _RaceHeader extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             race.raceName,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w900,
-              color: theme.colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 4),
           Text(
-            race.circuit?.circuitName ?? '',
+            race.circuit.circuitName,
             style: TextStyle(
               fontSize: 14,
               color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
@@ -242,7 +241,7 @@ class _RaceHeader extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${race.locality ?? ''}, ${race.country ?? ''}',
+            race.circuit.location,
             style: TextStyle(
               fontSize: 13,
               color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
@@ -255,53 +254,13 @@ class _RaceHeader extends StatelessWidget {
 }
 
 class _SessionSchedule extends StatelessWidget {
-  final dynamic race;
+  final Race race;
   final ThemeData theme;
 
   const _SessionSchedule({required this.race, required this.theme});
 
   @override
   Widget build(BuildContext context) {
-    final sessions = [
-      if (race.firstPracticeDate != null)
-        _SessionRow(
-          name: 'Practice 1',
-          date: race.firstPracticeDate,
-          icon: Icons.play_arrow,
-          theme: theme,
-        ),
-      if (race.secondPracticeDate != null)
-        _SessionRow(
-          name: 'Practice 2',
-          date: race.secondPracticeDate,
-          icon: Icons.play_arrow,
-          theme: theme,
-        ),
-      if (race.thirdPracticeDate != null)
-        _SessionRow(
-          name: 'Practice 3',
-          date: race.thirdPracticeDate,
-          icon: Icons.play_arrow,
-          theme: theme,
-        ),
-      if (race.qualifyingDate != null)
-        _SessionRow(
-          name: 'Qualifying',
-          date: race.qualifyingDate,
-          icon: Icons.timer,
-          isHighlighted: true,
-          theme: theme,
-        ),
-      if (race.date != null)
-        _SessionRow(
-          name: 'Race',
-          date: race.date,
-          icon: Icons.flag,
-          isHighlighted: true,
-          theme: theme,
-        ),
-    ];
-
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
@@ -313,26 +272,61 @@ class _SessionSchedule extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 16, 20, 12),
             child: Row(
               children: [
-                Icon(Icons.schedule, color: theme.colorScheme.primary, size: 20),
-                const SizedBox(width: 10),
+                Icon(Icons.schedule, size: 20),
+                SizedBox(width: 10),
                 Text(
                   'WEEKEND SCHEDULE',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1,
-                    color: theme.colorScheme.onSurface,
                   ),
                 ),
               ],
             ),
           ),
           const Divider(height: 1, indent: 20, endIndent: 20),
-          ...sessions,
+          if (race.firstPracticeDateTime != null)
+            _SessionRow(
+              name: 'Practice 1',
+              date: race.firstPracticeDateTime!,
+              icon: Icons.play_arrow,
+              theme: theme,
+            ),
+          if (race.secondPracticeDateTime != null)
+            _SessionRow(
+              name: 'Practice 2',
+              date: race.secondPracticeDateTime!,
+              icon: Icons.play_arrow,
+              theme: theme,
+            ),
+          if (race.thirdPracticeDateTime != null)
+            _SessionRow(
+              name: 'Practice 3',
+              date: race.thirdPracticeDateTime!,
+              icon: Icons.play_arrow,
+              theme: theme,
+            ),
+          if (race.qualifyingDateTime != null)
+            _SessionRow(
+              name: 'Qualifying',
+              date: race.qualifyingDateTime!,
+              icon: Icons.timer,
+              isHighlighted: true,
+              theme: theme,
+            ),
+          if (race.raceDateTime != null)
+            _SessionRow(
+              name: 'Race',
+              date: race.raceDateTime!,
+              icon: Icons.flag,
+              isHighlighted: true,
+              theme: theme,
+            ),
           const SizedBox(height: 8),
         ],
       ),
@@ -342,7 +336,7 @@ class _SessionSchedule extends StatelessWidget {
 
 class _SessionRow extends StatelessWidget {
   final String name;
-  final DateTime? date;
+  final DateTime date;
   final IconData icon;
   final bool isHighlighted;
   final ThemeData theme;
@@ -378,20 +372,19 @@ class _SessionRow extends StatelessWidget {
               children: [
                 Text(
                   name,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.onSurface,
                   ),
                 ),
-                if (date != null)
-                  Text(
-                    '${_formatDate(date!)} at ${_formatTime(date!)}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                    ),
+                const SizedBox(height: 2),
+                Text(
+                  '${_formatDate(date)} at ${_formatTime(date)}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                   ),
+                ),
               ],
             ),
           ),
@@ -402,12 +395,11 @@ class _SessionRow extends StatelessWidget {
                 color: theme.colorScheme.primary.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(4),
               ),
-              child: Text(
+              child: const Text(
                 'KEY',
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.primary,
                   letterSpacing: 1,
                 ),
               ),
@@ -418,7 +410,7 @@ class _SessionRow extends StatelessWidget {
   }
 
   String _formatDate(DateTime date) {
-    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
 
@@ -428,7 +420,7 @@ class _SessionRow extends StatelessWidget {
 }
 
 class _CountdownTimer extends StatefulWidget {
-  final dynamic race;
+  final Race race;
   final ThemeData theme;
 
   const _CountdownTimer({required this.race, required this.theme});
@@ -438,17 +430,19 @@ class _CountdownTimer extends StatefulWidget {
 }
 
 class _CountdownTimerState extends State<_CountdownTimer> {
-  late Timer _timer;
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
   void dispose() {
-    _timer.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 
@@ -456,14 +450,13 @@ class _CountdownTimerState extends State<_CountdownTimer> {
   Widget build(BuildContext context) {
     final theme = widget.theme;
     final race = widget.race;
-    final target = race.firstPracticeDate ?? race.date;
 
-    if (target == null) {
-      return const SizedBox.shrink();
-    }
+    // Use the earliest session time for countdown
+    final target = race.firstPracticeDateTime ?? race.raceDateTime;
+    if (target == null) return const SizedBox.shrink();
 
     final diff = target.difference(DateTime.now());
-    final days = diff.inDays;
+    final days = diff.inDays.clamp(0, 999);
     final hours = diff.inHours % 24;
     final minutes = diff.inMinutes % 60;
     final seconds = diff.inSeconds % 60;
@@ -544,7 +537,7 @@ class _CountdownBlock extends StatelessWidget {
 }
 
 class _CircuitInfo extends StatelessWidget {
-  final dynamic race;
+  final Race race;
   final ThemeData theme;
 
   const _CircuitInfo({required this.race, required this.theme});
@@ -563,17 +556,16 @@ class _CircuitInfo extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const Row(
             children: [
-              Icon(Icons.alt_route, color: theme.colorScheme.primary, size: 20),
-              const SizedBox(width: 10),
+              Icon(Icons.alt_route, size: 20),
+              SizedBox(width: 10),
               Text(
                 'CIRCUIT INFO',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1,
-                  color: theme.colorScheme.onSurface,
                 ),
               ),
             ],
@@ -581,22 +573,12 @@ class _CircuitInfo extends StatelessWidget {
           const SizedBox(height: 16),
           _InfoRow(
             label: 'Circuit',
-            value: race.circuit?.circuitName ?? 'Unknown',
+            value: race.circuit.circuitName,
             theme: theme,
           ),
           _InfoRow(
             label: 'Location',
-            value: '${race.locality ?? 'Unknown'}, ${race.country ?? 'Unknown'}',
-            theme: theme,
-          ),
-          _InfoRow(
-            label: 'First Grand Prix',
-            value: race.circuit?.circuitId != null ? 'See details' : 'N/A',
-            theme: theme,
-          ),
-          _InfoRow(
-            label: 'Lap Record',
-            value: 'Coming soon',
+            value: race.circuit.location.isNotEmpty ? race.circuit.location : 'Unknown',
             theme: theme,
           ),
         ],
@@ -628,10 +610,9 @@ class _InfoRow extends StatelessWidget {
           Expanded(
             child: Text(
               value,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: theme.colorScheme.onSurface,
               ),
             ),
           ),

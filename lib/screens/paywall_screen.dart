@@ -3,68 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import '../core/providers/pro_provider.dart';
 
-extension on ProFeature {
-  String get label {
-    switch (this) {
-      case ProFeature.basicStandings: return 'Basic Standings';
-      case ProFeature.upcomingRace: return 'Upcoming Race';
-      case ProFeature.basicDriverProfiles: return 'Driver Profiles';
-      case ProFeature.standardWidgets: return 'Standard Widgets';
-      case ProFeature.basicNews: return 'Basic News';
-      case ProFeature.advancedStatistics: return 'Advanced Statistics';
-      case ProFeature.premiumWidgetDesigns: return 'Premium Widget Designs';
-      case ProFeature.unlimitedWidgetCustomization: return 'Unlimited Customization';
-      case ProFeature.historicalComparisons: return 'Historical Comparisons';
-      case ProFeature.advancedNotifications: return 'Advanced Notifications';
-      case ProFeature.adFreeExperience: return 'Ad-Free Experience';
-      case ProFeature.raceWeekendPro: return 'Race Weekend PRO';
-      case ProFeature.newsPro: return 'News PRO';
-      case ProFeature.customThemes: return 'Custom Themes';
-      case ProFeature.driverComparison: return 'Driver Comparison';
-    }
-  }
-
-  String get description {
-    switch (this) {
-      case ProFeature.basicStandings: return 'Live driver & constructor standings';
-      case ProFeature.upcomingRace: return 'Next race countdown and info';
-      case ProFeature.basicDriverProfiles: return 'Driver numbers, teams, and points';
-      case ProFeature.standardWidgets: return 'Home screen widgets';
-      case ProFeature.basicNews: return 'F1 news from official sources';
-      case ProFeature.advancedStatistics: return 'Qualifying vs race pace, head-to-head stats, career analytics';
-      case ProFeature.premiumWidgetDesigns: return 'Exclusive premium widget layouts';
-      case ProFeature.unlimitedWidgetCustomization: return 'Custom colors, backgrounds, layouts';
-      case ProFeature.historicalComparisons: return 'Previous seasons, cross-year comparisons';
-      case ProFeature.advancedNotifications: return 'Session reminders, personalized alerts';
-      case ProFeature.adFreeExperience: return 'Clean experience without any ads';
-      case ProFeature.raceWeekendPro: return 'Full weekend schedule, session results, personalized countdowns';
-      case ProFeature.newsPro: return 'Bookmarks, advanced filters, driver/team news';
-      case ProFeature.customThemes: return 'Custom gradients, typography, accent colors';
-      case ProFeature.driverComparison: return 'Compare any two drivers side-by-side';
-    }
-  }
-
-  IconData get icon {
-    switch (this) {
-      case ProFeature.basicStandings: return Icons.leaderboard;
-      case ProFeature.upcomingRace: return Icons.event;
-      case ProFeature.basicDriverProfiles: return Icons.person;
-      case ProFeature.standardWidgets: return Icons.widgets;
-      case ProFeature.basicNews: return Icons.article;
-      case ProFeature.advancedStatistics: return Icons.analytics;
-      case ProFeature.premiumWidgetDesigns: return Icons.auto_awesome;
-      case ProFeature.unlimitedWidgetCustomization: return Icons.palette;
-      case ProFeature.historicalComparisons: return Icons.history;
-      case ProFeature.advancedNotifications: return Icons.notifications_active;
-      case ProFeature.adFreeExperience: return Icons.block;
-      case ProFeature.raceWeekendPro: return Icons.schedule;
-      case ProFeature.newsPro: return Icons.bookmark;
-      case ProFeature.customThemes: return Icons.color_lens;
-      case ProFeature.driverComparison: return Icons.compare_arrows;
-    }
-  }
-}
-
 class PaywallScreen extends StatefulWidget {
   const PaywallScreen({super.key});
 
@@ -222,36 +160,40 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       _SectionHeader(
                           label: 'CHOOSE YOUR PLAN', icon: Icons.credit_card, color: theme.colorScheme.primary),
                       const SizedBox(height: 12),
-                      if (iap.monthlyProduct != null)
-                        _PlanCard(
-                          product: iap.monthlyProduct!,
-                          isSelected: _selectedPlan == 'monthly',
-                          label: 'Monthly',
-                          subtitle: 'Cancel anytime',
-                          badge: null,
-                          onTap: () => setState(() => _selectedPlan = 'monthly'),
-                          theme: theme,
-                        ),
-                      if (iap.yearlyProduct != null)
-                        _PlanCard(
-                          product: iap.yearlyProduct!,
-                          isSelected: _selectedPlan == 'yearly',
-                          label: 'Yearly',
-                          subtitle: 'Best value — Save 40%',
-                          badge: 'BEST VALUE',
-                          onTap: () => setState(() => _selectedPlan = 'yearly'),
-                          theme: theme,
-                        ),
-                      if (iap.lifetimeProduct != null)
-                        _PlanCard(
-                          product: iap.lifetimeProduct!,
-                          isSelected: _selectedPlan == 'lifetime',
-                          label: 'Lifetime',
-                          subtitle: 'One-time payment',
-                          badge: 'PRO',
-                          onTap: () => setState(() => _selectedPlan = 'lifetime'),
-                          theme: theme,
-                        ),
+                      // Always show plans even if IAP not available (for dev/testing)
+                      _PlanCard(
+                        planId: 'monthly',
+                        product: iap.monthlyProduct,
+                        isSelected: _selectedPlan == 'monthly',
+                        label: 'Monthly',
+                        subtitle: 'Cancel anytime',
+                        fallbackPrice: '\$2.99/mo',
+                        badge: null,
+                        onTap: () => setState(() => _selectedPlan = 'monthly'),
+                        theme: theme,
+                      ),
+                      _PlanCard(
+                        planId: 'yearly',
+                        product: iap.yearlyProduct,
+                        isSelected: _selectedPlan == 'yearly',
+                        label: 'Yearly',
+                        subtitle: 'Best value — Save 40%',
+                        fallbackPrice: '\$19.99/yr',
+                        badge: 'BEST VALUE',
+                        onTap: () => setState(() => _selectedPlan = 'yearly'),
+                        theme: theme,
+                      ),
+                      _PlanCard(
+                        planId: 'lifetime',
+                        product: iap.lifetimeProduct,
+                        isSelected: _selectedPlan == 'lifetime',
+                        label: 'Lifetime',
+                        subtitle: 'One-time payment',
+                        fallbackPrice: '\$49.99',
+                        badge: 'PRO',
+                        onTap: () => setState(() => _selectedPlan = 'lifetime'),
+                        theme: theme,
+                      ),
                       const SizedBox(height: 20),
                       // Error message
                       if (_error != null)
@@ -570,19 +512,23 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _PlanCard extends StatelessWidget {
-  final ProductDetails product;
+  final String planId;
+  final ProductDetails? product;
   final bool isSelected;
   final String label;
   final String subtitle;
+  final String fallbackPrice;
   final String? badge;
   final VoidCallback onTap;
   final ThemeData theme;
 
   const _PlanCard({
+    required this.planId,
     required this.product,
     required this.isSelected,
     required this.label,
     required this.subtitle,
+    required this.fallbackPrice,
     this.badge,
     required this.onTap,
     required this.theme,
@@ -590,6 +536,9 @@ class _PlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Use IAP price if available, otherwise fallback
+    final price = product?.price ?? fallbackPrice;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -694,7 +643,7 @@ class _PlanCard extends StatelessWidget {
             ),
             // Price
             Text(
-              product.price,
+              price,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,

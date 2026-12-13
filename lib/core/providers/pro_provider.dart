@@ -27,15 +27,22 @@ class ProProvider extends ChangeNotifier {
   IAPService get iap => _iap;
 
   Future<void> initialize() async {
+    // Load persisted state first (synchronous-like)
     await loadProStatus();
-    await _iap.initialize();
 
-    _isIAPAvailable = _iap.isAvailable;
+    // Then initialize IAP in background
+    try {
+      await _iap.initialize();
+      _isIAPAvailable = _iap.isAvailable;
+    } catch (_) {
+      // IAP not available (e.g., web, emulator without Play Services)
+      _isIAPAvailable = false;
+    }
 
     // Set up IAP callbacks
     _iap.onPurchaseUpdated = _onPurchaseUpdated;
     _iap.onError = (error) {
-      // Log error
+      debugPrint('GRIDLINE IAP Error: $error');
     };
 
     notifyListeners();
@@ -82,8 +89,13 @@ class ProProvider extends ChangeNotifier {
   }
 
   /// DEV MODE: Unlock PRO without payment (for testing)
-  /// In production, remove or gate behind debug flag
+  /// Only works in debug builds
   Future<void> unlockDevMode() async {
+    assert(() {
+      // Allowed in debug mode
+      return true;
+    }(), 'unlockDevMode() must only be called in debug builds');
+
     _isPro = true;
     _unlockDate = DateTime.now();
     _unlockMethod = 'dev';

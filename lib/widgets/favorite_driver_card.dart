@@ -25,8 +25,16 @@ class FavoriteDriverCard extends StatelessWidget {
       return _buildEmptyState(context);
     }
 
-    final position = standingsProvider.getDriverStandingPosition(favoriteDriverId);
-    final points = driver.points;
+    // Try to get position and points from standings
+    final standingIndex = standingsProvider.driverStandings
+        .indexWhere((s) => s.driverId == favoriteDriverId);
+    final position = standingIndex >= 0 ? standingIndex + 1 : null;
+
+    // Get points from standings if available, fallback to driver points
+    double? points;
+    if (standingIndex >= 0) {
+      points = standingsProvider.driverStandings[standingIndex].points;
+    }
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -118,34 +126,27 @@ class FavoriteDriverCard extends StatelessWidget {
                 right: 20,
                 child: Row(
                   children: [
-                    // Star + label
                     Icon(Icons.star, color: theme.colorScheme.primary, size: 18),
                     const SizedBox(width: 8),
-                    Text(
+                    const Text(
                       'FAVORITE DRIVER',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
                         letterSpacing: 1.5,
                       ),
                     ),
                     const Spacer(),
-                    Text(
+                    const Text(
                       'SEE PROFILE',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                         letterSpacing: 1,
                       ),
                     ),
                     const SizedBox(width: 4),
-                    Icon(
-                      Icons.arrow_forward,
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                      size: 14,
-                    ),
+                    const Icon(Icons.arrow_forward, size: 14),
                   ],
                 ),
               ),
@@ -157,7 +158,7 @@ class FavoriteDriverCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '#${driver.permanentNumber}',
+                      '#${driver.displayNumber}',
                       style: TextStyle(
                         fontSize: 72,
                         fontWeight: FontWeight.w900,
@@ -170,8 +171,8 @@ class FavoriteDriverCard extends StatelessWidget {
                     SizedBox(
                       width: 160,
                       child: Text(
-                        driver.driverName,
-                        style: TextStyle(
+                        driver.fullName,
+                        style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
@@ -180,33 +181,34 @@ class FavoriteDriverCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: ImageResolver.teamImage(
-                              driver.teamName,
-                              fit: BoxFit.contain,
+                    if (driver.constructorName != null)
+                      Row(
+                        children: [
+                          Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(6),
+                              child: ImageResolver.teamImage(
+                                driver.constructorName!,
+                                fit: BoxFit.contain,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          driver.teamName,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white.withValues(alpha: 0.8),
+                          const SizedBox(width: 8),
+                          Text(
+                            driver.constructorName!,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
                   ],
                 ),
               ),
@@ -218,8 +220,8 @@ class FavoriteDriverCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      position != null ? '${position}rd' : '--',
-                      style: TextStyle(
+                      position != null ? '${position}st' : '--',
+                      style: const TextStyle(
                         fontSize: 42,
                         fontWeight: FontWeight.w900,
                         color: Colors.white,
@@ -228,24 +230,24 @@ class FavoriteDriverCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    const Text(
                       'Championship',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.white.withValues(alpha: 0.5),
+                        color: Colors.white,
                       ),
                     ),
-                    Text(
+                    const Text(
                       'Position',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.white.withValues(alpha: 0.5),
+                        color: Colors.white,
                       ),
                     ),
                     const SizedBox(height: 16),
                     Text(
                       points != null ? '${points.round()} pts' : '-- pts',
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -253,11 +255,11 @@ class FavoriteDriverCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    const Text(
                       'Total Points',
                       style: TextStyle(
                         fontSize: 11,
-                        color: Colors.white.withValues(alpha: 0.5),
+                        color: Colors.white,
                       ),
                     ),
                   ],
@@ -276,7 +278,7 @@ class FavoriteDriverCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
-        color: theme.cardColor,
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: theme.colorScheme.outline.withValues(alpha: 0.15),

@@ -24,6 +24,7 @@ class _ArticleViewerScreenState extends State<ArticleViewerScreen> {
   double _progress = 0;
   String? _currentUrl;
   bool _canGoBack = false;
+  bool _hasError = false;
 
   @override
   Widget build(BuildContext context) {
@@ -123,13 +124,21 @@ class _ArticleViewerScreenState extends State<ArticleViewerScreen> {
               },
               onLoadStop: (controller, url) async {
                 final canGoBack = await controller.canGoBack();
-                setState(() {
-                  _progress = 100;
-                  _canGoBack = canGoBack;
-                });
+                if (mounted) {
+                  setState(() {
+                    _progress = 100;
+                    _canGoBack = canGoBack;
+                    _hasError = false;
+                  });
+                }
               },
               onProgressChanged: (controller, progress) {
-                setState(() => _progress = progress / 100);
+                if (mounted) setState(() => _progress = progress / 100);
+              },
+              onReceivedError: (controller, request, error) {
+                if (mounted) {
+                  setState(() => _hasError = true);
+                }
               },
             ),
             // Loading progress bar

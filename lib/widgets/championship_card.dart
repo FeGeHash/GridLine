@@ -15,6 +15,27 @@ class ChampionshipCard extends StatelessWidget {
     final top5 = standingsProvider.driverStandingsTop5;
     final favoriteDriverId = favoritesProvider.favoriteDriverId;
 
+    if (top5.isEmpty) {
+      return Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.all(32),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.15)),
+        ),
+        child: Column(
+          children: [
+            Icon(Icons.leaderboard, size: 64, color: theme.colorScheme.onSurface.withValues(alpha: 0.3)),
+            const SizedBox(height: 16),
+            Text('No Standings Data', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Text('Standings will appear once data loads', style: theme.textTheme.bodySmall),
+          ],
+        ),
+      );
+    }
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
@@ -34,31 +55,25 @@ class ChampionshipCard extends StatelessWidget {
               children: [
                 Icon(Icons.flag, color: theme.colorScheme.onSurface, size: 20),
                 const SizedBox(width: 10),
-                Text(
+                const Text(
                   'CHAMPIONSHIP',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.5,
-                    color: theme.colorScheme.onSurface,
                   ),
                 ),
                 const Spacer(),
-                Text(
+                const Text(
                   'SEE ALL',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                   ),
                 ),
                 const SizedBox(width: 4),
-                Icon(
-                  Icons.arrow_forward,
-                  size: 14,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                ),
+                const Icon(Icons.arrow_forward, size: 14),
               ],
             ),
           ),
@@ -75,7 +90,6 @@ class ChampionshipCard extends StatelessWidget {
               driverName: standing.driverName,
               teamName: standing.teamName,
               points: standing.points,
-              teamColor: theme.colorScheme.primary,
               isFavorite: isFavorite,
             );
           }),
@@ -91,8 +105,7 @@ class _StandingRow extends StatelessWidget {
   final String driverId;
   final String driverName;
   final String teamName;
-  final double? points;
-  final Color teamColor;
+  final double points;
   final bool isFavorite;
 
   const _StandingRow({
@@ -101,7 +114,6 @@ class _StandingRow extends StatelessWidget {
     required this.driverName,
     required this.teamName,
     required this.points,
-    required this.teamColor,
     required this.isFavorite,
   });
 
@@ -171,10 +183,9 @@ class _StandingRow extends StatelessWidget {
               children: [
                 Text(
                   driverName,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: theme.colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -193,11 +204,10 @@ class _StandingRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                points != null ? '${points!.round()}' : '--',
-                style: TextStyle(
+                '${points.round()}',
+                style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.onSurface,
                 ),
               ),
               const SizedBox(width: 4),

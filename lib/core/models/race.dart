@@ -5,7 +5,18 @@ class Race {
   final Circuit circuit;
   final String date;
   final String? time;
-  final List<Session> sessions;
+
+  // Session dates from Ergast API
+  final String? firstPracticeDate;
+  final String? firstPracticeTime;
+  final String? secondPracticeDate;
+  final String? secondPracticeTime;
+  final String? thirdPracticeDate;
+  final String? thirdPracticeTime;
+  final String? qualifyingDate;
+  final String? qualifyingTime;
+  final String? sprintDate;
+  final String? sprintTime;
 
   Race({
     required this.season,
@@ -14,10 +25,39 @@ class Race {
     required this.circuit,
     required this.date,
     this.time,
-    this.sessions = const [],
+    this.firstPracticeDate,
+    this.firstPracticeTime,
+    this.secondPracticeDate,
+    this.secondPracticeTime,
+    this.thirdPracticeDate,
+    this.thirdPracticeTime,
+    this.qualifyingDate,
+    this.qualifyingTime,
+    this.sprintDate,
+    this.sprintTime,
   });
 
-  String? get startDateTimeIso => time != null ? '${date}T${time}Z' : '${date}T00:00:00Z';
+  DateTime? get firstPracticeDateTime =>
+      _parseDateTime(firstPracticeDate, firstPracticeTime);
+  DateTime? get secondPracticeDateTime =>
+      _parseDateTime(secondPracticeDate, secondPracticeTime);
+  DateTime? get thirdPracticeDateTime =>
+      _parseDateTime(thirdPracticeDate, thirdPracticeTime);
+  DateTime? get qualifyingDateTime =>
+      _parseDateTime(qualifyingDate, qualifyingTime);
+  DateTime? get sprintDateTime =>
+      _parseDateTime(sprintDate, sprintTime);
+  DateTime? get raceDateTime => _parseDateTime(date, time);
+
+  DateTime? _parseDateTime(String? dateStr, String? timeStr) {
+    if (dateStr == null) return null;
+    try {
+      final time = timeStr ?? '00:00:00';
+      return DateTime.parse('${dateStr}T${time}Z');
+    } catch (_) {
+      return null;
+    }
+  }
 
   factory Race.fromJson(Map<String, dynamic> json) {
     return Race(
@@ -27,6 +67,16 @@ class Race {
       circuit: Circuit.fromJson(json['Circuit'] ?? {}),
       date: json['date'] ?? '',
       time: json['time'],
+      firstPracticeDate: json['FirstPractice']?['date'],
+      firstPracticeTime: json['FirstPractice']?['time'],
+      secondPracticeDate: json['SecondPractice']?['date'],
+      secondPracticeTime: json['SecondPractice']?['time'],
+      thirdPracticeDate: json['ThirdPractice']?['date'],
+      thirdPracticeTime: json['ThirdPractice']?['time'],
+      qualifyingDate: json['Qualifying']?['date'],
+      qualifyingTime: json['Qualifying']?['time'],
+      sprintDate: json['Sprint']?['date'],
+      sprintTime: json['Sprint']?['time'],
     );
   }
 }
@@ -73,7 +123,8 @@ class Session {
     this.time,
   });
 
-  String? get startDateTimeIso => time != null ? '${date}T${time}Z' : '${date}T00:00:00Z';
+  String? get startDateTimeIso =>
+      time != null ? '${date}T${time}Z' : '${date}T00:00:00Z';
 }
 
 enum SessionType {

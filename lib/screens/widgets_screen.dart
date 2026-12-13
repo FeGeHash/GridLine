@@ -163,8 +163,12 @@ class _CheckeredPainter extends CustomPainter {
     final paint = Paint()..color = Colors.white;
     const squareSize = 20.0;
 
-    for (double x = 0; x < size.width; x += squareSize) {
-      for (double y = 0; y < size.height; y += squareSize) {
+    // Limit drawing to viewport for performance
+    final maxX = size.width.clamp(0, 2000);
+    final maxY = size.height.clamp(0, 4000);
+
+    for (double x = 0; x < maxX; x += squareSize) {
+      for (double y = 0; y < maxY; y += squareSize) {
         final row = (y / squareSize).floor();
         final col = (x / squareSize).floor();
         if ((row + col) % 2 == 0) {
