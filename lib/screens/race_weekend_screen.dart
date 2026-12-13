@@ -138,15 +138,43 @@ class Weekend extends StatefulWidget {
   State<Weekend> createState() => _WeekendState();
 }
 
-class _WeekendState extends State<Weekend> {
+class _WeekendState extends State<Weekend> with WidgetsBindingObserver {
   late int round = widget.initial;
   Set<int> pending = {};
-  late final Timer timer;
+  Timer? timer;
+  void _syncClock() {
+    timer?.cancel();
+    if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
+        !TickerMode.of(context)) return;
+    final race = widget.races.where((r) => r.round == round).firstOrNull ??
+        widget.races.last;
+    if (race.raceDateTime?.isAfter(DateTime.now()) != true) return;
+    timer = Timer.periodic(const Duration(minutes: 1), (t) {
+      if (!race.raceDateTime!.isAfter(DateTime.now())) t.cancel();
+      setState(() {});
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncClock();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    timer?.cancel();
+    if (state == AppLifecycleState.resumed) {
+      _syncClock();
+      setState(() {});
+    }
+  }
+
   bool saving = false;
   @override
   void initState() {
     super.initState();
-    timer = Timer.periodic(const Duration(minutes: 1), (_) => setState(() {}));
+    WidgetsBinding.instance.addObserver(this);
     if (supportsAlerts &&
         widget.races
             .any((r) => r.raceDateTime?.isAfter(DateTime.now()) == true))
@@ -160,7 +188,8 @@ class _WeekendState extends State<Weekend> {
 
   @override
   void dispose() {
-    timer.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    timer?.cancel();
     super.dispose();
   }
 
@@ -202,7 +231,10 @@ class _WeekendState extends State<Weekend> {
                   child: Text('${r.season}  /  R${r.round}   ${r.raceName}',
                       overflow: TextOverflow.ellipsis))
           ],
-          onChanged: (v) => setState(() => round = v!)),
+          onChanged: (v) {
+            setState(() => round = v!);
+            _syncClock();
+          }),
       _RaceHeader(race: race, theme: Theme.of(context)),
       const SizedBox(height: 18),
       Text(

@@ -54,10 +54,16 @@ class NewsProvider extends ChangeNotifier {
     super.dispose();
   }
 
+  Duration get untilRefresh {
+    final updated = _lastUpdated;
+    if (updated == null) return Duration.zero;
+    final remaining =
+        updated.add(const Duration(minutes: 15)).difference(DateTime.now());
+    return remaining.isNegative ? Duration.zero : remaining;
+  }
+
   Future<void> refreshIfDue() async {
-    if (_lastUpdated == null ||
-        DateTime.now().difference(_lastUpdated!) >=
-            const Duration(minutes: 15)) {
+    if (untilRefresh == Duration.zero) {
       await loadNews();
     }
   }

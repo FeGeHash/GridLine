@@ -114,11 +114,14 @@ class MonacoWeekend extends StatelessWidget {
                           Row(children: [
                             Container(width: 3, height: 18, color: color),
                             const SizedBox(width: 9),
-                            const Text('SUN  07 JUN     15:00 CEST',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 13,
-                                    letterSpacing: .6))
+                            const Flexible(
+                                child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text('SUN  07 JUN     15:00 CEST',
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 13,
+                                            letterSpacing: .6))))
                           ])
                         ]
                       ]))
@@ -144,10 +147,14 @@ class LauncherStandings extends StatelessWidget {
                   Row(children: [
                     Icon(Icons.sports_score, color: accent),
                     const SizedBox(width: 8),
-                    const Text('DRIVER STANDINGS',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w800, letterSpacing: .6)),
-                    const Spacer(),
+                    const Expanded(
+                        child: FittedBox(
+                            alignment: Alignment.centerLeft,
+                            fit: BoxFit.scaleDown,
+                            child: Text('DRIVER STANDINGS',
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: .6)))),
                     const Text('PTS',
                         style: TextStyle(color: Colors.white60, fontSize: 11))
                   ]),

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show compute;
 import 'package:dio/dio.dart';
 import 'package:xml/xml.dart';
 import '../models/news_article.dart';
@@ -70,12 +71,17 @@ class NewsService {
           options: Options(responseType: ResponseType.plain));
       if (response.statusCode != 200) return [];
 
-      return parseFeed(response.data!, source.name);
+      final xml = response.data!;
+      if (xml.length < 24000) return parseFeed(xml, source.name);
+      return await compute(_parseLargeFeed, (xml, source.name));
     } catch (e) {
       // Silently fail for individual sources
       return [];
     }
   }
+
+  static List<NewsArticle> _parseLargeFeed((String, String) input) =>
+      parseFeed(input.$1, input.$2);
 
   static List<NewsArticle> parseFeed(String xml, String source) {
     final articles = <NewsArticle>[];

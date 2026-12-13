@@ -2,7 +2,7 @@ import 'core/services/alerts.dart';
 import 'widgets/launcher_publisher.dart';
 import 'core/services/home_widget.dart';
 import 'screens/widget_studio.dart';
-import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
@@ -35,29 +35,33 @@ class GridLineApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => FavoritesProvider()),
         ChangeNotifierProvider(create: (_) => DriversProvider()),
         ChangeNotifierProvider(create: (_) => StandingsProvider()),
-        ChangeNotifierProvider(create: (_) => RacesProvider()),
+        ChangeNotifierProvider(create: (_) => RacesProvider()..loadRaces()),
         ChangeNotifierProvider(create: (_) {
           final p = ProProvider();
           p.initialize();
           return p;
         }),
         ChangeNotifierProxyProvider<ProProvider, NewsProvider>(
-          create: (_) => NewsProvider(),
+          create: (_) => NewsProvider()
+            ..loadNews()
+            ..loadBookmarks(),
           update: (_, pro, news) => news!
             ..updateFilterAccess(pro.isFeatureAvailable(ProFeature.newsPro)),
         ),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, child) {
-          final favorite = context.watch<FavoritesProvider>().favoriteDriverId;
-          final standings = context.watch<StandingsProvider>().driverStandings;
-          final driver =
-              context.watch<DriversProvider>().getDriverById(favorite ?? '');
-          final standing =
-              standings.where((s) => s.driverId == favorite).firstOrNull;
+          final favorite = context
+              .select<FavoritesProvider, String?>((p) => p.favoriteDriverId);
+          final constructor = context.select<StandingsProvider, String?>((p) =>
+              p.driverStandings
+                  .where((s) => s.driverId == favorite)
+                  .firstOrNull
+                  ?.constructorId);
+          final fallback = context.select<DriversProvider, String?>(
+              (p) => p.getDriverById(favorite ?? '')?.constructorId);
           final base = AppTheme.getThemeData(themeProvider.currentTheme);
-          final accent = constructorAccent(
-              standing?.constructorId ?? driver?.constructorId);
+          final accent = constructorAccent(constructor ?? fallback);
           return MaterialApp(
             navigatorKey: alertNavigator,
             title: 'GRIDLINE',
@@ -79,34 +83,9 @@ class MainNavigation extends StatefulWidget {
   State<MainNavigation> createState() => _MainNavigationState();
 }
 
-class _MainNavigationState extends State<MainNavigation>
-    with WidgetsBindingObserver {
-  Timer? _newsTimer;
-
-  void _updateNewsRefresh() {
-    _newsTimer?.cancel();
-    if (_currentIndex != 2 ||
-        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed)
-      return;
-    final news = context.read<NewsProvider>();
-    news.refreshIfDue();
-    _newsTimer =
-        Timer.periodic(const Duration(minutes: 1), (_) => news.refreshIfDue());
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) =>
-      _updateNewsRefresh();
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _newsTimer?.cancel();
-    super.dispose();
-  }
-
+class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
-  bool _initialized = false;
+  final _visited = <int>{0};
 
   final List<Widget> _screens = const [
     WidgetsScreen(main: true),
@@ -118,20 +97,10 @@ class _MainNavigationState extends State<MainNavigation>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _initializeData();
-  }
-
-  void _initializeData() {
-    if (_initialized) return;
-    _initialized = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       context.read<DriversProvider>().loadDrivers();
       context.read<StandingsProvider>().loadStandings();
-      context.read<RacesProvider>().loadRaces();
-      final newsProvider = context.read<NewsProvider>();
-      newsProvider.loadNews();
-      newsProvider.loadBookmarks();
       setupAlerts();
     });
   }
@@ -151,11 +120,19 @@ class _MainNavigationState extends State<MainNavigation>
                 tween: Tween(end: _currentIndex.toDouble()),
                 duration: MediaQuery.disableAnimationsOf(context)
                     ? Duration.zero
-                    : const Duration(milliseconds: 280),
+                    : const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,
-                child: IndexedStack(index: _currentIndex, children: _screens),
+                child: RepaintBoundary(
+                    child: IndexedStack(index: _currentIndex, children: [
+                  for (final (i, screen) in _screens.indexed)
+                    TickerMode(
+                        enabled: i == _currentIndex,
+                        child: _visited.contains(i)
+                            ? screen
+                            : const SizedBox.shrink()),
+                ])),
                 builder: (_, value, child) => Transform.translate(
-                    offset: Offset((_currentIndex - value) * 12, 0),
+                    offset: Offset((_currentIndex - value) * 7, 0),
                     child: child),
               )),
           // Custom bottom navigation
@@ -169,8 +146,11 @@ class _MainNavigationState extends State<MainNavigation>
                     child: _CustomBottomNav(
                       currentIndex: _currentIndex,
                       onTap: (index) {
-                        setState(() => _currentIndex = index);
-                        _updateNewsRefresh();
+                        if (index == _currentIndex) return;
+                        setState(() {
+                          _visited.add(index);
+                          _currentIndex = index;
+                        });
                       },
                       selectedColor: selectedColor,
                     ))),

@@ -201,8 +201,8 @@ class _CheckeredBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Positioned.fill(
-      child: CustomPaint(
-          painter: _CheckeredPainter(Theme.of(context).colorScheme.primary)),
+      child: RepaintBoundary(child: CustomPaint(
+          painter: _CheckeredPainter(Theme.of(context).colorScheme.primary))),
     );
   }
 }

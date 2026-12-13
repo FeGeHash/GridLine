@@ -1,3 +1,4 @@
+import 'dart:async';
 import '../core/models/standing.dart';
 import '../core/providers/standings_provider.dart';
 import '../core/api/news_service.dart';
@@ -18,7 +19,53 @@ class NewsScreen extends StatefulWidget {
   State<NewsScreen> createState() => _NewsScreenState();
 }
 
-class _NewsScreenState extends State<NewsScreen> {
+class _NewsScreenState extends State<NewsScreen> with WidgetsBindingObserver {
+  Timer? _timer;
+  bool _visible = false;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _visible =
+        TickerMode.of(context) && (ModalRoute.isCurrentOf(context) ?? true);
+    _schedule();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => _schedule();
+  void _schedule() {
+    _timer?.cancel();
+    if (!_visible ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed)
+      return;
+    final news = context.read<NewsProvider>();
+    final delay = news.untilRefresh;
+    _timer = Timer(delay, () async {
+      await news.refreshIfDue();
+      if (!mounted ||
+          !_visible ||
+          WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed)
+        return;
+      if (news.untilRefresh == Duration.zero) {
+        _timer = Timer(const Duration(minutes: 1), _schedule);
+      } else {
+        _schedule();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _timer?.cancel();
+    super.dispose();
+  }
+
   String? driver, team, source;
   String search = '';
   int reset = 0;
@@ -409,6 +456,12 @@ class _NewsCard extends StatelessWidget {
                 ClipRRect(
                     borderRadius: BorderRadius.circular(10),
                     child: Image.network(article.imageUrl!,
+                        cacheWidth:
+                            (MediaQuery.sizeOf(context).width.clamp(1, 620) *
+                                    MediaQuery.devicePixelRatioOf(context))
+                                .round()
+                                .clamp(1, 1440),
+                        filterQuality: FilterQuality.low,
                         width: double.infinity,
                         height: 155,
                         fit: BoxFit.cover,

@@ -13,6 +13,7 @@ import android.widget.RemoteViews
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.StandardMethodCodec
 import java.io.File
 
 
@@ -33,9 +34,12 @@ private val providers = listOf(
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
-        MethodChannel(engine.dartExecutor.binaryMessenger, "com.gridline.app/custom")
+        val messenger = engine.dartExecutor.binaryMessenger
+        // Serialize snapshot I/O and bitmap decoding off the Android UI thread.
+        MethodChannel(messenger, "com.gridline.app/custom", StandardMethodCodec.INSTANCE,
+            messenger.makeBackgroundTaskQueue())
             .setMethodCallHandler { call, result ->
-                if (call.method != "publish" && call.method != "clear") {
+                if (call.method != "patch" && call.method != "clear") {
                     result.notImplemented()
                     return@setMethodCallHandler
                 }
@@ -44,6 +48,7 @@ class MainActivity : FlutterActivity() {
                 try {
                     for (provider in providers) {
                         if (call.method == "clear" && !provider.key.startsWith("custom")) continue
+                        if (call.method == "patch" && batch?.containsKey(provider.key) != true) continue
                         val file = snapshot(this, provider.key)
                         val bytes = batch?.get(provider.key) as? ByteArray
                         if (bytes == null) {

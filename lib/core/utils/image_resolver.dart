@@ -79,6 +79,7 @@ class ImageResolver {
     if (path == null) return fallback;
     return Image.asset(
       path,
+      cacheWidth: 180,
       width: width,
       height: height,
       fit: fit,

@@ -645,9 +645,9 @@ class _MetricView extends StatelessWidget {
         return stat(team?.constructorName ?? 'Team',
             team == null ? '–' : ordinalPosition(team.position));
       case Metric.headline:
-        final article = context.watch<NewsProvider>().articles.firstOrNull;
+        final headline = context.select<NewsProvider,String?>((p)=>p.articles.firstOrNull?.title);
         return Center(
-            child: Text(article?.title ?? 'News unavailable',
+            child: Text(headline ?? 'News unavailable',
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(

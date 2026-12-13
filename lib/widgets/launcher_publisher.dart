@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 import '../core/providers/drivers_provider.dart';
@@ -23,6 +24,9 @@ class _LauncherPublisherState extends State<LauncherPublisher> {
   final keys = <String, GlobalKey>{};
   Timer? debounce;
   int revision = 0;
+  Map<String, Object> sent = {};
+  Map<String, Object> requested = {};
+  bool rendering = false;
 
   @override
   void dispose() {
@@ -30,59 +34,121 @@ class _LauncherPublisherState extends State<LauncherPublisher> {
     super.dispose();
   }
 
-  Future<void> publish(int version, List<String> names) async {
-    await WidgetsBinding.instance.endOfFrame;
+  Future<void> publish(int version, Map<String, Object> inputs) async {
     final batch = <String, dynamic>{};
-    for (final name in names) {
-      if (!mounted || version != revision) return;
-      final boundary = keys[name]?.currentContext?.findRenderObject()
-          as RenderRepaintBoundary?;
-      if (boundary == null || !boundary.attached || !boundary.hasSize) return;
-      final image = await boundary.toImage(pixelRatio: 1.55);
-      final png = await image.toByteData(format: ui.ImageByteFormat.png);
-      image.dispose();
-      if (png != null) batch[name] = png.buffer.asUint8List();
-    }
-    if (!mounted || version != revision) return;
     try {
-      await homeChannel.invokeMethod('publish', batch);
+      await WidgetsBinding.instance.endOfFrame;
+      for (final name in inputs.keys) {
+        if (!mounted || version != revision) return;
+        if (inputs[name] == sent[name]) continue;
+        final boundary = keys[name]?.currentContext?.findRenderObject()
+            as RenderRepaintBoundary?;
+        if (boundary == null || !boundary.attached || !boundary.hasSize) return;
+        final image = await boundary.toImage(pixelRatio: 1.55);
+        try {
+          final png = await image.toByteData(format: ui.ImageByteFormat.png);
+          if (png == null) return;
+          batch[name] = png.buffer.asUint8List();
+        } finally {
+          image.dispose();
+        }
+      }
+      if (!mounted || version != revision) return;
+      // Explicitly remove retired boards. Missing keys mean "unchanged".
+      for (int i = 0; i < 4; i++) {
+        final key = 'custom$i';
+        if (!inputs.containsKey(key) && (sent.isEmpty || sent.containsKey(key)))
+          batch[key] = null;
+      }
+      final previous = sent;
+      sent = inputs;
+      try {
+        if (batch.isNotEmpty) await homeChannel.invokeMethod('patch', batch);
+      } catch (_) {
+        if (identical(sent, inputs)) sent = previous;
+        rethrow;
+      }
     } catch (error) {
       debugPrint('Widget refresh failed: $error');
+    } finally {
+      if (mounted && version == revision) setState(() => rendering = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final layouts = context.watch<LayoutStore>();
-    final design = context.watch<ProProvider>().isPro ? layouts.design : null;
-    context.watch<DriversProvider>();
-    context.watch<FavoritesProvider>();
-    context.watch<NewsProvider>();
-    context.watch<StandingsProvider>();
-    Theme.of(context);
+    final design = context.select<ProProvider, bool>((p) => p.isPro)
+        ? context.select<LayoutStore, WidgetDesign?>((p) => p.design)
+        : null;
+    final id =
+        context.select<FavoritesProvider, String?>((p) => p.favoriteDriverId);
+    final driver = context.select<DriversProvider, Object?>(
+        (p) => p.getDriverById(id ?? '')?.fullName);
+    final standings =
+        context.select<StandingsProvider, Object>((p) => p.driverStandings);
+    final teams = context
+        .select<StandingsProvider, Object>((p) => p.constructorStandings);
+    final color = Theme.of(context).colorScheme;
+    final headline = design?.tiles.any((t) => t.metric == Metric.headline) ==
+            true
+        ? context
+            .select<NewsProvider, String?>((p) => p.articles.firstOrNull?.title)
+        : null;
+    final inputs = <String, Object>{
+      'driver': (id, driver, standings, color),
+      'standings': (id, standings, color),
+      'race': color,
+      'sessions': color,
+      if (design != null)
+        for (int i = 0; i < design.count; i++)
+          if (design.tiles.any((t) => t.board == i))
+            'custom$i': (
+              design,
+              id,
+              standings,
+              teams,
+              color,
+              design.tiles
+                      .any((t) => t.board == i && t.metric == Metric.headline)
+                  ? headline
+                  : null
+            )
+    };
+    if (!mapEquals(requested, inputs)) {
+      requested = inputs;
+      final version = ++revision;
+      debounce?.cancel();
+      // Keep the first frame and animated theme changes free of capture work.
+      rendering = false;
+      debounce = Timer(const Duration(milliseconds: 350), () {
+        if (!mounted || version != revision) return;
+        setState(() => rendering = true);
+        // Give asset images a chance to finish decoding before capture.
+        debounce = Timer(
+            const Duration(milliseconds: 550), () => publish(version, inputs));
+      });
+    }
+    if (!rendering) return const SizedBox.shrink();
     final cards = {
       ...launcherPresets,
       if (design != null)
         for (int i = 0; i < design.count; i++)
-          if (design.tiles.any((t) => t.board == i))
-            'custom$i': LayoutBoard(design: design, index: i),
+          if (inputs.containsKey('custom$i'))
+            'custom$i': LayoutBoard(design: design, index: i)
     };
-    debounce?.cancel();
-    final version = ++revision;
-    debounce = Timer(const Duration(milliseconds: 900),
-        () => publish(version, cards.keys.toList()));
     return ExcludeSemantics(
         child: IgnorePointer(
             child: MediaQuery.withNoTextScaling(
                 child: Stack(children: [
       for (final entry in cards.entries)
-        Positioned(
-            left: 0,
-            top: 0,
-            width: 400,
-            child: RepaintBoundary(
-                key: keys.putIfAbsent(entry.key, () => GlobalKey()),
-                child: entry.value))
+        if (inputs[entry.key] != sent[entry.key])
+          Positioned(
+              left: 0,
+              top: 0,
+              width: 400,
+              child: RepaintBoundary(
+                  key: keys.putIfAbsent(entry.key, () => GlobalKey()),
+                  child: entry.value))
     ]))));
   }
 }
