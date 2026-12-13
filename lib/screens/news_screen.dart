@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:intl/intl.dart';
 import '../core/providers/news_provider.dart';
+import 'article_viewer_screen.dart';
 
 class NewsScreen extends StatelessWidget {
   const NewsScreen({super.key});
@@ -134,11 +134,16 @@ class _NewsCard extends StatelessWidget {
 
   const _NewsCard({required this.article});
 
-  Future<void> _openArticle() async {
-    final uri = Uri.parse(article.url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
+  void _openArticle(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ArticleViewerScreen(
+          url: article.url,
+          title: article.title,
+          source: article.source,
+        ),
+      ),
+    );
   }
 
   @override
@@ -155,7 +160,7 @@ class _NewsCard extends StatelessWidget {
         ),
       ),
       child: InkWell(
-        onTap: _openArticle,
+        onTap: () => _openArticle(context),
         borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.all(14),
