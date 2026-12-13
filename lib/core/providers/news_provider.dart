@@ -4,7 +4,8 @@ import '../api/news_service.dart';
 import '../models/news_article.dart';
 
 class NewsProvider extends ChangeNotifier {
-  final NewsService _service = NewsService();
+  NewsProvider({NewsService? service}) : _service = service ?? NewsService();
+  final NewsService _service;
   List<NewsArticle> _articles = [];
   Set<String> _bookmarks = {};
   bool _isLoading = false;
@@ -22,7 +23,8 @@ class NewsProvider extends ChangeNotifier {
   List<NewsArticle> get filteredArticles {
     var filtered = _articles;
     if (_selectedCategory != 'All') {
-      filtered = filtered.where((a) => a.category == _selectedCategory).toList();
+      filtered =
+          filtered.where((a) => a.category == _selectedCategory).toList();
     }
     if (_showBookmarksOnly) {
       filtered = filtered.where((a) => _bookmarks.contains(a.url)).toList();
@@ -32,33 +34,56 @@ class NewsProvider extends ChangeNotifier {
 
   List<String> get categories => [
         'All',
-        ...{
-          for (final article in _articles) article.category
-        }.toList()..sort(),
+        ...{for (final article in _articles) article.category}.toList()..sort(),
       ];
 
   bool isBookmarked(String url) => _bookmarks.contains(url);
 
+  DateTime? _lastUpdated;
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  Future<void> refreshIfDue() async {
+    if (_lastUpdated == null ||
+        DateTime.now().difference(_lastUpdated!) >=
+            const Duration(minutes: 15)) {
+      await loadNews();
+    }
+  }
+
   Future<void> loadNews() async {
+    if (_isLoading || _disposed) return;
     _isLoading = true;
     _error = null;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
 
     try {
-      _articles = await _service.fetchNews();
+      final fresh = await _service.fetchNews();
+      if (fresh.isEmpty) {
+        _error = 'Unable to refresh news. Check your connection.';
+      } else {
+        _articles = fresh;
+        _lastUpdated = DateTime.now();
+        if (!categories.contains(_selectedCategory)) _selectedCategory = 'All';
+      }
     } catch (e) {
-      _error = e.toString();
+      _error = 'Unable to refresh news. Try again.';
     }
 
     _isLoading = false;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   Future<void> loadBookmarks() async {
     final prefs = await SharedPreferences.getInstance();
     final data = prefs.getStringList('bookmarks') ?? [];
     _bookmarks = data.toSet();
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   Future<void> toggleBookmark(String url) async {
@@ -69,13 +94,13 @@ class NewsProvider extends ChangeNotifier {
     }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList('bookmarks', _bookmarks.toList());
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   void selectCategory(String category) {
     _selectedCategory = category;
     _showBookmarksOnly = false;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   void toggleBookmarksView() {
@@ -83,6 +108,6 @@ class NewsProvider extends ChangeNotifier {
     if (_showBookmarksOnly) {
       _selectedCategory = 'All';
     }
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 }

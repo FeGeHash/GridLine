@@ -16,20 +16,25 @@ class NewsService {
   // RSS feed sources
   static const List<NewsSource> sources = [
     NewsSource(
-      name: 'Formula1.com',
-      url: 'https://www.formula1.com/en/latest/all.rss',
-      category: 'Official',
-    ),
+        name: 'BBC Sport',
+        url: 'https://feeds.bbci.co.uk/sport/formula1/rss.xml',
+        category: 'Racing'),
     NewsSource(
-      name: 'Motorsport.com',
-      url: 'https://www.motorsport.com/rss/f1/news/',
-      category: 'Racing',
-    ),
+        name: 'Sky Sports',
+        url: 'https://www.skysports.com/rss/12433',
+        category: 'Racing'),
     NewsSource(
-      name: 'Google News F1',
-      url: 'https://news.google.com/rss/search?q=Formula+1&hl=en-US&gl=US&ceid=US:en',
-      category: 'Aggregated',
-    ),
+        name: 'Motorsport.com',
+        url: 'https://www.motorsport.com/rss/f1/news/',
+        category: 'Racing'),
+    NewsSource(
+        name: 'Autosport',
+        url: 'https://www.autosport.com/rss/f1/news/',
+        category: 'Racing'),
+    NewsSource(
+        name: 'PlanetF1',
+        url: 'https://www.planetf1.com/feed',
+        category: 'Racing'),
   ];
 
   Future<List<NewsArticle>> fetchNews() async {
@@ -61,45 +66,78 @@ class NewsService {
 
   Future<List<NewsArticle>> _fetchRssFeed(NewsSource source) async {
     try {
-      final response = await _dio.get(source.url);
+      final response = await _dio.get<String>(source.url,
+          options: Options(responseType: ResponseType.plain));
       if (response.statusCode != 200) return [];
 
-      final document = XmlDocument.parse(response.data as String);
-      final items = document.findAllElements('item');
-
-      return items.take(20).map((item) {
-        final fields = <String, String>{};
-        for (final child in item.children) {
-          if (child is XmlElement) {
-            fields[child.name.local] = child.innerText;
-          }
-        }
-        return NewsArticle.fromXml(fields, source.name);
-      }).toList();
+      return parseFeed(response.data!, source.name);
     } catch (e) {
       // Silently fail for individual sources
       return [];
     }
   }
 
+  static List<NewsArticle> parseFeed(String xml, String source) {
+    final articles = <NewsArticle>[];
+    for (final item in XmlDocument.parse(xml).findAllElements('item')) {
+      final fields = <String, String>{};
+      for (final child in item.childElements) {
+        final tag = child.name.local;
+        fields[tag] = child.innerText.trim();
+        if (tag == 'thumbnail' ||
+            (tag == 'enclosure' &&
+                (child.getAttribute('type') ?? '').startsWith('image/'))) {
+          final image = child.getAttribute('url');
+          if (image != null && image.startsWith('https://'))
+            fields['image'] = image;
+        }
+      }
+      final uri = Uri.tryParse(fields['link'] ?? fields['guid'] ?? '');
+      if (uri == null ||
+          uri.scheme != 'https' ||
+          uri.host.isEmpty ||
+          (fields['title'] ?? '').isEmpty) continue;
+      articles.add(NewsArticle.fromXml(fields, source));
+      if (articles.length == 20) break;
+    }
+    return articles;
+  }
+
   // Team news pages (for direct linking)
   static const List<TeamNewsSource> teamNewsSources = [
-    TeamNewsSource(name: 'Red Bull Racing', url: 'https://www.redbullracing.com/int-en/news'),
-    TeamNewsSource(name: 'Mercedes-AMG Petronas', url: 'https://www.mercedesamgf1.com/en/news/'),
-    TeamNewsSource(name: 'Scuderia Ferrari', url: 'https://www.ferrari.com/en-EN/formula1/news'),
-    TeamNewsSource(name: 'McLaren F1', url: 'https://www.mclaren.com/racing/formula-1/latest-news/'),
-    TeamNewsSource(name: 'Aston Martin F1', url: 'https://www.astonmartinf1.com/en-GB/news'),
-    TeamNewsSource(name: 'Alpine F1', url: 'https://www.alpinecars.com/en/formula-1/news/'),
-    TeamNewsSource(name: 'Williams Racing', url: 'https://www.williamsf1.com/news'),
+    TeamNewsSource(
+        name: 'Red Bull Racing',
+        url: 'https://www.redbullracing.com/int-en/news'),
+    TeamNewsSource(
+        name: 'Mercedes-AMG Petronas',
+        url: 'https://www.mercedesamgf1.com/en/news/'),
+    TeamNewsSource(
+        name: 'Scuderia Ferrari',
+        url: 'https://www.ferrari.com/en-EN/formula1/news'),
+    TeamNewsSource(
+        name: 'McLaren F1',
+        url: 'https://www.mclaren.com/racing/formula-1/latest-news/'),
+    TeamNewsSource(
+        name: 'Aston Martin F1',
+        url: 'https://www.astonmartinf1.com/en-GB/news'),
+    TeamNewsSource(
+        name: 'Alpine F1',
+        url: 'https://www.alpinecars.com/en/formula-1/news/'),
+    TeamNewsSource(
+        name: 'Williams Racing', url: 'https://www.williamsf1.com/news'),
     TeamNewsSource(name: 'Haas F1', url: 'https://www.haasf1team.com/news'),
-    TeamNewsSource(name: 'Kick Sauber', url: 'https://www.sauber-group.com/news'),
-    TeamNewsSource(name: 'Visa Cash App RB', url: 'https://www.visacashapprb.com/news'),
+    TeamNewsSource(
+        name: 'Kick Sauber', url: 'https://www.sauber-group.com/news'),
+    TeamNewsSource(
+        name: 'Visa Cash App RB', url: 'https://www.visacashapprb.com/news'),
   ];
 
   // Instagram official accounts
   static const List<SocialSource> instagramSources = [
-    SocialSource(name: 'Formula 1', handle: '@f1', url: 'https://www.instagram.com/f1/'),
-    SocialSource(name: 'FIA', handle: '@fia', url: 'https://www.instagram.com/fia/'),
+    SocialSource(
+        name: 'Formula 1', handle: '@f1', url: 'https://www.instagram.com/f1/'),
+    SocialSource(
+        name: 'FIA', handle: '@fia', url: 'https://www.instagram.com/fia/'),
   ];
 }
 
@@ -127,5 +165,6 @@ class SocialSource {
   final String handle;
   final String url;
 
-  const SocialSource({required this.name, required this.handle, required this.url});
+  const SocialSource(
+      {required this.name, required this.handle, required this.url});
 }

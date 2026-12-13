@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
@@ -68,7 +69,32 @@ class MainNavigation extends StatefulWidget {
   State<MainNavigation> createState() => _MainNavigationState();
 }
 
-class _MainNavigationState extends State<MainNavigation> {
+class _MainNavigationState extends State<MainNavigation>
+    with WidgetsBindingObserver {
+  Timer? _newsTimer;
+
+  void _updateNewsRefresh() {
+    _newsTimer?.cancel();
+    if (_currentIndex != 1 ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed)
+      return;
+    final news = context.read<NewsProvider>();
+    news.refreshIfDue();
+    _newsTimer =
+        Timer.periodic(const Duration(minutes: 1), (_) => news.refreshIfDue());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) =>
+      _updateNewsRefresh();
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _newsTimer?.cancel();
+    super.dispose();
+  }
+
   int _currentIndex = 0;
   bool _initialized = false;
 
@@ -81,6 +107,7 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _initializeData();
   }
 
@@ -116,7 +143,10 @@ class _MainNavigationState extends State<MainNavigation> {
                     constraints: const BoxConstraints(maxWidth: 528),
                     child: _CustomBottomNav(
                       currentIndex: _currentIndex,
-                      onTap: (index) => setState(() => _currentIndex = index),
+                      onTap: (index) {
+                        setState(() => _currentIndex = index);
+                        _updateNewsRefresh();
+                      },
                       selectedColor: selectedColor,
                     ))),
           ),
