@@ -7,7 +7,14 @@ class NewsArticle {
   final String source;
   final String? imageUrl;
   final DateTime? publishedAt;
-  final String category;
+  final String? _category;
+  late final Set<String> topics = {
+    if (_category != null) _category!,
+    for (final entry in _patterns.entries)
+      if (entry.value.hasMatch(title.toLowerCase())) entry.key,
+  };
+  String get category => topics.firstOrNull ?? 'General';
+  static List<String> get categories => _patterns.keys.toList(growable: false);
 
   NewsArticle({
     required this.title,
@@ -16,8 +23,8 @@ class NewsArticle {
     required this.source,
     this.imageUrl,
     this.publishedAt,
-    this.category = 'General',
-  });
+    String? category,
+  }) : _category = category;
 
   factory NewsArticle.fromXml(Map<String, String> item, String source) {
     return NewsArticle(
@@ -28,7 +35,6 @@ class NewsArticle {
       imageUrl: item['image'] ?? _extractImageUrl(item['description'] ?? ''),
       publishedAt:
           item['pubDate'] != null ? _parseDate(item['pubDate']!) : null,
-      category: _categorize(item['title'] ?? ''),
     );
   }
 
@@ -67,41 +73,17 @@ class NewsArticle {
         .toLocal();
   }
 
-  static String _categorize(String title) {
-    final lower = title.toLowerCase();
-    if (lower.contains('race') ||
-        lower.contains('grand prix') ||
-        lower.contains('qualifying') ||
-        lower.contains('sprint')) {
-      return 'Race';
-    }
-    if (lower.contains('technical') ||
-        lower.contains('upgrade') ||
-        lower.contains('car') ||
-        lower.contains('engine') ||
-        lower.contains('aero')) {
-      return 'Technical';
-    }
-    if (lower.contains('transfer') ||
-        lower.contains('contract') ||
-        lower.contains('deal') ||
-        lower.contains('sign') ||
-        lower.contains('driver market')) {
-      return 'Driver Market';
-    }
-    if (lower.contains('business') ||
-        lower.contains('money') ||
-        lower.contains('sponsor') ||
-        lower.contains('revenue')) {
-      return 'Business';
-    }
-    if (lower.contains('driver') ||
-        lower.contains('verstappen') ||
-        lower.contains('hamilton') ||
-        lower.contains('leclerc') ||
-        lower.contains('norris')) {
-      return 'Driver';
-    }
-    return 'General';
-  }
+  // Match whole words so names like Carlos do not trigger the car filter.
+  static final _patterns = <String, RegExp>{
+    'Driver': RegExp(
+        r'\b(drivers?|rookies?|antonelli|verstappen|russell|norris|hamilton|leclerc|piastri|hadjar|lawson|gasly|lindblad|colapinto|bearman|bortoleto|h[uü]lkenberg|sainz|ocon|alonso|albon|tsunoda|hirakawa|stroll|bottas|p[eé]rez|c[aâ]mara)\b'),
+    'Team': RegExp(
+        r'\b(teams?|constructors?|mercedes|red bull|mclaren|ferrari|racing bulls|alpine|haas|audi|williams|aston martin|cadillac)\b'),
+    'Race': RegExp(
+        r'\b(races?|grand prix|gp|qualifying|sprints?|practice|podiums?|pole position|pit stops?|race weekend)\b'),
+    'Technical': RegExp(
+        r'\b(technical|upgrades?|cars?|engines?|aero|aerodynamics?|power units?|chassis|tyres?|tires?|wings?|gearbox|v[68])\b'),
+    'Driver Market': RegExp(
+        r'\b(transfers?|contracts?|signs?|signing|signed|driver market|seats?|line-up|lineup|silly season|replaces?|replacement)\b'),
+  };
 }

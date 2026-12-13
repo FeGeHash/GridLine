@@ -62,6 +62,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
               child: Text(_error!, style: TextStyle(color: theme.colorScheme.error, fontSize: 13))),
             _SectionHeader(label: 'INCLUDED IN PRO', icon: Icons.star, color: theme.colorScheme.primary),
             const SizedBox(height: 12),
+            _FeatureRow(feature: ProFeature.newsPro, theme: theme),
             ...ProFeature.values.where((f) => !f.freeFeatures).take(6).map((f) => _FeatureRow(feature: f, theme: theme)),
             const SizedBox(height: 20),
             if (!pro.isPro) SizedBox(width: double.infinity, height: 56, child: ElevatedButton(

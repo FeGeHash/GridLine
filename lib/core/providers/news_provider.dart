@@ -10,7 +10,7 @@ class NewsProvider extends ChangeNotifier {
   Set<String> _bookmarks = {};
   bool _isLoading = false;
   String? _error;
-  String _selectedCategory = 'All';
+  String _selectedCategory = 'All news';
   bool _showBookmarksOnly = false;
 
   List<NewsArticle> get articles => _articles;
@@ -22,9 +22,9 @@ class NewsProvider extends ChangeNotifier {
 
   List<NewsArticle> get filteredArticles {
     var filtered = _articles;
-    if (_selectedCategory != 'All') {
+    if (_selectedCategory != 'All news') {
       filtered =
-          filtered.where((a) => a.category == _selectedCategory).toList();
+          filtered.where((a) => a.topics.contains(_selectedCategory)).toList();
     }
     if (_showBookmarksOnly) {
       filtered = filtered.where((a) => _bookmarks.contains(a.url)).toList();
@@ -32,10 +32,16 @@ class NewsProvider extends ChangeNotifier {
     return filtered;
   }
 
-  List<String> get categories => [
-        'All',
-        ...{for (final article in _articles) article.category}.toList()..sort(),
-      ];
+  List<String> get categories => ['All news', ...NewsArticle.categories];
+  bool _canFilter = false;
+  bool get canFilter => _canFilter;
+
+  void updateFilterAccess(bool enabled) {
+    if (_canFilter == enabled) return;
+    _canFilter = enabled;
+    if (!enabled) _selectedCategory = 'All news';
+    notifyListeners();
+  }
 
   bool isBookmarked(String url) => _bookmarks.contains(url);
 
@@ -69,7 +75,8 @@ class NewsProvider extends ChangeNotifier {
       } else {
         _articles = fresh;
         _lastUpdated = DateTime.now();
-        if (!categories.contains(_selectedCategory)) _selectedCategory = 'All';
+        if (!categories.contains(_selectedCategory))
+          _selectedCategory = 'All news';
       }
     } catch (e) {
       _error = 'Unable to refresh news. Try again.';
@@ -98,6 +105,8 @@ class NewsProvider extends ChangeNotifier {
   }
 
   void selectCategory(String category) {
+    if ((!_canFilter && category != 'All news') ||
+        !categories.contains(category)) return;
     _selectedCategory = category;
     _showBookmarksOnly = false;
     if (!_disposed) notifyListeners();
@@ -106,7 +115,7 @@ class NewsProvider extends ChangeNotifier {
   void toggleBookmarksView() {
     _showBookmarksOnly = !_showBookmarksOnly;
     if (_showBookmarksOnly) {
-      _selectedCategory = 'All';
+      _selectedCategory = 'All news';
     }
     if (!_disposed) notifyListeners();
   }

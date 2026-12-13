@@ -110,7 +110,7 @@ enum ProFeature {
       case ProFeature.advancedNotifications: return 'Session reminders, personalized alerts';
       case ProFeature.adFreeExperience: return 'Clean experience without any ads';
       case ProFeature.raceWeekendPro: return 'Full weekend schedule, session results';
-      case ProFeature.newsPro: return 'Bookmarks, advanced filters, driver/team news';
+      case ProFeature.newsPro: return 'Filter by driver, team, race, technical news or driver market';
       case ProFeature.customThemes: return 'Custom gradients, typography, accent colors';
       case ProFeature.driverComparison: return 'Compare any two drivers side-by-side';
     }

@@ -31,12 +31,16 @@ class GridLineApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => DriversProvider()),
         ChangeNotifierProvider(create: (_) => StandingsProvider()),
         ChangeNotifierProvider(create: (_) => RacesProvider()),
-        ChangeNotifierProvider(create: (_) => NewsProvider()),
         ChangeNotifierProvider(create: (_) {
           final p = ProProvider();
           p.initialize();
           return p;
         }),
+        ChangeNotifierProxyProvider<ProProvider, NewsProvider>(
+          create: (_) => NewsProvider(),
+          update: (_, pro, news) => news!
+            ..updateFilterAccess(pro.isFeatureAvailable(ProFeature.newsPro)),
+        ),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, child) {

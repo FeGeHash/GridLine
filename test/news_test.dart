@@ -20,6 +20,31 @@ class _Feed implements NewsService {
 }
 
 void main() {
+  test(
+      'Free access always returns all news when a topic is requested or Pro ends',
+      () async {
+    final news = NewsProvider(service: _Feed());
+    await news.loadNews();
+    expect(news.categories,
+        ['All news', 'Driver', 'Team', 'Race', 'Technical', 'Driver Market']);
+    news.selectCategory('Team');
+    expect(news.filteredArticles, hasLength(1));
+    news.updateFilterAccess(true);
+    news.selectCategory('Team');
+    expect(news.filteredArticles, isEmpty);
+    news.updateFilterAccess(false);
+    expect(news.selectedCategory, 'All news');
+    expect(news.filteredArticles, hasLength(1));
+    news.dispose();
+  });
+
+  test('An article can match multiple Pro topics', () {
+    final article = NewsArticle.fromXml(
+        {'title': 'Carlos Sainz signs Williams contract'}, 'BBC Sport');
+    expect(
+        article.topics, unorderedEquals(['Driver', 'Team', 'Driver Market']));
+  });
+
   testWidgets(
       'Fresh news skips automatic retries and survives an offline refresh',
       (tester) async {

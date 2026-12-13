@@ -1,3 +1,4 @@
+import 'paywall_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -125,19 +126,31 @@ class NewsScreen extends StatelessWidget {
                                     itemBuilder: (context, index) {
                                       final category =
                                           provider.categories[index];
-                                      final isSelected =
+                                      final locked =
+                                          index > 0 && !provider.canFilter;
+                                      final isSelected = !provider
+                                              .showBookmarksOnly &&
                                           provider.selectedCategory == category;
                                       return FilterChip(
-                                        label: Text(
-                                          category,
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
+                                        avatar: locked
+                                            ? const Icon(Icons.lock_outline,
+                                                size: 15)
+                                            : null,
+                                        tooltip: locked
+                                            ? 'Filter by $category with Pro'
+                                            : category,
+                                        label: Text(category),
                                         selected: isSelected,
-                                        onSelected: (_) =>
-                                            provider.selectCategory(category),
+                                        onSelected: (_) {
+                                          if (locked) {
+                                            Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                    builder: (_) =>
+                                                        const PaywallScreen()));
+                                            return;
+                                          }
+                                          provider.selectCategory(category);
+                                        },
                                         selectedColor:
                                             theme.colorScheme.primary,
                                         backgroundColor: theme
