@@ -34,6 +34,39 @@ class NewsScreen extends StatelessWidget {
                         ),
                       ),
                       const Spacer(),
+                      // Bookmark toggle (PRO feature indicator)
+                      if (provider.bookmarkCount > 0)
+                        GestureDetector(
+                          onTap: provider.toggleBookmarksView,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: provider.showBookmarksOnly
+                                  ? theme.colorScheme.primary
+                                  : theme.colorScheme.primary.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.bookmark,
+                                  color: provider.showBookmarksOnly ? Colors.white : theme.colorScheme.primary,
+                                  size: 14,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '${provider.bookmarkCount}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: provider.showBookmarksOnly ? Colors.white : theme.colorScheme.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      const SizedBox(width: 8),
                       if (provider.articles.isNotEmpty)
                         IconButton(
                           icon: Icon(
@@ -195,6 +228,21 @@ class _NewsCard extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
+                  // Bookmark button
+                  InkWell(
+                    onTap: () {
+                      final newsProvider = context.read<NewsProvider>();
+                      newsProvider.toggleBookmark(article.url);
+                    },
+                    child: Icon(
+                      context.watch<NewsProvider>().isBookmarked(article.url)
+                          ? Icons.bookmark
+                          : Icons.bookmark_border,
+                      size: 18,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   Icon(
                     Icons.open_in_new,
                     size: 14,

@@ -7,6 +7,7 @@ import '../core/providers/pro_provider.dart';
 import '../core/theme/theme_data.dart';
 import 'pro_unlock_screen.dart';
 import 'statistics_screen.dart';
+import 'race_weekend_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -61,7 +62,11 @@ class SettingsScreen extends StatelessWidget {
             subtitle: 'Full schedule, session results, reminders',
             icon: Icons.schedule,
             theme: theme,
-            onTap: () => _showComingSoon(context),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const RaceWeekendScreen()),
+              );
+            },
           ),
           _ProFeatureTile(
             title: 'News PRO',

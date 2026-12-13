@@ -76,7 +76,9 @@ class _MainNavigationState extends State<MainNavigation> {
       context.read<DriversProvider>().loadDrivers();
       context.read<StandingsProvider>().loadStandings();
       context.read<RacesProvider>().loadRaces();
-      context.read<NewsProvider>().loadNews();
+      final newsProvider = context.read<NewsProvider>();
+      newsProvider.loadNews();
+      newsProvider.loadBookmarks();
     });
   }
 
