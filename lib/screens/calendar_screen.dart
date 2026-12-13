@@ -1,3 +1,5 @@
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -55,7 +57,7 @@ class _CalendarState extends State<SeasonCalendar> {
   @override
   Widget build(BuildContext context) {
     final data = context.watch<RacesProvider>();
-    final color = Theme.of(context).colorScheme.primary;
+
     final rows = data.races
         .where((r) => switch (filter) {
               'Saved' => saved?.contains(raceKey(r)) == true,
@@ -71,6 +73,21 @@ class _CalendarState extends State<SeasonCalendar> {
         appBar: AppBar(
             title: const FittedBox(child: Text('Race calendar')),
             actions: [
+              IconButton(
+                  tooltip: 'Map & flag credits',
+                  icon: const Icon(Icons.info_outline, size: 19),
+                  onPressed: () async {
+                    final license =
+                        await rootBundle.loadString('assets/flags/LICENSE.txt');
+                    if (context.mounted)
+                      showDialog(
+                          context: context,
+                          builder: (_) => AlertDialog(
+                              title: const Text('Map & flag credits'),
+                              content: SingleChildScrollView(
+                                  child: SelectableText(
+                                      'Circuit outlines © 2024–2026 Jules Roy, F1 Circuits SVG. Files renamed by circuit ID.\nhttps://github.com/f1db/f1-circuits-svg\nCC BY 4.0 • https://creativecommons.org/licenses/by/4.0/\n\nFlags • https://github.com/lipis/flag-icons\n\n$license'))));
+                  }),
               TextButton.icon(
                   icon: const Icon(Icons.public, size: 17),
                   label: Text(utc ? 'UTC' : 'Local'),
@@ -120,101 +137,200 @@ class _CalendarState extends State<SeasonCalendar> {
                                   final id = raceKey(r);
                                   final time = r.raceDateTime;
                                   final pinned = saved!.contains(id);
-                                  return Container(
+                                  return _RaceTile(
                                       key: ValueKey(id),
-                                      margin: const EdgeInsets.only(bottom: 10),
-                                      decoration: r == next
-                                          ? dashboardPanel(color)
-                                          : BoxDecoration(
-                                              color: Colors.white
-                                                  .withValues(alpha: .055),
-                                              borderRadius:
-                                                  BorderRadius.circular(16)),
-                                      child: Material(
-                                          type: MaterialType.transparency,
-                                          child: ListTile(
-                                              contentPadding:
-                                                  const EdgeInsets.fromLTRB(
-                                                      16, 6, 6, 6),
-                                              title: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                        [
-                                                          'R${r.round.toString().padLeft(2, "0")}',
-                                                          if (r == next) 'NEXT',
-                                                          if (r.sprintDate !=
-                                                              null)
-                                                            'SPRINT'
-                                                        ].join('   /   '),
-                                                        style: TextStyle(
-                                                            color: color,
-                                                            fontSize: 12,
-                                                            fontWeight:
-                                                                FontWeight.w900,
-                                                            letterSpacing: 1)),
-                                                    const SizedBox(height: 4),
-                                                    Text(r.raceName,
-                                                        style: const TextStyle(
-                                                            fontWeight:
-                                                                FontWeight
-                                                                    .bold))
-                                                  ]),
-                                              subtitle: Text(
-                                                  time == null || r.time == null
-                                                      ? r.date
-                                                      : date.format(utc
-                                                          ? time.toUtc()
-                                                          : time.toLocal())),
-                                              trailing: IconButton(
-                                                  tooltip: pinned
-                                                      ? 'Remove saved race'
-                                                      : 'Save race',
-                                                  icon: Icon(pinned ? Icons.bookmark : Icons.bookmark_outline, color: pinned ? color : null),
-                                                  onPressed: writing ? null : () => toggle(id)),
-                                              onTap: () => showModalBottomSheet(
-                                                  context: context,
-                                                  showDragHandle: true,
-                                                  useSafeArea: true,
-                                                  builder: (sheet) => SafeArea(
-                                                          child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-                                                        ListTile(
-                                                            title: Text(
-                                                                r.raceName),
-                                                            subtitle: Text(r
-                                                                .circuit
-                                                                .circuitName)),
-                                                        for (final s
-                                                            in weekendSlots(r))
-                                                          ListTile(
-                                                              dense: true,
-                                                              title:
-                                                                  Text(s.name),
-                                                              subtitle: Text(
-                                                                  date.format(utc
-                                                                      ? s.start
-                                                                          .toUtc()
-                                                                      : s
-                                                                          .start)),
-                                                              trailing: Text(utc
-                                                                  ? 'UTC'
-                                                                  : 'Local')),
-                                                        FilledButton(
-                                                            onPressed: () {
-                                                              Navigator.pop(
-                                                                  sheet);
-                                                              Navigator.push(
-                                                                  context,
-                                                                  MaterialPageRoute(
-                                                                      builder: (_) =>
-                                                                          RaceWeekendScreen(
-                                                                              raceRound: r.round)));
-                                                            },
-                                                            child: const Text(
-                                                                'Results & reminders  •  PRO'))
-                                                      ]))))));
+                                      race: r,
+                                      next: r == next,
+                                      pinned: pinned,
+                                      time: time == null || r.time == null
+                                          ? r.date
+                                          : date.format(utc
+                                              ? time.toUtc()
+                                              : time.toLocal()),
+                                      save: writing ? null : () => toggle(id),
+                                      onTap: () => showModalBottomSheet(
+                                          context: context,
+                                          showDragHandle: true,
+                                          useSafeArea: true,
+                                          builder: (sheet) => SafeArea(
+                                                  child: ListView(
+                                                      shrinkWrap: true,
+                                                      padding: const EdgeInsets
+                                                          .fromLTRB(
+                                                          16, 0, 16, 24),
+                                                      children: [
+                                                    ListTile(
+                                                        title: Text(r.raceName),
+                                                        subtitle: Text(r.circuit
+                                                            .circuitName)),
+                                                    if (circuitFlags
+                                                        .containsKey(r
+                                                            .circuit.circuitId))
+                                                      Center(
+                                                          child:
+                                                              _Track(r, 152)),
+                                                    for (final s
+                                                        in weekendSlots(r))
+                                                      ListTile(
+                                                          dense: true,
+                                                          title: Text(s.name),
+                                                          subtitle: Text(
+                                                              date.format(utc
+                                                                  ? s.start
+                                                                      .toUtc()
+                                                                  : s.start)),
+                                                          trailing: Text(utc
+                                                              ? 'UTC'
+                                                              : 'Local')),
+                                                    FilledButton(
+                                                        onPressed: () {
+                                                          Navigator.pop(sheet);
+                                                          Navigator.push(
+                                                              context,
+                                                              MaterialPageRoute(
+                                                                  builder: (_) =>
+                                                                      RaceWeekendScreen(
+                                                                          raceRound:
+                                                                              r.round)));
+                                                        },
+                                                        child: const Text(
+                                                            'Results & reminders  •  PRO'))
+                                                  ]))));
                                 }))
                     ])))));
+  }
+}
+
+const circuitFlags = {
+  'albert_park': 'au',
+  'shanghai': 'cn',
+  'suzuka': 'jp',
+  'miami': 'us',
+  'villeneuve': 'ca',
+  'monaco': 'mc',
+  'catalunya': 'es',
+  'red_bull_ring': 'at',
+  'silverstone': 'gb',
+  'spa': 'be',
+  'hungaroring': 'hu',
+  'zandvoort': 'nl',
+  'monza': 'it',
+  'madring': 'es',
+  'baku': 'az',
+  'sepang': 'my',
+  'marina_bay': 'sg',
+  'americas': 'us',
+  'rodriguez': 'mx',
+  'interlagos': 'br',
+  'vegas': 'us',
+  'losail': 'qa',
+  'yas_marina': 'ae',
+};
+
+class _Track extends StatelessWidget {
+  const _Track(this.race, this.size);
+  final Race race;
+  final double size;
+  @override
+  Widget build(BuildContext context) =>
+      SvgPicture.asset('assets/images/circuits/${race.circuit.circuitId}.svg',
+          width: size, height: size, semanticsLabel: race.circuit.circuitName);
+}
+
+class _RaceTile extends StatelessWidget {
+  const _RaceTile(
+      {super.key,
+      required this.race,
+      required this.time,
+      required this.next,
+      required this.pinned,
+      required this.save,
+      required this.onTap});
+  final Race race;
+  final String time;
+  final bool next, pinned;
+  final VoidCallback? save;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    final flag = circuitFlags[race.circuit.circuitId];
+    return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Material(
+            color: Colors.transparent,
+            clipBehavior: Clip.antiAlias,
+            borderRadius: BorderRadius.circular(18),
+            child: Ink(
+                decoration: next
+                    ? dashboardPanel(color)
+                    : BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: Colors.white12),
+                        gradient: const LinearGradient(
+                            colors: [Color(0xff17191f), Color(0xff0d0e13)])),
+                child: InkWell(
+                    onTap: onTap,
+                    child: Padding(
+                        padding: const EdgeInsets.fromLTRB(15, 12, 0, 12),
+                        child: Row(children: [
+                          Expanded(
+                              child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                Row(children: [
+                                  if (flag != null) ...[
+                                    ClipRRect(
+                                        borderRadius: BorderRadius.circular(3),
+                                        child: SvgPicture.asset(
+                                            'assets/flags/$flag.svg',
+                                            width: 24,
+                                            height: 18,
+                                            semanticsLabel:
+                                                race.circuit.country)),
+                                    const SizedBox(width: 9)
+                                  ],
+                                  Flexible(
+                                      child: Text(
+                                          [
+                                            'R${race.round.toString().padLeft(2, '0')}',
+                                            if (next) 'NEXT',
+                                            if (race.sprintDate != null)
+                                              'SPRINT'
+                                          ].join('  /  '),
+                                          style: TextStyle(
+                                              color: Color.lerp(
+                                                  color, Colors.white, .2),
+                                              fontWeight: FontWeight.w900,
+                                              fontSize: 11,
+                                              letterSpacing: 1)))
+                                ]),
+                                const SizedBox(height: 8),
+                                Text(race.raceName,
+                                    style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w800)),
+                                const SizedBox(height: 4),
+                                Text(time,
+                                    style: const TextStyle(
+                                        color: Colors.white70, fontSize: 13))
+                              ])),
+                          if (flag != null)
+                            _Track(
+                                race,
+                                MediaQuery.sizeOf(context).width < 360
+                                    ? 58
+                                    : 80),
+                          IconButton(
+                              tooltip:
+                                  pinned ? 'Remove saved race' : 'Save race',
+                              icon: Icon(
+                                  pinned
+                                      ? Icons.bookmark
+                                      : Icons.bookmark_outline,
+                                  color: pinned ? color : Colors.white60,
+                                  size: 21),
+                              onPressed: save)
+                        ]))))));
   }
 }
