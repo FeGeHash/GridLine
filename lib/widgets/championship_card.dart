@@ -43,9 +43,7 @@ class ChampionshipCard extends StatelessWidget {
       );
     }
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: dashboardPanel(theme.colorScheme.primary),
+    return RacingFrame(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

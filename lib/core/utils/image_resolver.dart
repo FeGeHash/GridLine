@@ -2,25 +2,83 @@ import 'package:flutter/material.dart';
 
 /// Resolves driver and team image paths from the assets folder
 class ImageResolver {
+  // Transparent Formula 1 driver portraits, framed at the shoulders.
+  static Widget heroPortrait(String id, String name) {
+    final key = id.toLowerCase().split('_').last;
+    if (key == 'leclerc') {
+      return Image.asset('assets/images/leclerc_hero.png',
+          height: 197, semanticLabel: name);
+    }
+    const portraits = {
+      'albon',
+      'alonso',
+      'antonelli',
+      'bearman',
+      'bortoleto',
+      'bottas',
+      'camara',
+      'colapinto',
+      'gasly',
+      'hadjar',
+      'hamilton',
+      'hirakawa',
+      'hulkenberg',
+      'lawson',
+      'lindblad',
+      'norris',
+      'ocon',
+      'perez',
+      'piastri',
+      'russell',
+      'sainz',
+      'stroll',
+      'tsunoda',
+      'verstappen'
+    };
+    if (!portraits.contains(key))
+      return const Icon(Icons.person_outline, size: 150, color: Colors.white24);
+    return Image.asset('assets/images/drivers/$key.webp',
+        width: 216,
+        height: 198,
+        alignment: Alignment.topCenter,
+        fit: BoxFit.cover,
+        semanticLabel: name);
+  }
+
   // Driver ID to asset path mapping
   static const Map<String, String> _driverImages = {
-    'max_verstappen': 'assets/images/drivers/max-verstappen-f1-driver-portrait-offici-1.jpg',
-    'sergio_perez': 'assets/images/drivers/sergio-perez-red-bull-racing-f1-driver-1.jpg',
-    'lewis_hamilton': 'assets/images/drivers/lewis-hamilton-f1-driver-official-portra-1.jpg',
-    'george_russell': 'assets/images/drivers/george-russell-mercedes-f1-driver-portra-1.png',
-    'charles_leclerc': 'assets/images/drivers/charles-leclerc-ferrari-f1-driver-portra-1.jpg',
-    'carlos_sainz': 'assets/images/drivers/carlos-sainz-ferrari-f1-driver-portrait-1.jpg',
-    'lando_norris': 'assets/images/drivers/lando-norris-mclaren-f1-driver-portrait-1.jpg',
-    'oscar_piastri': 'assets/images/drivers/oscar-piastri-mclaren-f1-driver-2024-1.jpg',
-    'fernando_alonso': 'assets/images/drivers/fernando-alonso-aston-martin-f1-driver-1.jpg',
-    'lance_stroll': 'assets/images/drivers/lance-stroll-aston-martin-f1-driver-1.jpg',
-    'pierre_gasly': 'assets/images/drivers/pierre-gasly-alpine-f1-driver-2024-1.jpg',
+    'max_verstappen':
+        'assets/images/drivers/max-verstappen-f1-driver-portrait-offici-1.jpg',
+    'sergio_perez':
+        'assets/images/drivers/sergio-perez-red-bull-racing-f1-driver-1.jpg',
+    'lewis_hamilton':
+        'assets/images/drivers/lewis-hamilton-f1-driver-official-portra-1.jpg',
+    'george_russell':
+        'assets/images/drivers/george-russell-mercedes-f1-driver-portra-1.png',
+    'charles_leclerc':
+        'assets/images/drivers/charles-leclerc-ferrari-f1-driver-portra-1.jpg',
+    'carlos_sainz':
+        'assets/images/drivers/carlos-sainz-ferrari-f1-driver-portrait-1.jpg',
+    'lando_norris':
+        'assets/images/drivers/lando-norris-mclaren-f1-driver-portrait-1.jpg',
+    'oscar_piastri':
+        'assets/images/drivers/oscar-piastri-mclaren-f1-driver-2024-1.jpg',
+    'fernando_alonso':
+        'assets/images/drivers/fernando-alonso-aston-martin-f1-driver-1.jpg',
+    'lance_stroll':
+        'assets/images/drivers/lance-stroll-aston-martin-f1-driver-1.jpg',
+    'pierre_gasly':
+        'assets/images/drivers/pierre-gasly-alpine-f1-driver-2024-1.jpg',
     'esteban_ocon': 'assets/images/drivers/esteban-ocon-alpine-f1-driver-1.jpg',
-    'nico_hulkenberg': 'assets/images/drivers/nico-hulkenberg-haas-f1-driver-2024-1.jpg',
-    'oliver_bearman': 'assets/images/drivers/oliver-bearman-haas-f1-driver-2024-1.webp',
+    'nico_hulkenberg':
+        'assets/images/drivers/nico-hulkenberg-haas-f1-driver-2024-1.jpg',
+    'oliver_bearman':
+        'assets/images/drivers/oliver-bearman-haas-f1-driver-2024-1.webp',
     'alex_albon': 'assets/images/drivers/alex-albon-williams-f1-driver-1.webp',
-    'logan_sargeant': 'assets/images/drivers/logan-sargeant-williams-f1-driver-1.jpg',
-    'valtteri_bottas': 'assets/images/drivers/valtteri-bottas-kick-sauber-f1-driver-1.webp',
+    'logan_sargeant':
+        'assets/images/drivers/logan-sargeant-williams-f1-driver-1.jpg',
+    'valtteri_bottas':
+        'assets/images/drivers/valtteri-bottas-kick-sauber-f1-driver-1.webp',
     'yuki_tsunoda': 'assets/images/placeholders/driver_placeholder.png',
     'daniel_ricciardo': 'assets/images/placeholders/driver_placeholder.png',
     'zhou_guanyu': 'assets/images/placeholders/driver_placeholder.png',
@@ -44,8 +102,10 @@ class ImageResolver {
     'vcarb': 'assets/images/teams/rb-vcarb-f1-team-logo-2024-1.jpg',
   };
 
-  static const String _defaultDriver = 'assets/images/placeholders/driver_placeholder.png';
-  static const String _defaultTeam = 'assets/images/placeholders/team_placeholder.png';
+  static const String _defaultDriver =
+      'assets/images/placeholders/driver_placeholder.png';
+  static const String _defaultTeam =
+      'assets/images/placeholders/team_placeholder.png';
 
   /// Get driver image path from driver ID (e.g., "max_verstappen" or "Max Verstappen")
   static String getDriverImagePath(String driverId) {
@@ -56,32 +116,37 @@ class ImageResolver {
   /// Get team image path from team name
   static String getTeamImagePath(String teamName) {
     final key = teamName.toLowerCase().trim().replaceAll(' ', '_');
-    if (const {'mercedes', 'red_bull', 'ferrari', 'mclaren'}.contains(key)) return 'assets/images/badge_$key.png';
+    if (const {'mercedes', 'red_bull', 'ferrari', 'mclaren'}.contains(key))
+      return 'assets/images/badge_$key.png';
     return _teamImages[key] ?? _defaultTeam;
   }
 
   /// Get driver image as AssetImage widget
-  static Image driverImage(String driverId, {double? width, double? height, BoxFit fit = BoxFit.cover}) {
+  static Image driverImage(String driverId,
+      {double? width, double? height, BoxFit fit = BoxFit.cover}) {
     return Image.asset(
       getDriverImagePath(driverId),
       width: width,
       height: height,
       fit: fit,
       errorBuilder: (context, error, stackTrace) {
-        return Image.asset(_defaultDriver, width: width, height: height, fit: fit);
+        return Image.asset(_defaultDriver,
+            width: width, height: height, fit: fit);
       },
     );
   }
 
   /// Get team image as AssetImage widget
-  static Image teamImage(String teamName, {double? width, double? height, BoxFit fit = BoxFit.contain}) {
+  static Image teamImage(String teamName,
+      {double? width, double? height, BoxFit fit = BoxFit.contain}) {
     return Image.asset(
       getTeamImagePath(teamName),
       width: width,
       height: height,
       fit: fit,
       errorBuilder: (context, error, stackTrace) {
-        return Image.asset(_defaultTeam, width: width, height: height, fit: fit);
+        return Image.asset(_defaultTeam,
+            width: width, height: height, fit: fit);
       },
     );
   }

@@ -1,3 +1,4 @@
+import '../core/theme/dashboard.dart';
 import '../core/models/standing.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -31,83 +32,16 @@ class FavoriteDriverCard extends StatelessWidget {
     final team = standing?.constructorName ?? driver?.constructorName;
     final points = standing?.points;
     final number = driver?.permanentNumber ?? standing?.driverNumber ?? '-';
-    final accent = theme.colorScheme.primary;
-
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: theme.colorScheme.primary.withValues(alpha: 0.4),
-          width: 1.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: theme.colorScheme.primary.withValues(alpha: 0.15),
-            blurRadius: 20,
-            spreadRadius: 2,
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(19),
-        child: Container(
-          height: 216,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [
-                Colors.black,
-                Color.alphaBlend(accent.withValues(alpha: .07), Colors.black),
-                Colors.black,
-              ],
-            ),
-          ),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                  child: DecoratedBox(
-                      decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                              begin: Alignment.bottomLeft,
-                              end: Alignment.topRight,
-                              colors: [
-                    accent.withValues(alpha: .42),
-                    Colors.black,
-                    accent.withValues(alpha: .12),
-                    Colors.black
-                  ],
-                              stops: const [
-                    0,
-                    .28,
-                    .67,
-                    1
-                  ])))),
+    return RacingFrame(
+        hero: true,
+        child: SizedBox(
+            height: 216,
+            child: Stack(children: [
               Positioned.fill(
                   child: Align(
-                      alignment: const Alignment(-.10, 1),
-                      child: favoriteDriverId == 'leclerc' ||
-                              favoriteDriverId == 'charles_leclerc'
-                          ? Image.asset('assets/images/leclerc_hero.png',
-                              height: 197, fit: BoxFit.contain)
-                          : ShaderMask(
-                              blendMode: BlendMode.dstIn,
-                              shaderCallback: (r) => const LinearGradient(
-                                      colors: [
-                                        Colors.transparent,
-                                        Colors.white,
-                                        Colors.white,
-                                        Colors.transparent
-                                      ],
-                                      stops: [
-                                        0,
-                                        .25,
-                                        .75,
-                                        1
-                                      ]).createShader(r),
-                              child: ImageResolver.driverImage(fullName,
-                                  width: 195, height: 197)))),
+                      alignment: const Alignment(-.12, 1),
+                      child: ImageResolver.heroPortrait(
+                          favoriteDriverId, fullName))),
               // Content overlay
               Positioned(
                 left: 20,
@@ -260,11 +194,7 @@ class FavoriteDriverCard extends StatelessWidget {
                   ],
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
+            ])));
   }
 
   Widget _buildEmptyState(BuildContext context) {

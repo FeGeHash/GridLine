@@ -372,21 +372,22 @@ class _SeasonEnd extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
-      decoration: dashboardPanel(accent),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(Icons.calendar_month_outlined, color: accent, size: 19),
-          const SizedBox(width: 10),
-          const Text('UPCOMING RACE',
-              style: TextStyle(fontWeight: FontWeight.w800)),
-        ]),
-        const SizedBox(height: 17),
-        const Text('End of season',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
-      ]),
-    );
+    return RacingFrame(
+        reverse: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Icon(Icons.calendar_month_outlined, color: accent, size: 19),
+              const SizedBox(width: 10),
+              const Text('UPCOMING RACE',
+                  style: TextStyle(fontWeight: FontWeight.w800)),
+            ]),
+            const SizedBox(height: 17),
+            const Text('End of season',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+          ]),
+        ));
   }
 }

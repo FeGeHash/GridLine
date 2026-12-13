@@ -223,13 +223,13 @@ class _NavItem extends StatelessWidget {
                 ? Border.all(color: selectedColor.withValues(alpha: .85))
                 : null,
             color: isSelected
-                ? Colors.black.withValues(alpha: .78)
+                ? Colors.black.withValues(alpha: .94)
                 : Colors.transparent,
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: selectedColor.withValues(alpha: 0.38),
-                      blurRadius: 16,
+                      color: selectedColor.withValues(alpha: 0.62),
+                      blurRadius: 12,
                       spreadRadius: 1,
                     ),
                   ]
