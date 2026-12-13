@@ -104,6 +104,7 @@ class WidgetsScreen extends StatelessWidget {
               ),
             ),
             child: Stack(
+              alignment: Alignment.center,
               clipBehavior: Clip.none,
               children: [
                 Icon(
@@ -112,8 +113,8 @@ class WidgetsScreen extends StatelessWidget {
                   size: 29,
                 ),
                 Positioned(
-                  right: 10,
-                  top: 8,
+                  right: 5,
+                  top: 5,
                   child: Container(
                     width: 8,
                     height: 8,
