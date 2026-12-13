@@ -1,3 +1,4 @@
+import '../core/models/standing.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/providers/favorites_provider.dart';
@@ -20,25 +21,17 @@ class FavoriteDriverCard extends StatelessWidget {
       return _buildEmptyState(context);
     }
 
+    final standing = standingsProvider.driverStandings
+        .where((s) => s.driverId == favoriteDriverId)
+        .firstOrNull;
     final driver = driversProvider.getDriverById(favoriteDriverId);
-    if (driver == null) {
-      return _buildEmptyState(context);
-    }
-
-    // Try to get position and points from standings
-    final standingIndex = standingsProvider.driverStandings
-        .indexWhere((s) => s.driverId == favoriteDriverId);
-    final standing = standingIndex >= 0
-        ? standingsProvider.driverStandings[standingIndex]
-        : null;
+    final fullName = driver?.fullName ?? standing?.driverName;
+    if (fullName == null) return _buildEmptyState(context);
     final position = standing?.position;
-    final team = standing?.constructorName ?? driver.constructorName;
-
-    // Get points from standings if available, fallback to driver points
-    double? points;
-    if (standingIndex >= 0) {
-      points = standingsProvider.driverStandings[standingIndex].points;
-    }
+    final team = standing?.constructorName ?? driver?.constructorName;
+    final points = standing?.points;
+    final number = driver?.permanentNumber ?? standing?.driverNumber ?? '-';
+    final accent = theme.colorScheme.primary;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -66,74 +59,55 @@ class FavoriteDriverCard extends StatelessWidget {
               end: Alignment.centerRight,
               colors: [
                 Colors.black,
-                Colors.black.withValues(alpha: 0.7),
-                Colors.black.withValues(alpha: 0.3),
+                Color.alphaBlend(accent.withValues(alpha: .07), Colors.black),
+                Colors.black,
               ],
             ),
           ),
           child: Stack(
             children: [
-              // Driver portrait (full background, right-aligned)
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: Center(
-                    child: ShaderMask(
-                  blendMode: BlendMode.dstIn,
-                  shaderCallback: (bounds) => const LinearGradient(
-                    colors: [
-                      Colors.transparent,
-                      Colors.white,
-                      Colors.white,
-                      Colors.transparent
-                    ],
-                    stops: [0, .24, .76, 1],
-                  ).createShader(bounds),
-                  child: ImageResolver.driverImage(driver.fullName,
-                      width: 215, height: 216),
-                )),
-              ),
-              // Fade gradient overlay on the left
-              Positioned(
-                left: 0,
-                top: 0,
-                bottom: 0,
-                width: 200,
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.95),
-                        Colors.black.withValues(alpha: 0.6),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              // Red bottom glow
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                height: 80,
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.transparent,
-                        theme.colorScheme.primary.withValues(alpha: 0.15),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+              Positioned.fill(
+                  child: DecoratedBox(
+                      decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                              begin: Alignment.bottomLeft,
+                              end: Alignment.topRight,
+                              colors: [
+                    accent.withValues(alpha: .42),
+                    Colors.black,
+                    accent.withValues(alpha: .12),
+                    Colors.black
+                  ],
+                              stops: const [
+                    0,
+                    .28,
+                    .67,
+                    1
+                  ])))),
+              Positioned.fill(
+                  child: Align(
+                      alignment: const Alignment(-.10, 1),
+                      child: favoriteDriverId == 'leclerc' ||
+                              favoriteDriverId == 'charles_leclerc'
+                          ? Image.asset('assets/images/leclerc_hero.png',
+                              height: 197, fit: BoxFit.contain)
+                          : ShaderMask(
+                              blendMode: BlendMode.dstIn,
+                              shaderCallback: (r) => const LinearGradient(
+                                      colors: [
+                                        Colors.transparent,
+                                        Colors.white,
+                                        Colors.white,
+                                        Colors.transparent
+                                      ],
+                                      stops: [
+                                        0,
+                                        .25,
+                                        .75,
+                                        1
+                                      ]).createShader(r),
+                              child: ImageResolver.driverImage(fullName,
+                                  width: 195, height: 197)))),
               // Content overlay
               Positioned(
                 left: 20,
@@ -172,12 +146,12 @@ class FavoriteDriverCard extends StatelessWidget {
               // Driver number + name on left
               Positioned(
                 left: 20,
-                bottom: 22,
+                bottom: 26,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      driver.displayNumber,
+                      number,
                       style: TextStyle(
                         fontSize: 52,
                         fontWeight: FontWeight.w900,
@@ -188,11 +162,11 @@ class FavoriteDriverCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     SizedBox(
-                      width: 118,
+                      width: 106,
                       child: Text(
-                        driver.fullName,
+                        fullName,
                         style: const TextStyle(
-                          fontSize: 22,
+                          fontSize: 19,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                           height: 1.1,
@@ -234,12 +208,12 @@ class FavoriteDriverCard extends StatelessWidget {
               // Position + Points on right
               Positioned(
                 right: 20,
-                bottom: 22,
+                bottom: 26,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      position != null ? 'P$position' : '--',
+                      position != null ? ordinalPosition(position) : '--',
                       style: const TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.w900,
@@ -265,9 +239,11 @@ class FavoriteDriverCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      points != null ? '${points.round()} pts' : '-- pts',
+                      points != null
+                          ? '${formatStandingPoints(points)} pts'
+                          : '-- pts',
                       style: const TextStyle(
-                        fontSize: 28,
+                        fontSize: 23,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                         height: 1,

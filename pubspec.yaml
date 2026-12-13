@@ -43,6 +43,7 @@ flutter:
   uses-material-design: true
   
   assets:
+    - assets/standings_2026.json
     - assets/images/
     - assets/images/drivers/
     - assets/images/teams/

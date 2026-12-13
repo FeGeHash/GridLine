@@ -216,16 +216,19 @@ class _NavItem extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
-          margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+          margin: const EdgeInsets.symmetric(horizontal: 1, vertical: 1),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(19),
+            border: isSelected
+                ? Border.all(color: selectedColor.withValues(alpha: .85))
+                : null,
             color: isSelected
-                ? selectedColor.withValues(alpha: 0.15)
+                ? Colors.black.withValues(alpha: .78)
                 : Colors.transparent,
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: selectedColor.withValues(alpha: 0.25),
+                      color: selectedColor.withValues(alpha: 0.38),
                       blurRadius: 16,
                       spreadRadius: 1,
                     ),

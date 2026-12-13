@@ -1,3 +1,4 @@
+import '../core/models/standing.dart';
 import '../core/theme/dashboard.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -50,15 +51,16 @@ class ChampionshipCard extends StatelessWidget {
         children: [
           // Header
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+            padding: const EdgeInsets.fromLTRB(17, 10, 17, 8),
             child: Row(
               children: [
-                Icon(Icons.flag, color: theme.colorScheme.onSurface, size: 20),
+                Icon(Icons.sports_score,
+                    color: theme.colorScheme.onSurface, size: 20),
                 const SizedBox(width: 10),
                 const Text(
                   'CHAMPIONSHIP',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.5,
                   ),
@@ -67,7 +69,7 @@ class ChampionshipCard extends StatelessWidget {
                 const Text(
                   'SEE ALL',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 11,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1,
                   ),
@@ -79,13 +81,16 @@ class ChampionshipCard extends StatelessWidget {
           ),
           const Divider(height: 1, indent: 20, endIndent: 20),
           // Rows
-          ...top5.asMap().entries.map((entry) {
-            final index = entry.key;
-            final standing = entry.value;
+          ...[
+            ...top5,
+            ...standingsProvider.driverStandings
+                .skip(5)
+                .where((row) => row.driverId == favoriteDriverId),
+          ].map((standing) {
             final isFavorite = standing.driverId == favoriteDriverId;
 
             return _StandingRow(
-              position: index + 1,
+              position: standing.position,
               driverId: standing.driverId,
               driverName: standing.driverName,
               teamName: standing.teamName,
@@ -122,8 +127,8 @@ class _StandingRow extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      margin: const EdgeInsets.symmetric(horizontal: 1, vertical: 0),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         color: isFavorite
@@ -157,7 +162,7 @@ class _StandingRow extends StatelessWidget {
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: isFavorite
-                    ? theme.colorScheme.primary
+                    ? Colors.white
                     : theme.colorScheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
@@ -189,15 +194,15 @@ class _StandingRow extends StatelessWidget {
                 Text(
                   driverName,
                   style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   teamName,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 11,
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                   ),
                 ),
@@ -209,9 +214,9 @@ class _StandingRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '${points.round()}',
+                '${formatStandingPoints(points)}',
                 style: const TextStyle(
-                  fontSize: 20,
+                  fontSize: 17,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -219,7 +224,7 @@ class _StandingRow extends StatelessWidget {
               Text(
                 'pts',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 11,
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                 ),
               ),

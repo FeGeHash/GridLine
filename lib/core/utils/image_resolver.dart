@@ -56,6 +56,7 @@ class ImageResolver {
   /// Get team image path from team name
   static String getTeamImagePath(String teamName) {
     final key = teamName.toLowerCase().trim().replaceAll(' ', '_');
+    if (const {'mercedes', 'red_bull', 'ferrari', 'mclaren'}.contains(key)) return 'assets/images/badge_$key.png';
     return _teamImages[key] ?? _defaultTeam;
   }
 

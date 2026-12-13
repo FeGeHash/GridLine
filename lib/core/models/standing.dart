@@ -34,9 +34,8 @@ class DriverStanding {
           '${driver['givenName'] ?? ''} ${driver['familyName'] ?? ''}'.trim(),
       driverCode: driver['code'],
       driverNumber: driver['permanentNumber'],
-      constructorId: (constructors.isNotEmpty)
-          ? constructors[0]['constructorId']
-          : null,
+      constructorId:
+          (constructors.isNotEmpty) ? constructors[0]['constructorId'] : null,
       constructorName:
           (constructors.isNotEmpty) ? constructors[0]['name'] : 'Unknown',
       points: double.tryParse(json['points']?.toString() ?? '0') ?? 0,
@@ -74,3 +73,15 @@ class ConstructorStanding {
     );
   }
 }
+
+String ordinalPosition(int n) {
+  final suffix = n % 100 >= 11 && n % 100 <= 13
+      ? 'th'
+      : const {1: 'st', 2: 'nd', 3: 'rd'}[n % 10] ?? 'th';
+  return '$n$suffix';
+}
+
+String formatStandingPoints(double points) =>
+    points == points.truncateToDouble()
+        ? points.toInt().toString()
+        : points.toString();

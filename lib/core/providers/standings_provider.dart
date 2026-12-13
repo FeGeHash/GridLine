@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import '../api/jolpica_api.dart';
 import '../models/standing.dart';
@@ -31,6 +33,16 @@ class StandingsProvider extends ChangeNotifier {
     ]);
 
     _driverStandings = results[0] as List<DriverStanding>;
+    if (_driverStandings.isEmpty &&
+        (season == '2026' ||
+            (season == 'current' && DateTime.now().year == 2026))) {
+      // Official final classification, https://www.formula1.com/en/results/2026/drivers
+      final snapshot =
+          await rootBundle.loadString('assets/standings_2026.json');
+      _driverStandings = (jsonDecode(snapshot) as List)
+          .map((row) => DriverStanding.fromJson(row))
+          .toList();
+    }
     _constructorStandings = results[1] as List<ConstructorStanding>;
 
     _isLoading = false;

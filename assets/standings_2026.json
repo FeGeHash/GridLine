@@ -1,0 +1,427 @@
+[
+  {
+    "position": 1,
+    "Driver": {
+      "driverId": "antonelli",
+      "givenName": "Kimi",
+      "familyName": "Antonelli",
+      "permanentNumber": "12"
+    },
+    "Constructors": [
+      {
+        "constructorId": "mercedes",
+        "name": "Mercedes"
+      }
+    ],
+    "points": "442",
+    "wins": "10"
+  },
+  {
+    "position": 2,
+    "Driver": {
+      "driverId": "max_verstappen",
+      "givenName": "Max",
+      "familyName": "Verstappen",
+      "permanentNumber": "3"
+    },
+    "Constructors": [
+      {
+        "constructorId": "red_bull",
+        "name": "Red Bull"
+      }
+    ],
+    "points": "341",
+    "wins": "5"
+  },
+  {
+    "position": 3,
+    "Driver": {
+      "driverId": "russell",
+      "givenName": "George",
+      "familyName": "Russell",
+      "permanentNumber": "63"
+    },
+    "Constructors": [
+      {
+        "constructorId": "mercedes",
+        "name": "Mercedes"
+      }
+    ],
+    "points": "294",
+    "wins": "3"
+  },
+  {
+    "position": 4,
+    "Driver": {
+      "driverId": "norris",
+      "givenName": "Lando",
+      "familyName": "Norris",
+      "permanentNumber": "1"
+    },
+    "Constructors": [
+      {
+        "constructorId": "mclaren",
+        "name": "McLaren"
+      }
+    ],
+    "points": "284",
+    "wins": "3"
+  },
+  {
+    "position": 5,
+    "Driver": {
+      "driverId": "hamilton",
+      "givenName": "Lewis",
+      "familyName": "Hamilton",
+      "permanentNumber": "44"
+    },
+    "Constructors": [
+      {
+        "constructorId": "ferrari",
+        "name": "Ferrari"
+      }
+    ],
+    "points": "283",
+    "wins": "1"
+  },
+  {
+    "position": 6,
+    "Driver": {
+      "driverId": "leclerc",
+      "givenName": "Charles",
+      "familyName": "Leclerc",
+      "permanentNumber": "16"
+    },
+    "Constructors": [
+      {
+        "constructorId": "ferrari",
+        "name": "Ferrari"
+      }
+    ],
+    "points": "262",
+    "wins": "1"
+  },
+  {
+    "position": 7,
+    "Driver": {
+      "driverId": "piastri",
+      "givenName": "Oscar",
+      "familyName": "Piastri",
+      "permanentNumber": "81"
+    },
+    "Constructors": [
+      {
+        "constructorId": "mclaren",
+        "name": "McLaren"
+      }
+    ],
+    "points": "200",
+    "wins": "0"
+  },
+  {
+    "position": 8,
+    "Driver": {
+      "driverId": "hadjar",
+      "givenName": "Isack",
+      "familyName": "Hadjar",
+      "permanentNumber": "6"
+    },
+    "Constructors": [
+      {
+        "constructorId": "red_bull",
+        "name": "Red Bull"
+      }
+    ],
+    "points": "130",
+    "wins": "0"
+  },
+  {
+    "position": 9,
+    "Driver": {
+      "driverId": "lawson",
+      "givenName": "Liam",
+      "familyName": "Lawson",
+      "permanentNumber": "30"
+    },
+    "Constructors": [
+      {
+        "constructorId": "rb",
+        "name": "RB"
+      }
+    ],
+    "points": "91",
+    "wins": "0"
+  },
+  {
+    "position": 10,
+    "Driver": {
+      "driverId": "gasly",
+      "givenName": "Pierre",
+      "familyName": "Gasly",
+      "permanentNumber": "10"
+    },
+    "Constructors": [
+      {
+        "constructorId": "alpine",
+        "name": "Alpine"
+      }
+    ],
+    "points": "54",
+    "wins": "0"
+  },
+  {
+    "position": 11,
+    "Driver": {
+      "driverId": "lindblad",
+      "givenName": "Arvid",
+      "familyName": "Lindblad",
+      "permanentNumber": "41"
+    },
+    "Constructors": [
+      {
+        "constructorId": "rb",
+        "name": "RB"
+      }
+    ],
+    "points": "38",
+    "wins": "0"
+  },
+  {
+    "position": 12,
+    "Driver": {
+      "driverId": "colapinto",
+      "givenName": "Franco",
+      "familyName": "Colapinto",
+      "permanentNumber": "43"
+    },
+    "Constructors": [
+      {
+        "constructorId": "alpine",
+        "name": "Alpine"
+      }
+    ],
+    "points": "35",
+    "wins": "0"
+  },
+  {
+    "position": 13,
+    "Driver": {
+      "driverId": "bearman",
+      "givenName": "Oliver",
+      "familyName": "Bearman",
+      "permanentNumber": "87"
+    },
+    "Constructors": [
+      {
+        "constructorId": "haas",
+        "name": "Haas"
+      }
+    ],
+    "points": "24",
+    "wins": "0"
+  },
+  {
+    "position": 14,
+    "Driver": {
+      "driverId": "bortoleto",
+      "givenName": "Gabriel",
+      "familyName": "Bortoleto",
+      "permanentNumber": "5"
+    },
+    "Constructors": [
+      {
+        "constructorId": "audi",
+        "name": "Audi"
+      }
+    ],
+    "points": "15",
+    "wins": "0"
+  },
+  {
+    "position": 15,
+    "Driver": {
+      "driverId": "hulkenberg",
+      "givenName": "Nico",
+      "familyName": "Hulkenberg",
+      "permanentNumber": "27"
+    },
+    "Constructors": [
+      {
+        "constructorId": "audi",
+        "name": "Audi"
+      }
+    ],
+    "points": "14",
+    "wins": "0"
+  },
+  {
+    "position": 16,
+    "Driver": {
+      "driverId": "sainz",
+      "givenName": "Carlos",
+      "familyName": "Sainz",
+      "permanentNumber": "55"
+    },
+    "Constructors": [
+      {
+        "constructorId": "williams",
+        "name": "Williams"
+      }
+    ],
+    "points": "11",
+    "wins": "0"
+  },
+  {
+    "position": 17,
+    "Driver": {
+      "driverId": "ocon",
+      "givenName": "Esteban",
+      "familyName": "Ocon",
+      "permanentNumber": "31"
+    },
+    "Constructors": [
+      {
+        "constructorId": "haas",
+        "name": "Haas"
+      }
+    ],
+    "points": "7",
+    "wins": "0"
+  },
+  {
+    "position": 18,
+    "Driver": {
+      "driverId": "alonso",
+      "givenName": "Fernando",
+      "familyName": "Alonso",
+      "permanentNumber": "14"
+    },
+    "Constructors": [
+      {
+        "constructorId": "aston_martin",
+        "name": "Aston Martin"
+      }
+    ],
+    "points": "7",
+    "wins": "0"
+  },
+  {
+    "position": 19,
+    "Driver": {
+      "driverId": "albon",
+      "givenName": "Alexander",
+      "familyName": "Albon",
+      "permanentNumber": "23"
+    },
+    "Constructors": [
+      {
+        "constructorId": "williams",
+        "name": "Williams"
+      }
+    ],
+    "points": "5",
+    "wins": "0"
+  },
+  {
+    "position": 20,
+    "Driver": {
+      "driverId": "tsunoda",
+      "givenName": "Yuki",
+      "familyName": "Tsunoda",
+      "permanentNumber": "22"
+    },
+    "Constructors": [
+      {
+        "constructorId": "rb",
+        "name": "RB"
+      }
+    ],
+    "points": "1",
+    "wins": "0"
+  },
+  {
+    "position": 21,
+    "Driver": {
+      "driverId": "hirakawa",
+      "givenName": "Ryo",
+      "familyName": "Hirakawa",
+      "permanentNumber": null
+    },
+    "Constructors": [
+      {
+        "constructorId": "haas",
+        "name": "Haas"
+      }
+    ],
+    "points": "1",
+    "wins": "0"
+  },
+  {
+    "position": 22,
+    "Driver": {
+      "driverId": "stroll",
+      "givenName": "Lance",
+      "familyName": "Stroll",
+      "permanentNumber": "18"
+    },
+    "Constructors": [
+      {
+        "constructorId": "aston_martin",
+        "name": "Aston Martin"
+      }
+    ],
+    "points": "0",
+    "wins": "0"
+  },
+  {
+    "position": 23,
+    "Driver": {
+      "driverId": "bottas",
+      "givenName": "Valtteri",
+      "familyName": "Bottas",
+      "permanentNumber": "77"
+    },
+    "Constructors": [
+      {
+        "constructorId": "cadillac",
+        "name": "Cadillac"
+      }
+    ],
+    "points": "0",
+    "wins": "0"
+  },
+  {
+    "position": 24,
+    "Driver": {
+      "driverId": "perez",
+      "givenName": "Sergio",
+      "familyName": "Perez",
+      "permanentNumber": "11"
+    },
+    "Constructors": [
+      {
+        "constructorId": "cadillac",
+        "name": "Cadillac"
+      }
+    ],
+    "points": "0",
+    "wins": "0"
+  },
+  {
+    "position": 25,
+    "Driver": {
+      "driverId": "camara",
+      "givenName": "Rafael",
+      "familyName": "Camara",
+      "permanentNumber": null
+    },
+    "Constructors": [
+      {
+        "constructorId": "haas",
+        "name": "Haas"
+      }
+    ],
+    "points": "0",
+    "wins": "0"
+  }
+]

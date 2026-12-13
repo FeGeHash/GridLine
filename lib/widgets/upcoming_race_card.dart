@@ -75,6 +75,13 @@ class _UpcomingRaceCardState extends State<UpcomingRaceCard> {
     final racesProvider = context.watch<RacesProvider>();
     final nextRace = racesProvider.nextRace;
 
+    final now = DateTime.now();
+    final lastRace = nextRace?.raceDateTime;
+    final seasonFinished = lastRace != null
+        ? now.isAfter(lastRace.add(const Duration(hours: 4)))
+        : now.year == 2026 && now.isAfter(DateTime.utc(2026, 12, 6, 17));
+    if (seasonFinished) return const _SeasonEnd();
+
     if (nextRace == null) {
       return Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -355,6 +362,31 @@ class _SessionInfo extends StatelessWidget {
             color: theme.colorScheme.outline.withValues(alpha: 0.2),
           ),
       ],
+    );
+  }
+}
+
+class _SeasonEnd extends StatelessWidget {
+  const _SeasonEnd({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+      decoration: dashboardPanel(accent),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.calendar_month_outlined, color: accent, size: 19),
+          const SizedBox(width: 10),
+          const Text('UPCOMING RACE',
+              style: TextStyle(fontWeight: FontWeight.w800)),
+        ]),
+        const SizedBox(height: 17),
+        const Text('End of season',
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+      ]),
     );
   }
 }

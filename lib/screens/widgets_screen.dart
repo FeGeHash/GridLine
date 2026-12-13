@@ -63,39 +63,23 @@ class WidgetsScreen extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+      padding: const EdgeInsets.fromLTRB(21, 28, 16, 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    'GRID',
-                    style: TextStyle(
-                      fontSize: 36,
-                      fontWeight: FontWeight.w900,
-                      color: theme.colorScheme.onSurface,
-                      letterSpacing: -1.5,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                  Text(
-                    'LINE',
-                    style: TextStyle(
-                      fontSize: 36,
-                      fontWeight: FontWeight.w900,
-                      color: theme.colorScheme.primary,
-                      letterSpacing: -1.5,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ],
-              ),
+              Semantics(
+                  label: 'GridLine',
+                  child: Stack(children: [
+                    Image.asset('assets/images/wordmark_grid.png',
+                        width: 186, excludeFromSemantics: true),
+                    Image.asset('assets/images/wordmark_line.png',
+                        width: 186,
+                        color: theme.colorScheme.primary,
+                        excludeFromSemantics: true),
+                  ])),
               const SizedBox(height: 2),
               Text(
                 'YOUR RACE. YOUR GRID.',
@@ -125,7 +109,7 @@ class WidgetsScreen extends StatelessWidget {
                 Icon(
                   Icons.notifications_outlined,
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
-                  size: 22,
+                  size: 29,
                 ),
                 Positioned(
                   right: 10,
