@@ -1,3 +1,5 @@
+import 'widgets/launcher_publisher.dart';
+import 'core/services/home_widget.dart';
 import 'screens/widget_studio.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -138,6 +140,7 @@ class _MainNavigationState extends State<MainNavigation>
     return Scaffold(
       body: Stack(
         children: [
+          if(androidHome) const Positioned.fill(child:LauncherPublisher()),
           IndexedStack(index: _currentIndex, children: _screens),
           // Custom bottom navigation
           Positioned(

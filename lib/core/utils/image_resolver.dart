@@ -36,7 +36,7 @@ class ImageResolver {
       'verstappen'
     };
     if (!portraits.contains(key))
-      return const Icon(Icons.person_outline, size: 150, color: Colors.white24);
+      return SizedBox(width:145,height:170,child:Center(child:Text(name.split(' ').map((part)=>part[0]).take(2).join(),style:const TextStyle(fontWeight:FontWeight.w900,fontStyle:FontStyle.italic,fontSize:76,color:Colors.white38))));
     return Image.asset('assets/images/drivers/$key.webp',
         width: 216,
         height: 198,

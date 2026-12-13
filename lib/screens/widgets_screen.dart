@@ -1,11 +1,12 @@
 import 'package:provider/provider.dart';
 import '../core/providers/pro_provider.dart';
 import 'widget_studio.dart';
+import '../core/providers/favorites_provider.dart';
 import 'package:flutter/material.dart';
 
 import '../widgets/favorite_driver_card.dart';
 import '../widgets/championship_card.dart';
-import '../widgets/upcoming_race_card.dart';
+import '../widgets/launcher_cards.dart';
 
 class WidgetsScreen extends StatelessWidget {
   const WidgetsScreen({super.key});
@@ -14,6 +15,7 @@ class WidgetsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    final favorite = context.watch<FavoritesProvider>().favoriteDriverId;
     final layouts = context.watch<LayoutStore>();
     final pro = context
         .watch<ProProvider>()
@@ -72,10 +74,16 @@ class WidgetsScreen extends StatelessWidget {
                             child: GestureDetector(
                                 onLongPress: edit,
                                 child: design == null
-                                    ? const Column(children: [
-                                        FavoriteDriverCard(),
-                                        ChampionshipCard(),
-                                        UpcomingRaceCard()
+                                    ? Column(children: [
+                                        AnimatedSwitcher(
+                                            duration: const Duration(
+                                                milliseconds: 330),
+                                            switchInCurve: Curves.easeOut,
+                                            child: FavoriteDriverCard(
+                                                key: ValueKey(favorite))),
+                                        const ChampionshipCard(),
+                                        const MonacoWeekend(),
+                                        const MonacoWeekend(sessions: true)
                                       ])
                                     : CustomDashboard(design: design))),
                         // Bottom spacing for nav

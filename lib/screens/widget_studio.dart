@@ -1,9 +1,7 @@
-import 'dart:async';
 import 'dart:convert';
-import 'dart:ui' as ui;
+
 import '../core/services/home_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,7 +9,7 @@ import '../core/models/standing.dart';
 import '../core/providers/favorites_provider.dart';
 import '../core/providers/news_provider.dart';
 import '../core/providers/pro_provider.dart';
-import '../core/providers/races_provider.dart';
+import '../core/models/roster.dart';
 import '../core/providers/standings_provider.dart';
 import '../core/utils/image_resolver.dart';
 import 'paywall_screen.dart';
@@ -27,7 +25,7 @@ enum Metric {
 
   String get label => switch (this) {
         Metric.constructor => 'Team rank',
-        Metric.race => 'Countdown',
+        Metric.race => 'Next race',
         _ => name[0].toUpperCase() + name.substring(1),
       };
 }
@@ -68,6 +66,7 @@ class WidgetDesign {
   double opacity = 1;
   bool glow = true;
   int home = 0;
+  int count = 2;
 
   Map<String, dynamic> toJson() => {
         'tiles': tiles,
@@ -75,6 +74,7 @@ class WidgetDesign {
         'background': background,
         'opacity': opacity,
         'glow': glow,
+        'count': count,
         'home': home
       };
   WidgetDesign();
@@ -84,7 +84,15 @@ class WidgetDesign {
     background = data['background'];
     opacity = (data['opacity'] as num).toDouble();
     glow = data['glow'];
-    home = data['home'];
+    home = data['home'] ?? 0;
+    count = data['count'] ?? 2;
+    // Keep the previously published board in Android's original slot.
+    if (!data.containsKey('count') && data['home'] == 1) {
+      for (final tile in tiles) {
+        tile.board = 1 - tile.board;
+      }
+      home = 0;
+    }
   }
 }
 
@@ -146,6 +154,70 @@ class _WidgetStudioState extends State<WidgetStudio> {
   TileData? selected;
   int board = 0;
   bool busy = false;
+  final history = <String>[];
+  void remember() {
+    if (history.length == 25) history.removeAt(0);
+    history.add(jsonEncode(draft));
+  }
+
+  Future<void> addItem(int index) async {
+    final metric = await showModalBottomSheet<Metric>(
+        context: context,
+        useSafeArea: true,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (context) => SafeArea(
+                child: ListView(shrinkWrap: true, children: [
+              Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  child: Text('Add to widget ${index + 1}',
+                      style: Theme.of(context).textTheme.titleLarge)),
+              for (final metric in Metric.values)
+                ListTile(
+                    leading: Icon(
+                        const [
+                          Icons.person,
+                          Icons.tag,
+                          Icons.emoji_events_outlined,
+                          Icons.scoreboard_outlined,
+                          Icons.groups,
+                          Icons.timer_outlined,
+                          Icons.newspaper
+                        ][metric.index],
+                        color: Theme.of(context).colorScheme.primary),
+                    title: Text(metric.label),
+                    trailing: const Icon(Icons.add),
+                    onTap: () => Navigator.pop(context, metric))
+            ])));
+    if (metric == null || !mounted) return;
+    setState(() {
+      remember();
+      board = index;
+      final item = TileData(
+          metric, index, .05, .05, metric == Metric.headline ? .60 : .32);
+      double best = double.infinity;
+      for (int y = 1; y < 20; y++) {
+        for (int x = 1; x < 20; x++) {
+          final candidate =
+              Rect.fromLTWH(x / 20, y / 20, item.width, item.height);
+          if (candidate.right > 1 || candidate.bottom > 1) continue;
+          double overlap = 0;
+          for (final old in draft.tiles.where((e) => e.board == index)) {
+            final area = candidate
+                .intersect(Rect.fromLTWH(old.x, old.y, old.width, old.height));
+            if (!area.isEmpty) overlap += area.width * area.height;
+          }
+          if (overlap < best) {
+            best = overlap;
+            item.place(candidate.left, candidate.top);
+          }
+        }
+      }
+      draft.tiles.add(item);
+      selected = item;
+    });
+  }
+
   @override
   void dispose() {
     name.dispose();
@@ -155,13 +227,12 @@ class _WidgetStudioState extends State<WidgetStudio> {
   Future<void> commit(bool reset) async {
     if (busy || !context.read<ProProvider>().isPro) return;
     final label = name.text.trim();
-    if (!reset &&
-        (label.isEmpty || !draft.tiles.any((t) => t.board == draft.home))) {
+    if (!reset && (label.isEmpty || draft.tiles.isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content:
-              Text('Name the layout and add an item to the home widget.')));
+          content: Text('Name the layout and add at least one item.')));
       return;
     }
+    draft.home = 0;
     setState(() => busy = true);
     try {
       await store.save(reset ? null : label, draft);
@@ -185,14 +256,31 @@ class _WidgetStudioState extends State<WidgetStudio> {
             for (final t in standings.constructorStandings)
               t.constructorId: t.constructorName
           }
-        : {for (final d in standings.driverStandings) d.driverId: d.driverName};
+        : {
+            for (final d in standings.driverStandings) d.driverId: d.driverName,
+            for (final id in {...reserveRoster.keys, ...testRoster.keys})
+              id: rosterDriver(id)!.fullName
+          };
     return Scaffold(
         backgroundColor: Colors.black,
-        appBar: AppBar(title: const Text('Widget studio'), actions: [
-          TextButton(
-              onPressed: busy ? null : () => commit(false),
-              child: const Text('Save')),
-        ]),
+        appBar: AppBar(
+            title: const FittedBox(child: Text('Widget studio')),
+            actions: [
+              IconButton(
+                  tooltip: 'Undo edit',
+                  icon: const Icon(Icons.undo),
+                  onPressed: history.isEmpty
+                      ? null
+                      : () => setState(() {
+                            draft = WidgetDesign.read(
+                                jsonDecode(history.removeLast()));
+                            selected = null;
+                            board = 0;
+                          })),
+              TextButton(
+                  onPressed: busy ? null : () => commit(false),
+                  child: const Text('Save')),
+            ]),
         body: SafeArea(
             child: Center(
                 child: ConstrainedBox(
@@ -224,105 +312,116 @@ class _WidgetStudioState extends State<WidgetStudio> {
                       ]),
                       const SizedBox(height: 10),
                       const Text(
-                          'Drag items between widgets. Tap an item to resize or remove it.'),
-                      for (int index = 0; index < 2; index++) ...[
+                          'Drag to move. Tap to edit. Save to update the matching Android widgets.',
+                          style: TextStyle(color: Colors.white70, height: 1.4)),
+                      for (int index = 0; index < draft.count; index++) ...[
+                        const SizedBox(height: 12),
                         Row(children: [
-                          TextButton(
-                              onPressed: () => setState(() {
-                                    board = index;
-                                    selected = null;
-                                  }),
-                              child: Text('Widget ${index + 1}',
+                          Expanded(
+                              child: Text('Custom ${index + 1}',
                                   style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
                                       color: board == index
                                           ? Theme.of(context)
                                               .colorScheme
                                               .primary
-                                          : Colors.white70))),
-                          const Spacer(),
-                          ChoiceChip(
-                              checkmarkColor: Colors.white,
-                              labelStyle: const TextStyle(color: Colors.white),
-                              selectedColor: Theme.of(context)
-                                  .colorScheme
-                                  .primary
-                                  .withValues(alpha: .28),
-                              label: const Text('Home screen'),
-                              selected: draft.home == index,
-                              onSelected: (_) =>
-                                  setState(() => draft.home = index)),
+                                          : Colors.white))),
+                          TextButton.icon(
+                              icon: const Icon(Icons.add, size: 17),
+                              label: const Text('Add item'),
+                              onPressed: () => addItem(index)),
+                          if (index == draft.count - 1 && index > 0)
+                            IconButton(
+                                icon: const Icon(Icons.remove_circle_outline),
+                                tooltip: 'Remove widget',
+                                onPressed: () => setState(() {
+                                      remember();
+                                      draft.tiles
+                                          .removeWhere((t) => t.board == index);
+                                      draft.count--;
+                                      selected = null;
+                                      board = 0;
+                                    })),
                         ]),
-                        LayoutBoard(
-                            design: draft,
-                            index: index,
-                            selected: tile,
-                            onSelect: (item) => setState(() {
-                                  selected = item;
-                                  board = index;
-                                })),
-                      ],
-                      const SizedBox(height: 12),
-                      Text('Add to widget ${board + 1}'),
-                      Wrap(spacing: 6, children: [
-                        for (final metric in Metric.values)
-                          ActionChip(
-                              label: Text(metric.label),
-                              avatar: const Icon(Icons.add, size: 15),
-                              onPressed: () => setState(() {
-                                    final item = TileData(
-                                        metric,
-                                        board,
-                                        .1,
-                                        .12,
-                                        metric == Metric.headline ? .6 : .36);
-                                    draft.tiles.add(item);
-                                    selected = item;
-                                  }))
-                      ]),
-                      if (tile != null) ...[
-                        Row(children: [
-                          Text(tile.metric.label),
-                          Expanded(
-                              child: Slider(
-                                  min: .18,
-                                  max: tile.metric == Metric.portrait
-                                      ? .55
-                                      : .95,
-                                  value: tile.width,
-                                  onChanged: (v) => setState(() {
-                                        tile.width = v;
-                                        tile.place(tile.x, tile.y);
-                                      }))),
-                          IconButton(
-                              tooltip: 'Remove',
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: () => setState(() {
-                                    draft.tiles.remove(tile);
-                                    selected = null;
-                                  }))
-                        ]),
-                        if (tile.metric != Metric.race &&
-                            tile.metric != Metric.headline)
-                          DropdownButton<String>(
-                              isExpanded: true,
-                              value: sources.containsKey(tile.source)
-                                  ? tile.source
-                                  : '',
-                              items: [
-                                DropdownMenuItem(
-                                    value: '',
-                                    child: Text(
-                                        tile.metric == Metric.constructor
-                                            ? 'Favorite driver’s team'
-                                            : 'Favorite driver')),
-                                for (final entry in sources.entries)
+                        AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeOut,
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                    color: board == index
+                                        ? Theme.of(context).colorScheme.primary
+                                        : Colors.transparent)),
+                            child: LayoutBoard(
+                                design: draft,
+                                index: index,
+                                selected: tile,
+                                onBeforeMove: remember,
+                                onSelect: (item) => setState(() {
+                                      selected = item;
+                                      board = index;
+                                    }))),
+                        if (tile != null && tile.board == index) ...[
+                          Row(children: [
+                            Text(tile.metric.label),
+                            Expanded(
+                                child: Slider(
+                                    min: .18,
+                                    max: tile.metric == Metric.portrait
+                                        ? .55
+                                        : .95,
+                                    value: tile.width,
+                                    onChangeStart: (_) => remember(),
+                                    onChanged: (v) => setState(() {
+                                          tile.width = v;
+                                          tile.place(tile.x, tile.y);
+                                        }))),
+                            IconButton(
+                                tooltip: 'Remove',
+                                icon: const Icon(Icons.delete_outline),
+                                onPressed: () => setState(() {
+                                      remember();
+                                      draft.tiles.remove(tile);
+                                      selected = null;
+                                    }))
+                          ]),
+                          if (tile.metric != Metric.race &&
+                              tile.metric != Metric.headline)
+                            DropdownButton<String>(
+                                isExpanded: true,
+                                value: sources.containsKey(tile.source)
+                                    ? tile.source
+                                    : '',
+                                items: [
                                   DropdownMenuItem(
-                                      value: entry.key,
-                                      child: Text(entry.value))
-                              ],
-                              onChanged: (id) => setState(
-                                  () => tile.source = id == '' ? null : id)),
+                                      value: '',
+                                      child: Text(
+                                          tile.metric == Metric.constructor
+                                              ? 'Favorite driver’s team'
+                                              : 'Favorite driver')),
+                                  for (final entry in sources.entries)
+                                    DropdownMenuItem(
+                                        value: entry.key,
+                                        child: Text(entry.value))
+                                ],
+                                onChanged: (id) => setState(() {
+                                      remember();
+                                      tile.source = id == '' ? null : id;
+                                    })),
+                        ],
                       ],
+                      if (draft.count < 4)
+                        Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: OutlinedButton.icon(
+                                onPressed: () => setState(() {
+                                      remember();
+                                      selected = null;
+                                      board = draft.count++;
+                                    }),
+                                icon: const Icon(Icons.add),
+                                label: const Text('Add widget'))),
                       const Divider(),
                       const Text('Accent'),
                       Wrap(spacing: 6, children: [
@@ -397,10 +496,12 @@ class LayoutBoard extends StatelessWidget {
       required this.design,
       required this.index,
       this.selected,
+      this.onBeforeMove,
       this.onSelect});
   final WidgetDesign design;
   final int index;
   final TileData? selected;
+  final VoidCallback? onBeforeMove;
   final ValueChanged<TileData?>? onSelect;
 
   @override
@@ -460,6 +561,11 @@ class LayoutBoard extends StatelessWidget {
                         ]
                       : null),
               child: Stack(fit: StackFit.expand, children: [
+                if (onSelect != null &&
+                    !design.tiles.any((t) => t.board == index))
+                  const Center(
+                      child: Text('Drop an item here',
+                          style: TextStyle(color: Colors.white54))),
                 if (onSelect != null)
                   GestureDetector(
                       behavior: HitTestBehavior.opaque,
@@ -476,6 +582,7 @@ class LayoutBoard extends StatelessWidget {
                 final local = (context.findRenderObject() as RenderBox)
                     .globalToLocal(event.offset);
                 final tile = event.data;
+                onBeforeMove?.call();
                 tile.board = index;
                 tile.place(local.dx / size.width, local.dy / size.height);
                 onSelect!(tile);
@@ -497,7 +604,9 @@ class _MetricView extends StatelessWidget {
         tile.metric == Metric.constructor ? favorite : tile.source ?? favorite;
     final driver =
         standings.driverStandings.where((d) => d.driverId == id).firstOrNull;
-    final label = driver?.driverName ?? 'Select driver';
+    final label = driver?.driverName ??
+        rosterDriver(id ?? '')?.fullName ??
+        'Select driver';
     Widget stat(String title, String value) => FittedBox(
         fit: BoxFit.contain,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -512,11 +621,11 @@ class _MetricView extends StatelessWidget {
         ]));
     switch (tile.metric) {
       case Metric.portrait:
-        return driver == null
+        return id == null
             ? const Icon(Icons.person_outline)
             : FittedBox(
                 fit: BoxFit.contain,
-                child: ImageResolver.heroPortrait(driver.driverId, label));
+                child: ImageResolver.heroPortrait(id, label));
       case Metric.number:
         return stat(label, driver?.driverNumber ?? '–');
       case Metric.position:
@@ -544,74 +653,21 @@ class _MetricView extends StatelessWidget {
                 style: const TextStyle(
                     color: Colors.white, fontWeight: FontWeight.bold)));
       case Metric.race:
-        final race = context.watch<RacesProvider>().nextRace;
-        final remaining = race?.raceDateTime?.difference(DateTime.now());
-        if (remaining == null || remaining.isNegative)
-          return stat('Next race', 'End of season');
-        return stat(
-            race!.raceName, '${remaining.inDays}d ${remaining.inHours % 24}h');
+        return stat('Monaco GP · Demo', '07 JUN');
     }
   }
 }
 
-class CustomDashboard extends StatefulWidget {
+class CustomDashboard extends StatelessWidget {
   const CustomDashboard({super.key, required this.design});
   final WidgetDesign design;
   @override
-  State<CustomDashboard> createState() => _CustomDashboardState();
-}
-
-class _CustomDashboardState extends State<CustomDashboard> {
-  final boundary = GlobalKey();
-  Timer? timer;
-  Timer? refresh;
-  @override
-  void initState() {
-    super.initState();
-    refresh =
-        Timer.periodic(const Duration(minutes: 1), (_) => setState(() {}));
-  }
-
-  @override
-  void dispose() {
-    timer?.cancel();
-    refresh?.cancel();
-    super.dispose();
-  }
-
-  Future<void> publish() async {
-    final box =
-        boundary.currentContext?.findRenderObject() as RenderRepaintBoundary?;
-    if (box == null || !box.attached || !box.hasSize) return;
-    final image = await box.toImage(pixelRatio: 640 / box.size.width);
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-    if (mounted &&
-        bytes != null &&
-        context.read<ProProvider>().isPro &&
-        context.read<LayoutStore>().design == widget.design) {
-      await homeChannel.invokeMethod('publish', bytes.buffer.asUint8List());
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    context.watch<StandingsProvider>();
-    context.watch<FavoritesProvider>();
-    context.watch<NewsProvider>();
-    context.watch<RacesProvider>();
-    if (androidHome) {
-      timer?.cancel();
-      timer = Timer(const Duration(milliseconds: 800), publish);
-    }
-    return Column(children: [
-      for (int i = 0; i < 2; i++)
-        if (widget.design.tiles.any((t) => t.board == i))
-          Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              child: RepaintBoundary(
-                  key: widget.design.home == i ? boundary : null,
-                  child: LayoutBoard(design: widget.design, index: i))),
-    ]);
-  }
+  Widget build(BuildContext context) => Column(children: [
+        for (int i = 0; i < design.count; i++)
+          if (design.tiles.any((t) => t.board == i))
+            Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                child: LayoutBoard(design: design, index: i))
+      ]);
 }

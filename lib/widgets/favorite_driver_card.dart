@@ -1,4 +1,5 @@
 import '../core/theme/dashboard.dart';
+import '../screens/settings_screen.dart';
 import '../core/models/standing.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -8,7 +9,8 @@ import '../core/providers/standings_provider.dart';
 import '../core/utils/image_resolver.dart';
 
 class FavoriteDriverCard extends StatelessWidget {
-  const FavoriteDriverCard({super.key});
+  const FavoriteDriverCard({super.key, this.launcher = false});
+  final bool launcher;
 
   @override
   Widget build(BuildContext context) {
@@ -64,16 +66,24 @@ class FavoriteDriverCard extends StatelessWidget {
                                 letterSpacing: 1.5,
                               ),
                             ))),
-                    const Text(
-                      'SEE PROFILE',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.arrow_forward, size: 14),
+                    if (!launcher) ...[
+                      InkWell(
+                          onTap: () => showModalBottomSheet<void>(
+                              context: context,
+                              useSafeArea: true,
+                              isScrollControlled: true,
+                              builder: (_) => const DriverPicker()),
+                          child: const Text(
+                            'CHANGE',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1,
+                            ),
+                          )),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.arrow_forward, size: 14)
+                    ],
                   ],
                 ),
               ),
@@ -199,29 +209,41 @@ class FavoriteDriverCard extends StatelessWidget {
 
   Widget _buildEmptyState(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(32),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.15),
-        ),
-      ),
-      child: Column(
-        children: [
-          Icon(Icons.person_outline,
-              size: 64,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.3)),
-          const SizedBox(height: 16),
-          Text('No Favorite Driver Selected',
-              style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Text('Go to Settings to pick your favorite driver',
-              style: theme.textTheme.bodySmall),
-        ],
-      ),
-    );
+    return GestureDetector(
+        onTap: launcher
+            ? null
+            : () => showModalBottomSheet<void>(
+                context: context,
+                useSafeArea: true,
+                isScrollControlled: true,
+                builder: (_) => const DriverPicker()),
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.all(32),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerHighest
+                .withValues(alpha: 0.2),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: theme.colorScheme.outline.withValues(alpha: 0.15),
+            ),
+          ),
+          child: Column(
+            children: [
+              Icon(Icons.person_outline,
+                  size: 64,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.3)),
+              const SizedBox(height: 16),
+              Text('No Favorite Driver Selected',
+                  style: theme.textTheme.titleMedium),
+              const SizedBox(height: 8),
+              Text(
+                  launcher
+                      ? 'Open GridLine to choose a driver'
+                      : 'Tap to choose a driver',
+                  style: theme.textTheme.bodySmall),
+            ],
+          ),
+        ));
   }
 }

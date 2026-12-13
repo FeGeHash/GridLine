@@ -35,7 +35,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
           Expanded(child: ListView(physics: const BouncingScrollPhysics(), padding: const EdgeInsets.symmetric(horizontal: 24), children: [
             const SizedBox(height: 16),
             Container(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10), decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.tertiary ?? theme.colorScheme.primary]),
+              gradient: LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.tertiary]),
               borderRadius: BorderRadius.circular(30)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.star, color: Colors.white, size: 18), const SizedBox(width: 8),
@@ -83,7 +83,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   Text(pro.unlockDate != null ? 'Since ${pro.unlockDate!.day}/${pro.unlockDate!.month}/${pro.unlockDate!.year}' : 'Active',
                     style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurface.withValues(alpha: 0.6))),
                 ])),
-                TextButton(onPressed: () async { await pro.lockPro(); if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('PRO disabled'))); },
+                TextButton(onPressed: () async { await pro.lockPro(); if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('PRO disabled'))); },
                   child: Text('Disable', style: TextStyle(color: theme.colorScheme.error, fontSize: 12, fontWeight: FontWeight.w600))),
               ])),
             const SizedBox(height: 20),
@@ -133,7 +133,7 @@ class _Plan extends StatelessWidget {
             if (badge != null) ...[
               const SizedBox(width: 8),
               Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(gradient: LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.tertiary ?? theme.colorScheme.primary]), borderRadius: BorderRadius.circular(4)),
+                decoration: BoxDecoration(gradient: LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.tertiary]), borderRadius: BorderRadius.circular(4)),
                 child: Text(badge!, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 1)),
               ),
             ],

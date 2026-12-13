@@ -1,3 +1,4 @@
+import '../models/roster.dart';
 import 'package:flutter/material.dart';
 import '../api/jolpica_api.dart';
 import '../models/driver.dart';
@@ -25,7 +26,7 @@ class DriversProvider extends ChangeNotifier {
     try {
       return _drivers.firstWhere((d) => d.driverId == driverId);
     } catch (_) {
-      return null;
+      return rosterDriver(driverId);
     }
   }
 

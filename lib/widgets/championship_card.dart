@@ -48,35 +48,61 @@ class ChampionshipCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Header
-          Padding(
-            padding: const EdgeInsets.fromLTRB(17, 10, 17, 8),
-            child: Row(
-              children: [
-                Icon(Icons.sports_score,
-                    color: theme.colorScheme.onSurface, size: 20),
-                const SizedBox(width: 10),
-                const Text(
-                  'CHAMPIONSHIP',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5,
-                  ),
+          InkWell(
+              onTap: () => showModalBottomSheet<void>(
+                  context: context,
+                  useSafeArea: true,
+                  isScrollControlled: true,
+                  builder: (context) => SafeArea(
+                      child: FractionallySizedBox(
+                          heightFactor: .82,
+                          child: Column(children: [
+                            ListTile(
+                                title: const Text('Driver standings'),
+                                trailing: IconButton(
+                                    icon: const Icon(Icons.close),
+                                    onPressed: () => Navigator.pop(context))),
+                            Expanded(
+                                child: ListView(children: [
+                              for (final d in standingsProvider.driverStandings)
+                                _StandingRow(
+                                    position: d.position,
+                                    driverId: d.driverId,
+                                    driverName: d.driverName,
+                                    teamName: d.teamName,
+                                    points: d.points,
+                                    isFavorite: d.driverId == favoriteDriverId)
+                            ]))
+                          ])))),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(17, 10, 17, 8),
+                child: Row(
+                  children: [
+                    Icon(Icons.sports_score,
+                        color: theme.colorScheme.onSurface, size: 20),
+                    const SizedBox(width: 10),
+                    const Text(
+                      'CHAMPIONSHIP',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.5,
+                      ),
+                    ),
+                    const Spacer(),
+                    const Text(
+                      'SEE ALL',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.arrow_forward, size: 14),
+                  ],
                 ),
-                const Spacer(),
-                const Text(
-                  'SEE ALL',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                const Icon(Icons.arrow_forward, size: 14),
-              ],
-            ),
-          ),
+              )),
           const Divider(height: 1, indent: 20, endIndent: 20),
           // Rows
           ...[

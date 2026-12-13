@@ -6,12 +6,54 @@
     <application
         android:label="GRIDLINE"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
-        <receiver android:name=".CustomWidget" android:exported="false">
+        android:icon="@drawable/gridline">
+        <receiver android:name=".DriverWidget" android:label="Favorite driver" android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/custom_widget"/>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/driver_widget"/>
+        </receiver>
+        <receiver android:name=".RaceWidget" android:label="Upcoming race" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/race_widget"/>
+        </receiver>
+        <receiver android:name=".SessionsWidget" android:label="All sessions" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/sessions_widget"/>
+        </receiver>
+        <receiver android:name=".StandingsWidget" android:label="Top five + favorite" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/standings_widget"/>
+        </receiver>
+        <receiver android:name=".CustomWidget" android:label="Custom 1 · Pro" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/custom0_widget"/>
+        </receiver>
+        <receiver android:name=".CustomWidget2" android:label="Custom 2 · Pro" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/custom1_widget"/>
+        </receiver>
+        <receiver android:name=".CustomWidget3" android:label="Custom 3 · Pro" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/custom2_widget"/>
+        </receiver>
+        <receiver android:name=".CustomWidget4" android:label="Custom 4 · Pro" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/custom3_widget"/>
         </receiver>
         <activity
             android:name=".MainActivity"

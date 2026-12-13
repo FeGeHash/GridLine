@@ -367,7 +367,7 @@ class _SessionInfo extends StatelessWidget {
 }
 
 class _SeasonEnd extends StatelessWidget {
-  const _SeasonEnd({super.key});
+  const _SeasonEnd();
 
   @override
   Widget build(BuildContext context) {

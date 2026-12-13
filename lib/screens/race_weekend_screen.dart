@@ -41,7 +41,7 @@ class RaceWeekendScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [theme.colorScheme.primary, theme.colorScheme.tertiary ?? theme.colorScheme.primary],
+                colors: [theme.colorScheme.primary, theme.colorScheme.tertiary],
               ),
               borderRadius: BorderRadius.circular(20),
             ),
@@ -203,7 +203,7 @@ class _RaceHeader extends StatelessWidget {
         gradient: LinearGradient(
           colors: [
             theme.colorScheme.primary.withValues(alpha: 0.15),
-            (theme.colorScheme.tertiary ?? theme.colorScheme.primary).withValues(alpha: 0.05),
+            (theme.colorScheme.tertiary).withValues(alpha: 0.05),
           ],
         ),
         borderRadius: BorderRadius.circular(20),
@@ -467,7 +467,7 @@ class _CountdownTimerState extends State<_CountdownTimer> {
         gradient: LinearGradient(
           colors: [
             theme.colorScheme.primary.withValues(alpha: 0.1),
-            (theme.colorScheme.tertiary ?? theme.colorScheme.primary).withValues(alpha: 0.05),
+            (theme.colorScheme.tertiary).withValues(alpha: 0.05),
           ],
         ),
         borderRadius: BorderRadius.circular(20),

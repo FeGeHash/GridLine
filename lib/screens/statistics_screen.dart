@@ -32,7 +32,7 @@ class StatisticsScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [theme.colorScheme.primary, theme.colorScheme.tertiary ?? theme.colorScheme.primary],
+                colors: [theme.colorScheme.primary, theme.colorScheme.tertiary],
               ),
               borderRadius: BorderRadius.circular(20),
             ),
@@ -374,7 +374,7 @@ class _DriverComparison extends StatelessWidget {
             team: driver2.teamName,
             points: driver2.points,
             position: 2,
-            color: theme.colorScheme.tertiary ?? theme.colorScheme.primary,
+            color: theme.colorScheme.tertiary,
           ),
         ),
       ],

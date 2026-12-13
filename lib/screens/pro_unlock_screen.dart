@@ -1,3 +1,4 @@
+import 'paywall_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/providers/pro_provider.dart';
@@ -53,7 +54,7 @@ class ProUnlockScreen extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    (theme.colorScheme.tertiary ?? theme.colorScheme.primary)
+                    (theme.colorScheme.tertiary)
                         .withValues(alpha: 0.1),
                     Colors.transparent,
                   ],
@@ -99,7 +100,7 @@ class ProUnlockScreen extends StatelessWidget {
                           gradient: LinearGradient(
                             colors: [
                               theme.colorScheme.primary,
-                              theme.colorScheme.tertiary ?? theme.colorScheme.primary,
+                              theme.colorScheme.tertiary,
                             ],
                           ),
                           borderRadius: BorderRadius.circular(30),
@@ -162,25 +163,7 @@ class ProUnlockScreen extends StatelessWidget {
                           width: double.infinity,
                           height: 56,
                           child: ElevatedButton(
-                            onPressed: () async {
-                              await proProvider.unlockPro();
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      'GRIDLINE PRO Activated!',
-                                      style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold),
-                                    ),
-                                    backgroundColor: theme.colorScheme.surface,
-                                    behavior: SnackBarBehavior.floating,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                );
-                                Navigator.of(context).pop();
-                              }
-                            },
+                            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder:(_)=>const PaywallScreen())),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: theme.colorScheme.primary,
                               foregroundColor: Colors.white,
@@ -298,7 +281,6 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Row(
       children: [
         Icon(icon, color: color, size: 16),

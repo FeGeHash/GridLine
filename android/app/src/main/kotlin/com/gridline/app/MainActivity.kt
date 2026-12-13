@@ -15,32 +15,52 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
-private fun snapshot(context: Context) = AtomicFile(File(context.filesDir, "widget.png"))
+
+private fun snapshot(context: Context, key: String) =
+    AtomicFile(File(context.filesDir, "widget-$key.png"))
+
+private val providers = listOf(
+    DriverWidget(),
+    RaceWidget(),
+    SessionsWidget(),
+    StandingsWidget(),
+    CustomWidget(),
+    CustomWidget2(),
+    CustomWidget3(),
+    CustomWidget4(),
+)
 
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
         MethodChannel(engine.dartExecutor.binaryMessenger, "com.gridline.app/custom")
             .setMethodCallHandler { call, result ->
-                val file = snapshot(this)
+                if (call.method != "publish" && call.method != "clear") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val batch = call.arguments as? Map<*, *>
+                val manager = AppWidgetManager.getInstance(this)
                 try {
-                    when (call.method) {
-                        "clear" -> file.delete()
-                        "publish" -> {
+                    for (provider in providers) {
+                        if (call.method == "clear" && !provider.key.startsWith("custom")) continue
+                        val file = snapshot(this, provider.key)
+                        val bytes = batch?.get(provider.key) as? ByteArray
+                        if (bytes == null) {
+                            file.delete()
+                        } else {
                             val output = file.startWrite()
                             try {
-                                output.write(call.arguments as ByteArray)
+                                output.write(bytes)
                                 file.finishWrite(output)
                             } catch (error: Exception) {
                                 file.failWrite(output)
                                 throw error
                             }
                         }
-                        else -> return@setMethodCallHandler result.notImplemented()
+                        val ids = manager.getAppWidgetIds(ComponentName(this, provider.javaClass))
+                        provider.onUpdate(this, manager, ids)
                     }
-                    val manager = AppWidgetManager.getInstance(this)
-                    val ids = manager.getAppWidgetIds(ComponentName(this, CustomWidget::class.java))
-                    CustomWidget().onUpdate(this, manager, ids)
                     result.success(null)
                 } catch (error: Exception) {
                     result.error("widget", error.message, null)
@@ -49,12 +69,13 @@ class MainActivity : FlutterActivity() {
     }
 }
 
-class CustomWidget : AppWidgetProvider() {
+abstract class GridWidget(val key: String) : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         if (ids.isEmpty()) return
         val views = RemoteViews(context.packageName, R.layout.custom_widget)
-        val image = runCatching { snapshot(context).openRead().use { BitmapFactory.decodeStream(it) } }.getOrNull()
+        val image = runCatching { snapshot(context, key).openRead().use { BitmapFactory.decodeStream(it) } }.getOrNull()
         views.setViewVisibility(R.id.prompt, if (image == null) View.VISIBLE else View.GONE)
+        views.setTextViewText(R.id.prompt, if (key.startsWith("custom")) "Customize in GridLine Pro" else "Open GridLine to update")
         views.setImageViewBitmap(R.id.board, image)
         val launch = Intent(context, MainActivity::class.java)
         views.setOnClickPendingIntent(R.id.widget_root,
@@ -62,3 +83,12 @@ class CustomWidget : AppWidgetProvider() {
         manager.updateAppWidget(ids, views)
     }
 }
+
+class DriverWidget : GridWidget("driver")
+class RaceWidget : GridWidget("race")
+class SessionsWidget : GridWidget("sessions")
+class StandingsWidget : GridWidget("standings")
+class CustomWidget : GridWidget("custom0")
+class CustomWidget2 : GridWidget("custom1")
+class CustomWidget3 : GridWidget("custom2")
+class CustomWidget4 : GridWidget("custom3")

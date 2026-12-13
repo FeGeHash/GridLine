@@ -9,7 +9,7 @@ class NewsArticle {
   final DateTime? publishedAt;
   final String? _category;
   late final Set<String> topics = {
-    if (_category != null) _category!,
+    if (_category != null) _category,
     for (final entry in _patterns.entries)
       if (entry.value.hasMatch(title.toLowerCase())) entry.key,
   };
