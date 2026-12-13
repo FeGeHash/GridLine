@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../core/providers/news_provider.dart';
+import '../core/models/news_article.dart';
 import 'article_viewer_screen.dart';
 
 class NewsScreen extends StatelessWidget {
