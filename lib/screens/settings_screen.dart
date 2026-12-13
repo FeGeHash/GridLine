@@ -3,7 +3,10 @@ import 'package:provider/provider.dart';
 import '../core/providers/theme_provider.dart';
 import '../core/providers/favorites_provider.dart';
 import '../core/providers/drivers_provider.dart';
+import '../core/providers/pro_provider.dart';
 import '../core/theme/theme_data.dart';
+import 'pro_unlock_screen.dart';
+import 'statistics_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -30,6 +33,43 @@ class SettingsScreen extends StatelessWidget {
           _SettingsSectionHeader(title: 'Favorites', theme: theme),
           const _FavoriteDriverSelector(),
           const _FavoriteTeamSelector(),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 16),
+
+          // PRO Section
+          _ProBannerCard(theme: theme),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 16),
+
+          // PRO Features
+          _SettingsSectionHeader(title: 'PRO Features', theme: theme),
+          _ProFeatureTile(
+            title: 'Advanced Statistics',
+            subtitle: 'Driver analytics, comparisons, historical data',
+            icon: Icons.analytics,
+            theme: theme,
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const StatisticsScreen()),
+              );
+            },
+          ),
+          _ProFeatureTile(
+            title: 'Race Weekend PRO',
+            subtitle: 'Full schedule, session results, reminders',
+            icon: Icons.schedule,
+            theme: theme,
+            onTap: () => _showComingSoon(context),
+          ),
+          _ProFeatureTile(
+            title: 'News PRO',
+            subtitle: 'Bookmarks, driver/team filters, saved articles',
+            icon: Icons.bookmark,
+            theme: theme,
+            onTap: () => _showComingSoon(context),
+          ),
           const SizedBox(height: 16),
           const Divider(),
           const SizedBox(height: 16),
@@ -286,6 +326,159 @@ class _FavoriteTeamSelectorState extends State<_FavoriteTeamSelector> {
       ),
     );
   }
+}
+
+class _ProBannerCard extends StatelessWidget {
+  final ThemeData theme;
+
+  const _ProBannerCard({required this.theme});
+
+  @override
+  Widget build(BuildContext context) {
+    final proProvider = context.watch<ProProvider>();
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            theme.colorScheme.primary.withValues(alpha: 0.15),
+            (theme.colorScheme.tertiary ?? theme.colorScheme.primary).withValues(alpha: 0.08),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: theme.colorScheme.primary.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [theme.colorScheme.primary, theme.colorScheme.tertiary ?? theme.colorScheme.primary],
+              ),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(Icons.star, color: Colors.white, size: 24),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  proProvider.isPro ? 'PRO Active' : 'Unlock GRIDLINE PRO',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  proProvider.isPro
+                      ? 'All premium features unlocked'
+                      : 'Statistics, widgets, customization & more',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ProUnlockScreen()),
+              );
+            },
+            child: Text(
+              proProvider.isPro ? 'Manage' : 'Upgrade',
+              style: TextStyle(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProFeatureTile extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final ThemeData theme;
+  final VoidCallback? onTap;
+
+  const _ProFeatureTile({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.theme,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final proProvider = context.watch<ProProvider>();
+    final isLocked = !proProvider.isPro;
+
+    return Opacity(
+      opacity: isLocked ? 0.5 : 1,
+      child: Card(
+        child: InkWell(
+          onTap: isLocked
+              ? () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const ProUnlockScreen()),
+                  )
+              : onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                Icon(icon, color: theme.colorScheme.primary, size: 22),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+                      Text(
+                        subtitle,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                isLocked
+                    ? Icon(Icons.lock, size: 16, color: theme.colorScheme.onSurface.withValues(alpha: 0.4))
+                    : Icon(Icons.arrow_forward_ios, size: 16, color: theme.colorScheme.onSurface.withValues(alpha: 0.4)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void _showComingSoon(BuildContext context) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text('Coming soon'),
+      behavior: SnackBarBehavior.floating,
+    ),
+  );
 }
 
 class _SettingsItem extends StatelessWidget {

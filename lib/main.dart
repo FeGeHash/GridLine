@@ -7,6 +7,7 @@ import 'core/providers/drivers_provider.dart';
 import 'core/providers/standings_provider.dart';
 import 'core/providers/races_provider.dart';
 import 'core/providers/news_provider.dart';
+import 'core/providers/pro_provider.dart';
 import 'screens/widgets_screen.dart';
 import 'screens/news_screen.dart';
 import 'screens/settings_screen.dart';
@@ -29,6 +30,7 @@ class GridLineApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => StandingsProvider()),
         ChangeNotifierProvider(create: (_) => RacesProvider()),
         ChangeNotifierProvider(create: (_) => NewsProvider()),
+        ChangeNotifierProvider(create: (_) => ProProvider()..loadProStatus()),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, child) {
