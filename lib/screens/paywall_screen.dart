@@ -127,11 +127,18 @@ class _Plan extends StatelessWidget {
           child: isSelected ? Center(child: Container(width: 12, height: 12, decoration: BoxDecoration(shape: BoxShape.circle, color: theme.colorScheme.primary))) : null),
         const SizedBox(width: 14),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-            if (badge != null) ...[const SizedBox(width: 8), Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(gradient: LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.tertiary ?? theme.colorScheme.primary]), borderRadius: BorderRadius.circular(4)),
-              child: Text(badge!, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 1)))]),
-          const SizedBox(height: 2), Text(subtitle, style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurface.withValues(alpha: 0.6))),
+          Row(children: [
+            Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+            if (badge != null) ...[
+              const SizedBox(width: 8),
+              Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(gradient: LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.tertiary ?? theme.colorScheme.primary]), borderRadius: BorderRadius.circular(4)),
+                child: Text(badge!, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 1)),
+              ),
+            ],
+          ]),
+          const SizedBox(height: 2),
+          Text(subtitle, style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurface.withValues(alpha: 0.6))),
         ])),
         Text(price, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.primary)),
       ])));
