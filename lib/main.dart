@@ -141,7 +141,14 @@ class _MainNavigationState extends State<MainNavigation>
       body: Stack(
         children: [
           if(androidHome) const Positioned.fill(child:LauncherPublisher()),
-          IndexedStack(index: _currentIndex, children: _screens),
+          ColoredBox(color: Colors.black, child: TweenAnimationBuilder<double>(
+            tween: Tween(end: _currentIndex.toDouble()),
+            duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+            child: IndexedStack(index: _currentIndex, children: _screens),
+            builder: (_, value, child) => Transform.translate(
+              offset: Offset((_currentIndex - value)*12, 0), child: child),
+          )),
           // Custom bottom navigation
           Positioned(
             left: 16,

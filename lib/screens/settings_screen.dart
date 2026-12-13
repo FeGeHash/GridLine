@@ -1,3 +1,4 @@
+import 'guide.dart';
 import '../core/models/roster.dart';
 import '../core/theme/dashboard.dart';
 import 'package:flutter/material.dart';
@@ -76,7 +77,7 @@ class SettingsScreen extends StatelessWidget {
           ),
           _ProFeatureTile(
             title: 'News PRO',
-            subtitle: 'Bookmarks, driver/team filters, saved articles',
+            subtitle: 'Filter stories by driver, team and more',
             icon: Icons.bookmark,
             theme: theme,
             onTap: () => Navigator.of(context).push(MaterialPageRoute(
@@ -93,6 +94,13 @@ class SettingsScreen extends StatelessWidget {
           const Divider(),
           const SizedBox(height: 16),
 
+          _SettingsSectionHeader(title: 'Help & privacy', theme: theme),
+          for (final item in Guide.values)
+            ListTile(leading: Icon(item.icon, color: theme.colorScheme.primary),
+              title: Text(item.title), trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(context, MaterialPageRoute<void>(
+                builder: (_) => GuideScreen(item)))),
+          const Divider(),
           // About Section
           _SettingsSectionHeader(title: 'About', theme: theme),
           _SettingsItem(
@@ -106,7 +114,7 @@ class SettingsScreen extends StatelessWidget {
             theme: theme,
           ),
           // Debug PRO unlock (only visible in debug builds)
-          if (!const bool.fromEnvironment('dart.vm.product'))
+          if (!const bool.fromEnvironment('dart.vm.product') || const bool.fromEnvironment('GRIDLINE_BETA'))
             _DebugProTile(theme: theme),
           const SizedBox(height: 110),
         ],

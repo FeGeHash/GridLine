@@ -1,99 +1,109 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
-/// Opens articles in a new browser tab (web) or external browser (mobile)
-class ArticleViewerScreen extends StatelessWidget {
+bool validArticle(String url) {
+  final uri = Uri.tryParse(url);
+  return uri != null &&
+      uri.scheme == 'https' &&
+      uri.host.isNotEmpty &&
+      uri.userInfo.isEmpty;
+}
+
+class ArticleViewerScreen extends StatefulWidget {
+  const ArticleViewerScreen({super.key, required this.url});
   final String url;
-  final String title;
-  final String source;
+  @override
+  State<ArticleViewerScreen> createState() => _ReaderState();
+}
 
-  const ArticleViewerScreen({
-    super.key,
-    required this.url,
-    required this.title,
-    required this.source,
-  });
+class _ReaderState extends State<ArticleViewerScreen> {
+  WebViewController? controller;
+  int progress = 0;
+  bool failed = false;
+  String domain = '';
+  @override
+  void initState() {
+    super.initState();
+    open();
+  }
 
-  Future<void> _openInBrowser() async {
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+  Future<void> open() async {
+    try {
+      if (!validArticle(widget.url)) throw const FormatException();
+      final web = WebViewController();
+      await web.setJavaScriptMode(JavaScriptMode.unrestricted);
+      await web.setNavigationDelegate(NavigationDelegate(
+        onNavigationRequest: (r) => validArticle(r.url)
+            ? NavigationDecision.navigate
+            : NavigationDecision.prevent,
+        onPageStarted: (url) {
+          if (mounted)
+            setState(() {
+              domain = Uri.parse(url).host;
+              progress = 0;
+            });
+        },
+        onProgress: (v) {
+          if (mounted) setState(() => progress = v);
+        },
+        onWebResourceError: (e) {
+          if (mounted && e.isForMainFrame == true)
+            setState(() => failed = true);
+        },
+      ));
+      if (!mounted) return;
+      setState(() => controller = web);
+      await web.loadRequest(Uri.parse(widget.url));
+    } catch (_) {
+      if (mounted) setState(() => failed = true);
+    }
+  }
+
+  Future<void> back() async {
+    final web = controller;
+    if (!failed && web != null && await web.canGoBack()) {
+      await web.goBack();
+    } else if (mounted) {
+      Navigator.pop(context);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: theme.colorScheme.surface,
-        foregroundColor: theme.colorScheme.onSurface,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              source,
-              style: TextStyle(
-                fontSize: 10,
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1,
-              ),
-            ),
-            Text(
-              title,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.open_in_new, size: 64, color: theme.colorScheme.primary),
-              const SizedBox(height: 24),
-              const Text('Open Article', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Text(
-                'This article is from $source.\nTap below to read the full article.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurface.withValues(alpha: 0.6), height: 1.5),
-              ),
-              const SizedBox(height: 32),
-              SizedBox(
-                width: 240,
-                height: 48,
-                child: ElevatedButton.icon(
-                  onPressed: _openInBrowser,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.colorScheme.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  icon: const Icon(Icons.open_in_new, size: 18),
-                  label: const Text('Read Article', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                url,
-                style: TextStyle(fontSize: 11, color: theme.colorScheme.primary.withValues(alpha: 0.7)),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => PopScope<void>(
+      canPop: false,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) back();
+      },
+      child: Scaffold(
+          appBar: AppBar(
+              leading: BackButton(onPressed: back),
+              title: Text(domain,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 15)),
+              actions: [CloseButton(onPressed: () => Navigator.pop(context))]),
+          body: SafeArea(
+              child: failed
+                  ? Center(
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      const Text('Could not load this story.'),
+                      TextButton.icon(
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Retry'),
+                          onPressed: () {
+                            setState(() {
+                              controller = null;
+                              failed = false;
+                              progress = 0;
+                            });
+                            open();
+                          })
+                    ]))
+                  : Column(children: [
+                      if (progress < 100)
+                        LinearProgressIndicator(
+                            value: progress == 0 ? null : progress / 100),
+                      if (controller != null)
+                        Expanded(child: WebViewWidget(controller: controller!))
+                    ]))));
 }

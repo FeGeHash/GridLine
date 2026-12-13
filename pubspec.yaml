@@ -28,11 +28,10 @@ dependencies:
   # Image caching
   cached_network_image: ^3.3.1
   
-  # URL launcher
-  url_launcher: ^6.2.2
-  
+
   # XML parsing for RSS
   xml: ^6.5.0
+  webview_flutter: ^4.14.1
 
 dev_dependencies:
   flutter_test:
@@ -45,9 +44,31 @@ flutter:
   assets:
     - assets/standings_2026.json
     - assets/images/
-    - assets/images/drivers/
+    - assets/images/drivers/albon.webp
+    - assets/images/drivers/alonso.webp
+    - assets/images/drivers/antonelli.webp
+    - assets/images/drivers/bearman.webp
+    - assets/images/drivers/bortoleto.webp
+    - assets/images/drivers/bottas.webp
+    - assets/images/drivers/camara.webp
+    - assets/images/drivers/colapinto.webp
+    - assets/images/drivers/gasly.webp
+    - assets/images/drivers/hadjar.webp
+    - assets/images/drivers/hamilton.webp
+    - assets/images/drivers/hirakawa.webp
+    - assets/images/drivers/hulkenberg.webp
+    - assets/images/drivers/lawson.webp
+    - assets/images/drivers/lindblad.webp
+    - assets/images/drivers/norris.webp
+    - assets/images/drivers/ocon.webp
+    - assets/images/drivers/perez.webp
+    - assets/images/drivers/piastri.webp
+    - assets/images/drivers/russell.webp
+    - assets/images/drivers/sainz.webp
+    - assets/images/drivers/stroll.webp
+    - assets/images/drivers/tsunoda.webp
+    - assets/images/drivers/verstappen.webp
     - assets/images/teams/
-    - assets/images/placeholders/
     
   fonts:
     - family: Inter

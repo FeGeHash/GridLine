@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../core/providers/news_provider.dart';
 import '../core/models/news_article.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'article_viewer_screen.dart';
 import '../core/theme/dashboard.dart';
 
 class NewsScreen extends StatelessWidget {
@@ -232,16 +232,9 @@ class _NewsCard extends StatelessWidget {
 
   const _NewsCard({required this.article});
 
-  Future<void> _openArticle(BuildContext context) async {
-    try {
-      if (await launchUrl(Uri.parse(article.url),
-          mode: LaunchMode.externalApplication)) return;
-    } catch (_) {
-      // The device may have no browser available.
-    }
-    if (context.mounted)
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open article')));
+  void _openArticle(BuildContext context) {
+    Navigator.push(context, MaterialPageRoute<void>(
+      builder: (_) => ArticleViewerScreen(url: article.url)));
   }
 
   @override
