@@ -46,8 +46,8 @@ flutter:
     - assets/images/
     - assets/images/drivers/
     - assets/images/teams/
-- assets/images/placeholders/
-  
+    - assets/images/placeholders/
+    
   fonts:
     - family: Inter
       fonts:
