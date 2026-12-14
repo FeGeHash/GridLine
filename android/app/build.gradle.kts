@@ -5,6 +5,8 @@ plugins {
 }
 
 android {
+    sourceSets["main"].java.srcDir("../../app/src/main/java/com/gridline/app/domain")
+    sourceSets["test"].java.srcDir("../../app/src/test/java/com/gridline/app/domain")
     namespace = "com.gridline.app"
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
@@ -49,4 +51,6 @@ flutter {
     source = "../.."
 }
 
-dependencies { coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5") }
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5") }

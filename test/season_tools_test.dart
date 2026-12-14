@@ -1,3 +1,4 @@
+import 'package:gridline/screens/pit_wall.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -61,6 +62,41 @@ class _Results extends JolpicaApi {
 }
 
 void main() {
+  testWidgets('Pit Wall simulates a round, saves picks and gates DNA',
+      (t) async {
+    SharedPreferences.setMockInitialValues({});
+    await t.binding.setSurfaceSize(const Size(380, 1050));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(pitChannel,
+        (call) async {
+      expect(call.method, 'simulate');
+      expect(call.arguments['order'], ['d1', 'd2', 'd3']);
+      return {'d1': 25, 'd2': 18, 'd3': 15};
+    });
+    await t.pumpWidget(MultiProvider(providers: [
+      ChangeNotifierProvider<StandingsProvider>(create: (_) => _Grid()),
+      ChangeNotifierProvider<RacesProvider>(create: (_) => _Schedule()),
+      ChangeNotifierProvider(create: (_) => ProProvider())
+    ], child: const MaterialApp(home: PitWall())));
+    Future<void> tap(String label) async {
+      await t.tap(find.text(label));
+      await t.pumpAndSettle();
+    }
+
+    await tap('Championship');
+    await tap('Simulate round');
+    expect(find.text('Projected standings'), findsOneWidget);
+    await tap('Predictions');
+    await tap('Save picks');
+    expect(
+        (await SharedPreferences.getInstance()).getStringList('picks.2026.1'),
+        ['d1', 'd1', 'd2', 'd3']);
+    await tap('Load saved picks');
+    expect(find.text('Picks restored'), findsOneWidget);
+    await tap('Driver DNA');
+    await tap('Unlock Driver DNA • PRO');
+    expect(find.byType(PaywallScreen), findsOneWidget);
+  });
   test('Only shared rounds sorted newest first and retirements do not win', () {
     final a = [
       {'round': '2', 'position': '1'},

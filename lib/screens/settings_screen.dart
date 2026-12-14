@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'duel_screen.dart';
 import 'guide.dart';
 import '../core/models/roster.dart';
@@ -118,7 +119,7 @@ class SettingsScreen extends StatelessWidget {
             theme: theme,
           ),
           // Debug PRO unlock (only visible in debug builds)
-          if (!const bool.fromEnvironment('dart.vm.product') || const bool.fromEnvironment('GRIDLINE_BETA'))
+          if (kDebugMode)
             _DebugProTile(theme: theme),
           const SizedBox(height: 110),
         ],

@@ -72,7 +72,7 @@ void main() {
       expect(find.byType(WidgetsScreen, skipOffstage: false), findsOneWidget);
       expect(find.byType(NewsScreen, skipOffstage: false), findsNothing);
       expect(newsStarts, 0);
-      expect(calendarStarts, 0);
+      expect(calendarStarts, 1); // Dashboard and launcher share one schedule.
       await t.tap(find.text('News'));
       await t.pumpAndSettle();
       expect(newsStarts, 1);
@@ -82,7 +82,7 @@ void main() {
       final count = news.refreshes;
       await t.pump(const Duration(minutes: 16));
       expect(news.refreshes, count);
-      expect(calendarStarts, 0);
+      expect(calendarStarts, 1); // Dashboard and launcher share one schedule.
       await t.tap(find.text('News'));
       await t.pumpAndSettle();
       expect(t.state(find.byType(NewsScreen)), same(state));

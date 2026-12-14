@@ -1,38 +1,56 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:async';
+import 'package:flutter/foundation.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
-/// In-App Purchase service (stub for web/desktop)
-/// On Android: integrates with Google Play Billing
-/// On web/desktop: IAP not available, PRO unlocked via dev mode
+const plans = {
+  'gridline_pro_monthly': 'Monthly',
+  'gridline_pro_yearly': 'Yearly',
+  'gridline_pro_lifetime': 'Lifetime',
+};
+
+bool validOwnership(PurchaseDetails p) =>
+    plans.containsKey(p.productID) &&
+    (p.status == PurchaseStatus.purchased ||
+        p.status == PurchaseStatus.restored) &&
+    p.verificationData.source == 'google_play' &&
+    p.verificationData.serverVerificationData.isNotEmpty;
+
 class IAPService {
-  static final IAPService _instance = IAPService._internal();
-  factory IAPService() => _instance;
-  IAPService._internal();
+  InAppPurchase get play => InAppPurchase.instance;
+  bool get supported =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  Stream<List<PurchaseDetails>> get events => play.purchaseStream;
 
-  bool _isAvailable = false;
-  void Function(String)? onError;
-
-  bool get isAvailable => _isAvailable;
-  String? get monthlyProduct => null;
-  String? get yearlyProduct => null;
-  String? get lifetimeProduct => null;
-
-  Future<void> initialize() async {
-    _isAvailable = false;
+  Future<Map<String, ProductDetails>> products() async {
+    final response = await play.queryProductDetails(plans.keys.toSet());
+    final result = <String, ProductDetails>{};
+    for (final item
+        in response.productDetails.whereType<GooglePlayProductDetails>()) {
+      final i = item.subscriptionIndex;
+      if (!plans.containsKey(item.id) ||
+          (i == null) != item.id.endsWith('lifetime')) continue;
+      if (i != null &&
+          item.productDetails.subscriptionOfferDetails![i].offerId != null)
+        continue;
+      result[item.id] = item;
+    }
+    return result;
   }
 
-  Future<bool> purchaseMonthly() async => false;
-  Future<bool> purchaseYearly() async => false;
-  Future<bool> purchaseLifetime() async => false;
-  Future<void> restorePurchases() async {}
+  Future<bool> buy(ProductDetails item) => play.buyNonConsumable(
+      purchaseParam: GooglePlayPurchaseParam(
+          productDetails: item,
+          offerToken: (item as GooglePlayProductDetails).offerToken));
 
-  Future<Map<String, String?>> getSavedPurchase() async {
-    final prefs = await SharedPreferences.getInstance();
-    return {
-      'productId': prefs.getString('iap_last_product_id'),
-      'token': prefs.getString('iap_purchase_token'),
-      'date': prefs.getString('iap_purchase_date'),
-    };
+  Future<List<PurchaseDetails>> owned() async {
+    if (!await play.isAvailable()) throw StateError('Play unavailable');
+    final result = await play
+        .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>()
+        .queryPastPurchases();
+    if (result.error != null) throw StateError('Ownership lookup failed');
+    return result.pastPurchases;
   }
 
-  void dispose() {}
+  Future<void> acknowledge(PurchaseDetails p) => play.completePurchase(p);
 }

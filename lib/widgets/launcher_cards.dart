@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+import '../core/providers/races_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/models/standing.dart';
@@ -8,124 +10,92 @@ import '../core/theme/dashboard.dart';
 import '../core/utils/image_resolver.dart';
 import 'favorite_driver_card.dart';
 
-// Temporary race-weekend fixture. Session times are local to Monaco.
-const monacoSessions = [
-  ('FRI  05', 'Practice 1', '13:30'),
-  ('FRI  05', 'Practice 2', '17:00'),
-  ('SAT  06', 'Practice 3', '12:30'),
-  ('SAT  06', 'Qualifying', '16:00'),
-  ('SUN  07', 'Race', '15:00'),
-];
-
 class MonacoWeekend extends StatelessWidget {
   const MonacoWeekend({super.key, this.sessions = false});
   final bool sessions;
   @override
   Widget build(BuildContext context) {
+    final schedule = context.watch<RacesProvider>();
+    final race = schedule.upcomingRaces.firstOrNull;
     final color = Theme.of(context).colorScheme.primary;
+    final events = [
+      ('Practice 1', race?.firstPracticeDateTime),
+      ('Practice 2', race?.secondPracticeDateTime),
+      ('Practice 3', race?.thirdPracticeDateTime),
+      ('Sprint qualifying', race?.shootoutDateTime),
+      ('Sprint', race?.sprintDateTime),
+      ('Qualifying', race?.qualifyingDateTime),
+      ('Race', race?.raceDateTime)
+    ].where((e) => e.$2 != null).toList()
+      ..sort((a, b) => a.$2!.compareTo(b.$2!));
     return RacingFrame(
         reverse: true,
         child: SizedBox(
             height: sessions ? 242 : 180,
-            child: Stack(fit: StackFit.expand, children: [
-              Image.asset('assets/images/monaco.webp', fit: BoxFit.cover),
-              DecoratedBox(
-                  decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                          begin: sessions
-                              ? Alignment.topCenter
-                              : Alignment.centerLeft,
-                          end: sessions
-                              ? Alignment.bottomCenter
-                              : Alignment.centerRight,
-                          colors: sessions
-                              ? const [Color(0xbb07080c), Color(0xfe06070a)]
-                              : const [
-                                  Color(0xfe06070b),
-                                  Color(0xcf06070b),
-                                  Color(0x3306070b)
-                                ]))),
-              Padding(
-                  padding: const EdgeInsets.fromLTRB(17, 14, 17, 12),
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(children: [
-                          Icon(sessions ? Icons.schedule : Icons.sports_score,
-                              size: 20, color: color),
-                          const SizedBox(width: 8),
-                          Expanded(
-                              child: Text(
-                                  sessions ? 'ALL SESSIONS' : 'UPCOMING RACE',
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 12,
-                                      letterSpacing: 1))),
-                          const Text('MONACO   /   DEMO',
-                              style: TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.white70,
-                                  fontWeight: FontWeight.bold)),
-                        ]),
+            child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                        colors: [Colors.black, color.withValues(alpha: .19)])),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        Icon(sessions ? Icons.schedule : Icons.sports_score,
+                            color: color, size: 18),
+                        const SizedBox(width: 8),
+                        Text(
+                            sessions ? 'SESSIONS   /   LOCAL' : 'UPCOMING RACE',
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w800, fontSize: 12)),
+                        const Spacer(),
+                        if (race != null) Text('R${race.round}')
+                      ]),
+                      if (race == null)
+                        Expanded(
+                            child: Center(
+                                child: Text(schedule.isLoading
+                                    ? 'Loading schedule…'
+                                    : schedule.races.isEmpty
+                                        ? 'Race calendar unavailable'
+                                        : 'Season complete • No upcoming race')))
+                      else ...[
+                        if (!sessions) const Spacer(),
+                        Text(race.raceName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: sessions ? 17 : 23,
+                                fontWeight: FontWeight.w900)),
                         if (sessions) ...[
-                          const SizedBox(height: 8),
-                          const Text('5–7 June 2026   ·   Local time',
-                              style: TextStyle(
-                                  color: Colors.white70, fontSize: 12)),
-                          const SizedBox(height: 8),
-                          for (final item in monacoSessions)
+                          for (final event in events)
                             Expanded(
-                                child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                        border: const Border(
-                                            top: BorderSide(
-                                                color: Colors.white12)),
-                                        color: item.$2 == 'Race'
-                                            ? color.withValues(alpha: .21)
-                                            : null),
-                                    child: Row(children: [
-                                      SizedBox(
-                                          width: 68,
-                                          child: Text(item.$1,
-                                              style: const TextStyle(
-                                                  fontSize: 11,
-                                                  color: Colors.white70))),
-                                      Expanded(
-                                          child: Text(item.$2,
-                                              style: const TextStyle(
-                                                  fontWeight:
-                                                      FontWeight.w600))),
-                                      Text(item.$3,
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.w800,
-                                              fontSize: 16)),
-                                    ]))),
+                                child: Row(children: [
+                              Expanded(
+                                  child: Text(event.$1,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis)),
+                              Text(
+                                  DateFormat('EEE dd   HH:mm')
+                                      .format(event.$2!.toLocal()),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w700))
+                            ]))
                         ] else ...[
+                          Text(race.circuit.circuitName,
+                              maxLines: 1, overflow: TextOverflow.ellipsis),
                           const Spacer(),
-                          const Text('Monaco Grand Prix',
+                          Text(
+                              race.time == null || race.raceDateTime == null
+                                  ? race.date
+                                  : DateFormat('EEE dd MMM   HH:mm').format(
+                                          race.raceDateTime!.toLocal()) +
+                                      ' local',
                               style: TextStyle(
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 24,
-                                  letterSpacing: -.8)),
-                          const Text('Circuit de Monaco',
-                              style: TextStyle(
-                                  fontSize: 13, color: Colors.white70)),
-                          const Spacer(),
-                          Row(children: [
-                            Container(width: 3, height: 18, color: color),
-                            const SizedBox(width: 9),
-                            const Flexible(
-                                child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text('SUN  07 JUN     15:00 CEST',
-                                        style: TextStyle(
-                                            fontWeight: FontWeight.w800,
-                                            fontSize: 13,
-                                            letterSpacing: .6))))
-                          ])
+                                  color: color, fontWeight: FontWeight.bold))
                         ]
-                      ]))
-            ])));
+                      ]
+                    ]))));
   }
 }
 

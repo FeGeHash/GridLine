@@ -35,6 +35,16 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
         val messenger = engine.dartExecutor.binaryMessenger
+        registerPitWall(messenger)
+        MethodChannel(messenger, "com.gridline.app/pin").setMethodCallHandler { call, result ->
+            val provider = providers.firstOrNull { it.key == call.arguments }
+            val manager = AppWidgetManager.getInstance(this)
+            val requested = android.os.Build.VERSION.SDK_INT >= 26 && provider != null &&
+                manager.isRequestPinAppWidgetSupported && runCatching {
+                    manager.requestPinAppWidget(ComponentName(this, provider.javaClass), null, null)
+                }.getOrDefault(false)
+            result.success(requested)
+        }
         // Serialize snapshot I/O and bitmap decoding off the Android UI thread.
         MethodChannel(messenger, "com.gridline.app/custom", StandardMethodCodec.INSTANCE,
             messenger.makeBackgroundTaskQueue())

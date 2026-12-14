@@ -1,0 +1,18 @@
+# GridLine Android 1.0.0 (10)
+
+Run Flutter commands at the repository root. The Flutter app in lib/ uses the Android host in android/. The separate root Gradle project does not build this interface. The Flutter host compiles the domain directory in app/src/main/java/com/gridline/app/domain so the Pit Wall channel uses the same Kotlin calculations as the unit tests.
+
+## Build and checks
+
+- Run `flutter pub get`, then `flutter test`.
+- From android/ run `gradlew.bat :app:testDebugUnitTest` to execute the domain tests.
+- From the root run `flutter build apk --release`. The current release configuration uses the local debug certificate for sideload testing. Configure upload signing before distributing a Play build.
+
+## App checks
+
+- On Main open Pit Wall. Compare one stop and two stops over the same lap count. Run a championship simulation with both sprint and race points. The simulation changes only the displayed table.
+- In Predictions save pole and podium picks for a round. Reload them and score against Jolpica qualifying and race results. Picks are editable and stored on the device.
+- Driver DNA uses an internet connection to fetch race results. Classified finishes contribute to the mean and deviation. Only paired classified results count toward the rivalry.
+- Open Widgets → Widget Studio. Add items to up to four slots. Save and use Pin Custom on the Widgets tab. Launchers without pin support can use the Android widgets menu. Open GridLine to update launcher images. Deleting a saved layout requires confirmation.
+- Pro access comes from Google Play ownership. Debug unlock is memory-only and debug builds only. The client queries owned subscriptions and one-time purchases on startup, resume, purchase updates and manual restore. It acknowledges eligible purchases. There is no backend token verification or server notification handling.
+- Use the three product IDs in GOOGLE_PLAY_SETUP.md with monthly and yearly base plans and a non-consumable lifetime product. The screen selects base plans without introductory offers. Test prices, cancellation, pending approval, acknowledgement, restore and revocation on a Play test track before launch.

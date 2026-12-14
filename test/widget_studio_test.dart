@@ -62,6 +62,10 @@ void main() {
     await restored.save(null);
     expect(restored.design, isNull);
     expect(restored.layouts.containsKey('Race'), isTrue);
+    await restored.save(null, null, 'Race');
+    final afterDelete = LayoutStore();
+    await afterDelete.load();
+    expect(afterDelete.layouts, isEmpty);
     await pro.lockPro();
     await tester.pumpAndSettle();
     expect(boards, findsNothing);

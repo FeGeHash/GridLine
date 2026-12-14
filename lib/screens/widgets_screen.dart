@@ -1,4 +1,5 @@
 import 'calendar_screen.dart';
+import 'pit_wall.dart';
 import 'duel_screen.dart';
 import 'alerts_screen.dart';
 import 'race_weekend_screen.dart';
@@ -72,6 +73,17 @@ class WidgetsScreen extends StatelessWidget {
                                   duration: const Duration(milliseconds: 330),
                                   child: FavoriteDriverCard(
                                       key: ValueKey(favorite)))),
+                          SliverToBoxAdapter(
+                              child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 18, vertical: 8),
+                                  child: FilledButton.icon(
+                                      onPressed: () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                              builder: (_) => const PitWall())),
+                                      icon: const Icon(Icons.speed),
+                                      label: const Text('Pit Wall')))),
                           const SliverToBoxAdapter(child: ChampionshipCard()),
                           SliverToBoxAdapter(
                               child: Padding(

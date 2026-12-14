@@ -17,7 +17,7 @@ const policy = [
   ),
   (
     'On your device',
-    'GridLine stores your saved races, favorites, appearance, Pro status, bookmarked links and widget layouts locally. The app also saves widget images that your launcher can display to anyone who can see your home screen.'
+    'Google Play handles purchases and checks Pro ownership. GridLine stores predictions, saved races, favorites, appearance, bookmarked links and widget layouts locally. The app also saves widget images that your launcher can display to anyone who can see your home screen.'
   ),
   (
     'When you open GridLine',
@@ -37,12 +37,17 @@ const policy = [
   )
 ];
 const faq = [
- ('How do I save a race?', 'On Main, open Calendar. Tap the bookmark beside a round, then choose Saved. Tap Local to switch the calendar to UTC. The calendar uses the season schedule, while the Monaco widget is a demo.'),
- ('How does Head to head work?', 'Pick two drivers from the standings. Only Grands Prix both entered count. Last five uses their five most recent shared rounds. Sprint points are excluded.'),
-
   (
-    'Why is Monaco always next?',
-    'Monaco is a preview for testing the race and session widgets. Check the official race schedule before making plans.'
+    'How do I save a race?',
+    'On Main, open Calendar. Tap the bookmark beside a round, then choose Saved. Tap Local to switch the calendar to UTC. The widgets show local times.'
+  ),
+  (
+    'How does Head to head work?',
+    'Pick two drivers from the standings. Only Grands Prix both entered count. Last five uses their five most recent shared rounds. Sprint points are excluded.'
+  ),
+  (
+    'How do I restore Pro?',
+    'Use the same Google Play account. Open Settings → Upgrade or Manage → Restore purchases.'
   ),
   (
     'Where is my driver in the standings?',
@@ -77,6 +82,12 @@ const steps = [
     'Touch and hold an empty spot on your Android home screen. Select Widgets → GridLine and drag a card onto the screen. Repeat for more cards.',
     Icons.widgets_outlined,
     '+   STANDINGS'
+  ),
+  (
+    'Try Pit Wall',
+    'On Main, open Pit Wall to compare strategies, simulate a round and score predictions. Pro adds Driver DNA and rivalry stats.',
+    Icons.speed,
+    'PIT WALL'
   ),
   (
     'Design a layout',

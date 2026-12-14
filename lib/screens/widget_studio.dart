@@ -1,3 +1,6 @@
+import 'package:intl/intl.dart';
+import 'package:flutter/services.dart';
+import '../core/providers/races_provider.dart';
 import 'dart:convert';
 
 import '../core/services/home_widget.dart';
@@ -117,7 +120,7 @@ class LayoutStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> save(String? name, [WidgetDesign? draft]) async {
+  Future<void> save(String? name, [WidgetDesign? draft, String? remove]) async {
     if (saving || !ready) return;
     saving = true;
     try {
@@ -126,11 +129,14 @@ class LayoutStore extends ChangeNotifier {
         if (name != null && draft != null)
           name: WidgetDesign.read(jsonDecode(jsonEncode(draft)))
       };
+      next.remove(remove);
       final prefs = await SharedPreferences.getInstance();
       if (!await prefs.setString(
           key, jsonEncode({'active': name, 'layouts': next})))
         throw StateError('Save failed');
-      layouts.addAll(next);
+      layouts
+        ..clear()
+        ..addAll(next);
       active = name;
       if (name == null) await clearHomeWidget();
       notifyListeners();
@@ -158,6 +164,36 @@ class _WidgetStudioState extends State<WidgetStudio> {
   void remember() {
     if (history.length == 25) history.removeAt(0);
     history.add(jsonEncode(draft));
+  }
+
+  Future<void> deleteLayout(String label) async {
+    final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+                title: Text('Delete $label?'),
+                content: const Text(
+                    'This removes the saved layout and clears its active home widgets.'),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(c, false),
+                      child: const Text('Cancel')),
+                  TextButton(
+                      onPressed: () => Navigator.pop(c, true),
+                      child: const Text('Delete'))
+                ]));
+    if (confirmed != true || !mounted) return;
+    setState(() => busy = true);
+    try {
+      await store.save(
+          store.active == label ? null : store.active, null, label);
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Could not delete layout.')));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
   }
 
   Future<void> addItem(int index) async {
@@ -293,6 +329,17 @@ class _WidgetStudioState extends State<WidgetStudio> {
                                 controller: name,
                                 decoration: const InputDecoration(
                                     labelText: 'Layout name'))),
+                        ValueListenableBuilder<TextEditingValue>(
+                            valueListenable: name,
+                            builder: (_, v, child) =>
+                                store.layouts.containsKey(v.text.trim())
+                                    ? IconButton(
+                                        tooltip: 'Delete saved layout',
+                                        icon: const Icon(Icons.delete_outline),
+                                        onPressed: busy
+                                            ? null
+                                            : () => deleteLayout(v.text.trim()))
+                                    : const SizedBox.shrink()),
                         if (store.layouts.isNotEmpty)
                           PopupMenuButton<String>(
                               tooltip: 'Load layout',
@@ -303,6 +350,7 @@ class _WidgetStudioState extends State<WidgetStudio> {
                                           value: label, child: Text(label))
                                   ],
                               onSelected: (label) => setState(() {
+                                    history.clear();
                                     name.text = label;
                                     draft = WidgetDesign.read(jsonDecode(
                                         jsonEncode(store.layouts[label])));
@@ -447,8 +495,10 @@ class _WidgetStudioState extends State<WidgetStudio> {
                                       radius: 10,
                                       backgroundColor: Color(value)),
                               selected: draft.accent == value,
-                              onSelected: (_) =>
-                                  setState(() => draft.accent = value))
+                              onSelected: (_) => setState(() {
+                                    remember();
+                                    draft.accent = value;
+                                  }))
                       ]),
                       const Text('Background'),
                       Wrap(spacing: 6, children: [
@@ -468,21 +518,27 @@ class _WidgetStudioState extends State<WidgetStudio> {
                               label: CircleAvatar(
                                   radius: 12, backgroundColor: Color(color)),
                               selected: draft.background == color,
-                              onSelected: (_) =>
-                                  setState(() => draft.background = color))
+                              onSelected: (_) => setState(() {
+                                    remember();
+                                    draft.background = color;
+                                  }))
                       ]),
                       Row(children: [
                         const Text('Opacity'),
                         Expanded(
                             child: Slider(
                                 value: draft.opacity,
+                                onChangeStart: (_) => remember(),
                                 onChanged: (v) =>
                                     setState(() => draft.opacity = v)))
                       ]),
                       SwitchListTile(
                           title: const Text('Edge glow'),
                           value: draft.glow,
-                          onChanged: (v) => setState(() => draft.glow = v)),
+                          onChanged: (v) => setState(() {
+                                remember();
+                                draft.glow = v;
+                              })),
                       TextButton(
                           onPressed: busy ? null : () => commit(true),
                           child: const Text('Restore default dashboard')),
@@ -645,7 +701,8 @@ class _MetricView extends StatelessWidget {
         return stat(team?.constructorName ?? 'Team',
             team == null ? '–' : ordinalPosition(team.position));
       case Metric.headline:
-        final headline = context.select<NewsProvider,String?>((p)=>p.articles.firstOrNull?.title);
+        final headline = context.select<NewsProvider, String?>(
+            (p) => p.articles.firstOrNull?.title);
         return Center(
             child: Text(headline ?? 'News unavailable',
                 maxLines: 4,
@@ -653,7 +710,22 @@ class _MetricView extends StatelessWidget {
                 style: const TextStyle(
                     color: Colors.white, fontWeight: FontWeight.bold)));
       case Metric.race:
-        return stat('Monaco GP · Demo', '07 JUN');
+        final calendar = context.watch<RacesProvider>();
+        final race = calendar.upcomingRaces.firstOrNull;
+        return race == null
+            ? stat(
+                'Next race',
+                calendar.isLoading
+                    ? 'Loading…'
+                    : calendar.races.isEmpty
+                        ? 'Unavailable'
+                        : 'Season complete')
+            : stat(
+                race.raceName,
+                race.raceDateTime == null
+                    ? race.date
+                    : DateFormat('dd MMM')
+                        .format(race.raceDateTime!.toLocal()));
     }
   }
 }
@@ -668,6 +740,23 @@ class CustomDashboard extends StatelessWidget {
             Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                child: LayoutBoard(design: design, index: i))
+                child: Column(children: [
+                  LayoutBoard(design: design, index: i),
+                  TextButton.icon(
+                      icon: const Icon(Icons.add_to_home_screen),
+                      label: Text('Pin Custom ${i + 1}'),
+                      onPressed: () async {
+                        bool ok = false;
+                        try {
+                          ok = await const MethodChannel('com.gridline.app/pin')
+                                  .invokeMethod<bool>('pin', 'custom$i') ??
+                              false;
+                        } catch (_) {}
+                        if (!ok && context.mounted)
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                              content: Text(
+                                  'Hold the home screen → Widgets → GridLine → Custom ${i + 1}')));
+                      })
+                ]))
       ]);
 }

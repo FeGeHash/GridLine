@@ -1,3 +1,4 @@
+import '../core/providers/races_provider.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -94,11 +95,17 @@ class _LauncherPublisherState extends State<LauncherPublisher> {
         ? context
             .select<NewsProvider, String?>((p) => p.articles.firstOrNull?.title)
         : null;
+    final calendar = context.watch<RacesProvider>();
+    final schedule = (
+      calendar.isLoading,
+      calendar.races,
+      calendar.upcomingRaces.firstOrNull
+    );
     final inputs = <String, Object>{
       'driver': (id, driver, standings, color),
       'standings': (id, standings, color),
-      'race': color,
-      'sessions': color,
+      'race': (color, schedule),
+      'sessions': (color, schedule),
       if (design != null)
         for (int i = 0; i < design.count; i++)
           if (design.tiles.any((t) => t.board == i))
@@ -107,6 +114,7 @@ class _LauncherPublisherState extends State<LauncherPublisher> {
               id,
               standings,
               teams,
+              schedule,
               color,
               design.tiles
                       .any((t) => t.board == i && t.metric == Metric.headline)
