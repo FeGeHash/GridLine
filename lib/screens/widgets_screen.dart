@@ -1,3 +1,4 @@
+import 'records_screen.dart';
 import 'calendar_screen.dart';
 import 'pit_wall.dart';
 import 'duel_screen.dart';
@@ -77,13 +78,29 @@ class WidgetsScreen extends StatelessWidget {
                               child: Padding(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 18, vertical: 8),
-                                  child: FilledButton.icon(
-                                      onPressed: () => Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                              builder: (_) => const PitWall())),
-                                      icon: const Icon(Icons.speed),
-                                      label: const Text('Pit Wall')))),
+                                  child: Row(children: [
+                                    Expanded(
+                                        child: FilledButton.icon(
+                                            onPressed: () => Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                    builder: (_) =>
+                                                        const PitWall())),
+                                            icon: const Icon(Icons.speed),
+                                            label: const Text('Pit Wall'))),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                        child: OutlinedButton.icon(
+                                            onPressed: () => Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                    builder: (_) =>
+                                                        const RecordsScreen())),
+                                            icon: const Icon(
+                                                Icons.emoji_events_outlined,
+                                                size: 18),
+                                            label: const Text('Records')))
+                                  ]))),
                           const SliverToBoxAdapter(child: ChampionshipCard()),
                           SliverToBoxAdapter(
                               child: Padding(

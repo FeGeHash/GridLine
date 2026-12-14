@@ -84,6 +84,12 @@ const steps = [
     '+   STANDINGS'
   ),
   (
+    'Explore driver records',
+    'Tap Records on Main. Choose My favorite for your driver or All drivers to search the field. History shows dated milestones, including records that changed hands.',
+    Icons.emoji_events_outlined,
+    'RECORDS'
+  ),
+  (
     'Try Pit Wall',
     'On Main, open Pit Wall to compare strategies, simulate a round and score predictions. Pro adds Driver DNA and rivalry stats.',
     Icons.speed,

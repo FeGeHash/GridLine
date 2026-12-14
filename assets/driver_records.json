@@ -1,0 +1,3706 @@
+[
+  {
+    "category": "Starts",
+    "title": "Grand Prix entries",
+    "value": "451",
+    "drivers": [
+      "Fernando Alonso"
+    ],
+    "anchor": "Total_entries",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Starts",
+    "title": "Grand Prix starts",
+    "value": "448",
+    "drivers": [
+      "Fernando Alonso"
+    ],
+    "anchor": "Total_starts",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Starts",
+    "title": "Youngest starter",
+    "value": "17y 166d",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Youngest_drivers_to_start_a_race",
+    "detail": "2015 Australian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Starts",
+    "title": "Oldest entrant",
+    "value": "58y 277d",
+    "drivers": [
+      "Louis Chiron"
+    ],
+    "anchor": "Oldest_drivers_to_enter_a_race",
+    "detail": "1958 Monaco Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Starts",
+    "title": "Oldest starter",
+    "value": "55y 292d",
+    "drivers": [
+      "Louis Chiron"
+    ],
+    "anchor": "Oldest_drivers_to_start_a_race",
+    "detail": "1955 Monaco Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Starts",
+    "title": "Unbroken run of entries",
+    "value": "326",
+    "drivers": [
+      "Rubens Barrichello"
+    ],
+    "anchor": "Most_consecutive_race_entries",
+    "detail": "1993 South African Grand Prix – 2011 Brazilian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Starts",
+    "title": "Unbroken run of starts",
+    "value": "265",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_consecutive_race_starts",
+    "detail": "2007 Australian Grand Prix – 2020 Bahrain Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Starts",
+    "title": "Starts with one constructor",
+    "value": "246",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_races_with_a_single_constructor",
+    "detail": "Mercedes",
+    "group": false
+  },
+  {
+    "category": "Starts",
+    "title": "Starts with one engine supplier",
+    "value": "356",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_races_with_a_single_engine_manufacturer",
+    "detail": "Mercedes",
+    "group": false
+  },
+  {
+    "category": "Starts",
+    "title": "Entries together as team-mates",
+    "value": "104",
+    "drivers": [
+      "Rubens Barrichello",
+      "Michael Schumacher"
+    ],
+    "anchor": "Most_entries_as_teammates",
+    "detail": "Ferrari",
+    "group": true
+  },
+  {
+    "category": "Wins",
+    "title": "Grand Prix victories",
+    "value": "106",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Total_wins",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Career win rate",
+    "value": "47.06%",
+    "drivers": [
+      "Juan Manuel Fangio"
+    ],
+    "anchor": "Percentage_wins_(at_least_15_starts)",
+    "detail": "Minimum 15 starts",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Wins in one season",
+    "value": "19",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Most_wins_in_a_season",
+    "detail": "2023",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Season win rate",
+    "value": "86.36%",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Highest_percentage_of_wins_in_a_season",
+    "detail": "2023",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Winning streak",
+    "value": "10",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Most_consecutive_wins",
+    "detail": "2023",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Wins in a row to open a season",
+    "value": "5",
+    "drivers": [
+      "Nigel Mansell",
+      "Michael Schumacher"
+    ],
+    "anchor": "Most_consecutive_wins_from_first_race_of_season",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Wins at one Grand Prix",
+    "value": "9",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_wins_at_the_same_Grand_Prix",
+    "detail": "British Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Straight wins at one Grand Prix",
+    "value": "5",
+    "drivers": [
+      "Ayrton Senna",
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_consecutive_wins_at_the_same_Grand_Prix",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Successive winning seasons",
+    "value": "15",
+    "drivers": [
+      "Michael Schumacher",
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_consecutive_seasons_with_a_win",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Victories with one constructor",
+    "value": "84",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_wins_with_a_single_constructor",
+    "detail": "Mercedes",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Youngest race winner",
+    "value": "18y 228d",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Youngest_winners",
+    "detail": "2016 Spanish Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Oldest race winner",
+    "value": "53y 22d",
+    "drivers": [
+      "Luigi Fagioli"
+    ],
+    "anchor": "Oldest_winners",
+    "detail": "1951 French Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Earliest win by start number",
+    "value": "1st race",
+    "drivers": [
+      "Giuseppe Farina",
+      "Johnnie Parsons",
+      "Giancarlo Baghetti"
+    ],
+    "anchor": "Fewest_races_before_first_win",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Longest wait for a maiden win",
+    "value": "190th start",
+    "drivers": [
+      "Sergio Pérez"
+    ],
+    "anchor": "Most_races_before_first_win",
+    "detail": "2020 Sakhir Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Starts without a victory",
+    "value": "272",
+    "drivers": [
+      "Nico Hülkenberg"
+    ],
+    "anchor": "Most_races_without_a_win",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Wins without a drivers’ title",
+    "value": "16",
+    "drivers": [
+      "Stirling Moss"
+    ],
+    "anchor": "Most_wins_without_a_World_Championship",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Wins in a debut season",
+    "value": "4",
+    "drivers": [
+      "Jacques Villeneuve",
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_wins_in_first_championship_season",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Lowest grid slot for a winner",
+    "value": "22nd",
+    "drivers": [
+      "John Watson"
+    ],
+    "anchor": "Wins_from_farthest_back_on_the_starting_grid",
+    "detail": "1983 United States Grand Prix West",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Career poles",
+    "value": "105",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Total_pole_positions",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Career pole rate",
+    "value": "55.77%",
+    "drivers": [
+      "Juan Manuel Fangio"
+    ],
+    "anchor": "Percentage_pole_positions_(at_least_15_entries)",
+    "detail": "Minimum 15 entries",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Poles in one season",
+    "value": "15",
+    "drivers": [
+      "Sebastian Vettel"
+    ],
+    "anchor": "Most_pole_positions_in_a_season",
+    "detail": "2011",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Season pole rate",
+    "value": "87.50%",
+    "drivers": [
+      "Nigel Mansell"
+    ],
+    "anchor": "Highest_percentage_of_pole_positions_in_a_season",
+    "detail": "1992",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Pole streak",
+    "value": "8",
+    "drivers": [
+      "Ayrton Senna",
+      "Max Verstappen"
+    ],
+    "anchor": "Most_consecutive_pole_positions",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Poles in a row to open a season",
+    "value": "7",
+    "drivers": [
+      "Alain Prost",
+      "Max Verstappen"
+    ],
+    "anchor": "Most_consecutive_pole_positions_from_first_race_of_season",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Poles at one Grand Prix",
+    "value": "9",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_pole_positions_at_the_same_Grand_Prix",
+    "detail": "Hungarian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Straight poles at one Grand Prix",
+    "value": "7",
+    "drivers": [
+      "Ayrton Senna"
+    ],
+    "anchor": "Most_consecutive_pole_positions_at_the_same_Grand_Prix",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Successive seasons on pole",
+    "value": "15",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_consecutive_seasons_with_a_pole_position",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Poles with one constructor",
+    "value": "78",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_pole_positions_with_a_single_constructor",
+    "detail": "Mercedes",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Youngest pole winner",
+    "value": "19y 202d",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "anchor": "Youngest_polesitters",
+    "detail": "2026 Chinese Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Oldest pole winner",
+    "value": "47y 79d",
+    "drivers": [
+      "Giuseppe Farina"
+    ],
+    "anchor": "Oldest_polesitters",
+    "detail": "1954 Argentine Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Earliest pole by entry number",
+    "value": "1st race",
+    "drivers": [
+      "Giuseppe Farina",
+      "Walt Faulkner",
+      "Duke Nalon",
+      "Mario Andretti",
+      "Carlos Reutemann",
+      "Jacques Villeneuve"
+    ],
+    "anchor": "Fewest_races_before_first_pole_position",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Longest wait for a maiden pole",
+    "value": "219th entry",
+    "drivers": [
+      "Sergio Pérez"
+    ],
+    "anchor": "Most_races_before_first_pole_position",
+    "detail": "2022 Saudi Arabian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Starts without a pole",
+    "value": "198",
+    "drivers": [
+      "Esteban Ocon"
+    ],
+    "anchor": "Most_races_without_a_pole_position",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Poles without a drivers’ title",
+    "value": "27",
+    "drivers": [
+      "Charles Leclerc"
+    ],
+    "anchor": "Most_pole_positions_without_a_World_Championship",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Largest qualifying advantage by percentage",
+    "value": "+2.430%",
+    "drivers": [
+      "Nigel Mansell"
+    ],
+    "anchor": "Biggest_gap_between_pole_and_second_position_(by_percentage)",
+    "detail": "1992 British Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Win rate from pole",
+    "value": "85.71%",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "anchor": "Percentage_pole_positions_converted_to_wins_(at_least_5_poles)",
+    "detail": "Minimum 5 poles",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Front-row starts",
+    "value": "179",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_front_rows",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Career fastest laps",
+    "value": "77",
+    "drivers": [
+      "Michael Schumacher"
+    ],
+    "anchor": "Total_fastest_laps",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Career fastest-lap rate",
+    "value": "45.10%",
+    "drivers": [
+      "Juan Manuel Fangio"
+    ],
+    "anchor": "Percentage_fastest_laps_(at_least_15_starts)",
+    "detail": "Minimum 15 starts",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Fastest laps in one season",
+    "value": "10",
+    "drivers": [
+      "Michael Schumacher",
+      "Kimi Räikkönen"
+    ],
+    "anchor": "Most_fastest_laps_in_a_season",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Season fastest-lap rate",
+    "value": "75.00%",
+    "drivers": [
+      "Alberto Ascari"
+    ],
+    "anchor": "Highest_percentage_of_fastest_laps_in_a_season",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Fastest-lap streak",
+    "value": "7",
+    "drivers": [
+      "Alberto Ascari"
+    ],
+    "anchor": "Most_consecutive_fastest_laps",
+    "detail": "1952 Belgian Grand Prix – 1953 Argentine Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Fastest laps at one Grand Prix",
+    "value": "7",
+    "drivers": [
+      "Nigel Mansell",
+      "Michael Schumacher",
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_fastest_laps_at_the_same_Grand_Prix",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Straight fastest laps at one Grand Prix",
+    "value": "7",
+    "drivers": [
+      "Nigel Mansell"
+    ],
+    "anchor": "Most_consecutive_fastest_laps_at_the_same_Grand_Prix",
+    "detail": "British Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Successive seasons with a fastest lap",
+    "value": "17",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_consecutive_seasons_with_a_fastest_lap",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Fastest laps with one constructor",
+    "value": "55",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_fastest_laps_with_a_single_constructor",
+    "detail": "Mercedes",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Youngest fastest lap",
+    "value": "18y 224d",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "anchor": "Youngest_drivers_to_set_a_fastest_lap",
+    "detail": "2025 Japanese Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Oldest fastest lap",
+    "value": "46y 209d",
+    "drivers": [
+      "Juan Manuel Fangio"
+    ],
+    "anchor": "Oldest_drivers_to_set_a_fastest_lap",
+    "detail": "1958 Argentine Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Earliest fastest lap by entry number",
+    "value": "1st race",
+    "drivers": [
+      "Giuseppe Farina",
+      "Johnnie Parsons",
+      "Jacques Villeneuve",
+      "Nico Rosberg"
+    ],
+    "anchor": "Fewest_races_before_first_fastest_lap",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Longest wait for a first fastest lap",
+    "value": "203rd entry",
+    "drivers": [
+      "Jarno Trulli"
+    ],
+    "anchor": "Most_races_before_first_fastest_lap",
+    "detail": "2009 Bahrain Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Starts without a fastest lap",
+    "value": "212",
+    "drivers": [
+      "Lance Stroll"
+    ],
+    "anchor": "Most_races_without_a_fastest_lap",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Fastest laps without a drivers’ title",
+    "value": "21",
+    "drivers": [
+      "Gerhard Berger"
+    ],
+    "anchor": "Most_fastest_laps_without_a_World_Championship",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Career podiums",
+    "value": "209",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Total_podium_finishes",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Career podium rate",
+    "value": "68.63%",
+    "drivers": [
+      "Juan Manuel Fangio"
+    ],
+    "anchor": "Percentage_podium_finishes_(at_least_15_starts)",
+    "detail": "Minimum 15 starts",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Podiums in one season",
+    "value": "21",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Most_podium_finishes_in_a_season",
+    "detail": "2023",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Season podium rate",
+    "value": "100.00%",
+    "drivers": [
+      "Michael Schumacher"
+    ],
+    "anchor": "Highest_percentage_of_podium_finishes_in_a_season",
+    "detail": "2002",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Podium streak",
+    "value": "19",
+    "drivers": [
+      "Michael Schumacher"
+    ],
+    "anchor": "Most_consecutive_podium_finishes",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Podiums in a row to open a season",
+    "value": "17",
+    "drivers": [
+      "Michael Schumacher"
+    ],
+    "anchor": "Most_consecutive_podium_finishes_from_first_race_of_season",
+    "detail": "2002",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Podiums at one Grand Prix",
+    "value": "15",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_podiums_at_the_same_Grand_Prix",
+    "detail": "British Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Straight podiums at one Grand Prix",
+    "value": "11",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_consecutive_podiums_at_the_same_Grand_Prix",
+    "detail": "British Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Successive seasons on the podium",
+    "value": "18",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_consecutive_seasons_with_a_podium",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Podiums with one constructor",
+    "value": "153",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_podiums_with_a_single_constructor",
+    "detail": "Mercedes",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Youngest podium finisher",
+    "value": "18y 228d",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Youngest_drivers_to_score_a_podium_finish",
+    "detail": "2016 Spanish Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Oldest podium finisher",
+    "value": "53y 22d",
+    "drivers": [
+      "Luigi Fagioli"
+    ],
+    "anchor": "Oldest_drivers_to_score_a_podium_finish",
+    "detail": "1951 French Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Longest wait for a maiden podium",
+    "value": "239th start",
+    "drivers": [
+      "Nico Hülkenberg"
+    ],
+    "anchor": "Most_races_before_scoring_a_podium_finish",
+    "detail": "2025 British Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Starts without a podium",
+    "value": "128",
+    "drivers": [
+      "Adrian Sutil"
+    ],
+    "anchor": "Most_races_without_scoring_a_podium_finish",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Podiums without a drivers’ title",
+    "value": "68",
+    "drivers": [
+      "Rubens Barrichello"
+    ],
+    "anchor": "Most_podium_finishes_without_a_World_Championship",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Podiums before a maiden victory",
+    "value": "15",
+    "drivers": [
+      "Patrick Depailler",
+      "Jean Alesi",
+      "Mika Häkkinen",
+      "Eddie Irvine",
+      "Lando Norris"
+    ],
+    "anchor": "Most_podium_finishes_before_first_win",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Podiums without a victory",
+    "value": "13",
+    "drivers": [
+      "Nick Heidfeld"
+    ],
+    "anchor": "Most_podium_finishes_without_a_win",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Career points",
+    "value": "5301.5",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Total_career_points",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Career points per start",
+    "value": "14.79",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Highest_average_points_per_race_started_(at_least_15_starts)",
+    "detail": "Minimum 15 starts",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Races in the points",
+    "value": "356",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Total_points-scoring_races",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Share of starts in the points",
+    "value": "88.34%",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Highest_percentage_of_points-scoring_races_(at_least_15_starts)",
+    "detail": "Minimum 15 starts",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Points in one season",
+    "value": "575",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Most_championship_points_in_a_season",
+    "detail": "2023",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Points per round in one season",
+    "value": "26.14",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Highest_average_points_per_championship",
+    "detail": "2023",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Share of available points in one season",
+    "value": "92.74%",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Highest_percentage_of_maximum_points_in_a_season",
+    "detail": "2023",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Points finish streak",
+    "value": "48",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_consecutive_points_finishes",
+    "detail": "2018 British Grand Prix – 2020 Bahrain Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Points collected in one scoring streak",
+    "value": "1055",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Most_consecutive_points_scored",
+    "detail": "2022 Emilia Romagna Grand Prix – 2024 Saudi Arabian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Successive seasons in the points",
+    "value": "20",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_consecutive_seasons_with_points_finishes",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Youngest points scorer",
+    "value": "17y 180d",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Youngest_drivers_to_score_points",
+    "detail": "2015 Malaysian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Oldest points scorer",
+    "value": "53y 249d",
+    "drivers": [
+      "Philippe Étancelin"
+    ],
+    "anchor": "Oldest_drivers_to_score_points",
+    "detail": "1950 Italian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Longest wait for first points by start number",
+    "value": "44th start",
+    "drivers": [
+      "Nicola Larini"
+    ],
+    "anchor": "Most_races_before_scoring_points",
+    "detail": "1994 San Marino Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Starts without points",
+    "value": "50",
+    "drivers": [
+      "Luca Badoer"
+    ],
+    "anchor": "Most_races_without_scoring_points",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Points without a drivers’ title",
+    "value": "1934",
+    "drivers": [
+      "Charles Leclerc"
+    ],
+    "anchor": "Most_career_points_without_a_World_Championship",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Points without a win",
+    "value": "636",
+    "drivers": [
+      "Nico Hülkenberg"
+    ],
+    "anchor": "Most_points_without_a_win",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Lowest career points total for a champion",
+    "value": "98",
+    "drivers": [
+      "Phil Hill"
+    ],
+    "anchor": "World_Champions_with_fewest_career_points",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Finishes",
+    "title": "Races finished",
+    "value": "365",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Total_career_race_finishes",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Finishes",
+    "title": "Unbroken run of finishes",
+    "value": "48",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_consecutive_race_finishes",
+    "detail": "2018 British – 2020 Bahrain",
+    "group": false
+  },
+  {
+    "category": "Finishes",
+    "title": "Career retirements",
+    "value": "147",
+    "drivers": [
+      "Riccardo Patrese",
+      "Andrea de Cesaris"
+    ],
+    "anchor": "Total_career_race_retirements",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Races led from start to finish",
+    "value": "23",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Led_every_lap,_total_races",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Races with a lap in front",
+    "value": "197",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Led_for_at_least_one_lap,_total_races",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Share of starts with a lap in front",
+    "value": "74.51%",
+    "drivers": [
+      "Juan Manuel Fangio"
+    ],
+    "anchor": "Led_for_at_least_one_lap,_percentage_of_races_(at_least_15_starts)",
+    "detail": "Minimum 15 starts",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Youngest race leader",
+    "value": "18y 224d",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "anchor": "Led_for_at_least_one_lap,_youngest_leaders",
+    "detail": "2025 Japanese Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Oldest race leader",
+    "value": "52y 9d",
+    "drivers": [
+      "Luigi Fagioli"
+    ],
+    "anchor": "Led_for_at_least_one_lap,_oldest_leaders",
+    "detail": "1950 Belgian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Career laps in front",
+    "value": "5531",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Total_laps_led",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Career distance in front",
+    "value": "28174 km",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Total_distance_led",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Straight races with a lap in front",
+    "value": "18",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Most_consecutive_races_led_for_at_least_one_lap",
+    "detail": "2014 Hungarian Grand Prix – 2015 British Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Uninterrupted laps in front",
+    "value": "305",
+    "drivers": [
+      "Alberto Ascari"
+    ],
+    "anchor": "Most_consecutive_laps_in_the_lead",
+    "detail": "1952 Belgian Grand Prix – 1952 Dutch Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Uninterrupted distance in front",
+    "value": "2075 km",
+    "drivers": [
+      "Alberto Ascari"
+    ],
+    "anchor": "Most_consecutive_distance_led",
+    "detail": "1952 Belgian Grand Prix – 1952 Dutch Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Races led in one season",
+    "value": "20",
+    "drivers": [
+      "Max Verstappen",
+      "Kimi Antonelli"
+    ],
+    "anchor": "Most_races_led_in_a_season",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Laps led in one season",
+    "value": "1003",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Most_laps_led_in_a_season",
+    "detail": "2023",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Distance led in one season",
+    "value": "4912 km",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Most_distance_led_in_a_season",
+    "detail": "2023",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Share of races led in one season",
+    "value": "100.00%",
+    "drivers": [
+      "Jackie Stewart"
+    ],
+    "anchor": "Highest_percentage_of_races_led_in_a_season",
+    "detail": "1969",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Share of laps led in one season",
+    "value": "75.70%",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Highest_percentage_of_laps_led_in_a_season",
+    "detail": "2023",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Share of distance led in one season",
+    "value": "73.35%",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Highest_percentage_of_distance_led_in_a_season",
+    "detail": "2023",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Starts without leading",
+    "value": "185",
+    "drivers": [
+      "Kevin Magnussen"
+    ],
+    "anchor": "Most_races_without_leading_a_lap",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Laps led without a win",
+    "value": "183",
+    "drivers": [
+      "Chris Amon"
+    ],
+    "anchor": "Most_laps_led_without_a_win",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Victories from pole",
+    "value": "61",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Wins_from_pole_position",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Victories from pole in one season",
+    "value": "12",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Most_wins_from_pole_position_in_a_season",
+    "detail": "2023",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Hat-tricks • pole, win and fastest lap",
+    "value": "22",
+    "drivers": [
+      "Michael Schumacher"
+    ],
+    "anchor": "Pole,_win,_and_fastest_lap_in_same_race",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Grand slams • hat-trick and every lap led",
+    "value": "8",
+    "drivers": [
+      "Jim Clark"
+    ],
+    "anchor": "Pole,_win,_fastest_lap,_and_led_every_lap",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Drivers’ titles",
+    "value": "7",
+    "drivers": [
+      "Michael Schumacher",
+      "Lewis Hamilton"
+    ],
+    "anchor": "Total_World_Drivers'_Championships",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Constructors’ titles as a driver",
+    "value": "8",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Total_World_Constructors'_Championships",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Drivers’ titles with one constructor",
+    "value": "6",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Multiple_World_Drivers'_Championships_with_a_single_constructor",
+    "detail": "Mercedes",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Successive drivers’ titles",
+    "value": "5",
+    "drivers": [
+      "Michael Schumacher"
+    ],
+    "anchor": "Most_consecutive_World_Drivers'_Championships",
+    "detail": "2000–2004",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Fewest seasons to a first title",
+    "value": "2",
+    "drivers": [
+      "Jacques Villeneuve",
+      "Lewis Hamilton",
+      "Kimi Antonelli"
+    ],
+    "anchor": "Fewest_World_Championship_seasons_before_first_World_Drivers'_Championship",
+    "detail": "Excludes the inaugural championship",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Seasons to a first title",
+    "value": "13",
+    "drivers": [
+      "Nigel Mansell"
+    ],
+    "anchor": "Most_World_Championship_seasons_before_first_World_Drivers'_Championship",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Most full seasons between titles",
+    "value": "6",
+    "drivers": [
+      "Niki Lauda"
+    ],
+    "anchor": "Largest_gap_between_World_Drivers'_Championships",
+    "detail": "1977 and 1984",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Youngest first-time champion",
+    "value": "20y 68d",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "anchor": "Youngest_World_Drivers'_Championship_-_first-time_winners",
+    "detail": "2026",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Youngest champion",
+    "value": "20y 68d",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "anchor": "Youngest_World_Drivers'_Championship_winners",
+    "detail": "2026",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Oldest champion",
+    "value": "46y 41d",
+    "drivers": [
+      "Juan Manuel Fangio"
+    ],
+    "anchor": "Oldest_World_Drivers'_Championship_-_last_time_winners",
+    "detail": "1957",
+    "group": false
+  },
+  {
+    "category": "Sprints",
+    "title": "Sprint victories",
+    "value": "14",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Most_sprint_wins",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Sprints",
+    "title": "Sprint poles",
+    "value": "11",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Most_sprint_pole_positions",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Sprints",
+    "title": "Sprint fastest laps",
+    "value": "9",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Most_sprint_fastest_laps",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Sprints",
+    "title": "Sprint podiums",
+    "value": "19",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Most_sprint_podium_finishes",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Sprints",
+    "title": "Sprint points",
+    "value": "163",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Most_points_scored_in_sprints",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Sprints",
+    "title": "Sprint laps in front",
+    "value": "253",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Total_sprint_laps_led",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Sprints",
+    "title": "Sprint distance in front",
+    "value": "1290 km",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Total_sprint_distance_led",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Starts",
+    "title": "Span from first to last start",
+    "value": "25y 277d",
+    "drivers": [
+      "Fernando Alonso"
+    ],
+    "anchor": "Race_starts_and_entries,_other",
+    "detail": "2001 Australian Grand Prix – 2026 Abu Dhabi Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Starts",
+    "title": "Longest break between starts",
+    "value": "10y 114d",
+    "drivers": [
+      "Jan Lammers"
+    ],
+    "anchor": "Race_starts_and_entries,_other",
+    "detail": "1982 Dutch Grand Prix – 1992 Japanese Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Starts",
+    "title": "Rounds missed between starts",
+    "value": "167",
+    "drivers": [
+      "Luca Badoer"
+    ],
+    "anchor": "Race_starts_and_entries,_other",
+    "detail": "1999 Japanese Grand Prix – 2009 European Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Starts",
+    "title": "Seasons with a race start",
+    "value": "23",
+    "drivers": [
+      "Fernando Alonso"
+    ],
+    "anchor": "Race_starts_and_entries,_other",
+    "detail": "2001, 2003 – 2018, 2021 – 2026",
+    "group": false
+  },
+  {
+    "category": "Starts",
+    "title": "Entries that did not become starts",
+    "value": "40",
+    "drivers": [
+      "Gabriele Tarquini"
+    ],
+    "anchor": "Race_starts_and_entries,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Starts",
+    "title": "Scoreless start streak",
+    "value": "53",
+    "drivers": [
+      "Heikki Kovalainen"
+    ],
+    "anchor": "Race_starts_and_entries,_other",
+    "detail": "2010 Monaco Grand Prix – 2012 Brazilian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Constructors won with",
+    "value": "5",
+    "drivers": [
+      "Stirling Moss"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "Mercedes, Maserati, Vanwall, Cooper, Lotus",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Wins in seasons without the constructors’ crown",
+    "value": "42",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Wins in a season without the drivers’ title",
+    "value": "10",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "2016",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Different Grands Prix won",
+    "value": "32",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Different circuits won at",
+    "value": "31",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Wins at one circuit",
+    "value": "9",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "Silverstone",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Home Grand Prix wins",
+    "value": "9",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Wins in home country",
+    "value": "9",
+    "drivers": [
+      "Michael Schumacher",
+      "Lewis Hamilton"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Wins in one country",
+    "value": "12",
+    "drivers": [
+      "Michael Schumacher"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "5 Italian Grand Prix and 7 San Marino Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Seasons with a victory",
+    "value": "17",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Span from first to last win",
+    "value": "19y 4d",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "2007 Canadian Grand Prix – 2026 Barcelona-Catalunya Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Longest break between victories",
+    "value": "6y 210d",
+    "drivers": [
+      "Riccardo Patrese"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "1983 South African Grand Prix – 1990 San Marino Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Rounds between victories",
+    "value": "114",
+    "drivers": [
+      "Kimi Räikkönen"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "2013 Australian Grand Prix – 2018 United States Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Most winners in a season",
+    "value": "11",
+    "drivers": [
+      "Alain Prost",
+      "Niki Lauda",
+      "Didier Pironi",
+      "John Watson",
+      "Riccardo Patrese",
+      "Nelson Piquet",
+      "René Arnoux",
+      "Patrick Tambay",
+      "Elio de Angelis",
+      "Keke Rosberg",
+      "Michele Alboreto"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "1982",
+    "group": true
+  },
+  {
+    "category": "Wins",
+    "title": "Most repeat winners in one season",
+    "value": "7",
+    "drivers": [
+      "Max Verstappen",
+      "Lando Norris",
+      "Charles Leclerc",
+      "Lewis Hamilton",
+      "Oscar Piastri",
+      "Carlos Sainz Jr.",
+      "George Russell"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "2024",
+    "group": true
+  },
+  {
+    "category": "Wins",
+    "title": "Fewest winners in one season",
+    "value": "3",
+    "drivers": [
+      "Giuseppe Farina",
+      "Juan Manuel Fangio",
+      "Johnnie Parsons",
+      "Piero Taruffi",
+      "Troy Ruttman",
+      "Alberto Ascari",
+      "Jim Clark",
+      "Graham Hill",
+      "John Surtees",
+      "Ayrton Senna",
+      "Alain Prost",
+      "Gerhard Berger",
+      "Lewis Hamilton",
+      "Nico Rosberg",
+      "Daniel Ricciardo",
+      "Sebastian Vettel",
+      "Max Verstappen",
+      "Sergio Pérez",
+      "Carlos Sainz Jr."
+    ],
+    "anchor": "Wins,_other",
+    "detail": "Multiple seasons",
+    "group": true
+  },
+  {
+    "category": "Wins",
+    "title": "Different winners in a row",
+    "value": "9",
+    "drivers": [
+      "Giancarlo Baghetti",
+      "Wolfgang von Trips",
+      "Stirling Moss",
+      "Phil Hill",
+      "Innes Ireland",
+      "Graham Hill",
+      "Bruce McLaren",
+      "Jim Clark",
+      "Dan Gurney",
+      "Riccardo Patrese",
+      "John Watson",
+      "Nelson Piquet",
+      "Didier Pironi",
+      "Niki Lauda",
+      "René Arnoux",
+      "Patrick Tambay",
+      "Elio de Angelis",
+      "Keke Rosberg"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "1961–62 and 1982",
+    "group": true
+  },
+  {
+    "category": "Wins",
+    "title": "Different winners to open a season",
+    "value": "7",
+    "drivers": [
+      "Jenson Button",
+      "Fernando Alonso",
+      "Nico Rosberg",
+      "Sebastian Vettel",
+      "Pastor Maldonado",
+      "Mark Webber",
+      "Lewis Hamilton"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "2012",
+    "group": true
+  },
+  {
+    "category": "Wins",
+    "title": "Different winning circuits before a repeat",
+    "value": "11",
+    "drivers": [
+      "Lando Norris"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Fewest wins in a title season",
+    "value": "1",
+    "drivers": [
+      "Mike Hawthorn",
+      "Keke Rosberg"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Victories before a maiden pole",
+    "value": "7",
+    "drivers": [
+      "Jackie Stewart",
+      "Max Verstappen"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Wins without a pole",
+    "value": "4",
+    "drivers": [
+      "Bruce McLaren",
+      "Eddie Irvine"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Wins without winning from pole",
+    "value": "8",
+    "drivers": [
+      "Denny Hulme"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Widest winning margin",
+    "value": "5 min, 12.75 sec",
+    "drivers": [
+      "Stirling Moss",
+      "Mike Hawthorn"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "",
+    "group": true
+  },
+  {
+    "category": "Wins",
+    "title": "Closest winning margin",
+    "value": "0.011 sec",
+    "drivers": [
+      "Rubens Barrichello",
+      "Michael Schumacher"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "",
+    "group": true
+  },
+  {
+    "category": "Wins",
+    "title": "Victories away from pole",
+    "value": "51",
+    "drivers": [
+      "Michael Schumacher"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Wins away from pole in one season",
+    "value": "9",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "2022",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Successive poles converted to wins",
+    "value": "18",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "2022 Dutch Grand Prix – 2024 Saudi Arabian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Different starting slots won from",
+    "value": "11",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "starting positions: 1st, 2nd, 3rd, 4th, 5th, 6th, 7th, 9th, 10th, 14th, 17th",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Different winning grid slots in one year",
+    "value": "7",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "2022 • starting positions: 1st, 2nd, 3rd, 4th, 7th, 10th, 14th",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Wins in one country in one year",
+    "value": "3",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "2023",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Winning streak beginning with a maiden win",
+    "value": "5",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "anchor": "Wins,_other",
+    "detail": "2026 Chinese Grand Prix – 2026 Monaco Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Constructors put on pole",
+    "value": "5",
+    "drivers": [
+      "Stirling Moss"
+    ],
+    "anchor": "Pole_positions,_other",
+    "detail": "Mercedes, Maserati, Vanwall, Cooper, Lotus",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Different Grands Prix on pole",
+    "value": "31",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Pole_positions,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Different circuits on pole",
+    "value": "32",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Pole_positions,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Poles at one circuit",
+    "value": "9",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Pole_positions,_other",
+    "detail": "Hungaroring",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Home Grand Prix poles",
+    "value": "7",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Pole_positions,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Seasons on pole",
+    "value": "17",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Pole_positions,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Span from first to last pole",
+    "value": "19y 144d",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Pole_positions,_other",
+    "detail": "2007 Canadian Grand Prix – 2026 Mexico City Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Longest break between poles",
+    "value": "8y 341d",
+    "drivers": [
+      "Kimi Räikkönen"
+    ],
+    "anchor": "Pole_positions,_other",
+    "detail": "2008 French Grand Prix – 2017 Monaco Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Rounds between poles",
+    "value": "168",
+    "drivers": [
+      "Kimi Räikkönen"
+    ],
+    "anchor": "Pole_positions,_other",
+    "detail": "2008 French Grand Prix – 2017 Monaco Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Different polesitters in a season",
+    "value": "9",
+    "drivers": [
+      "Fernando Alonso",
+      "Jenson Button",
+      "Giancarlo Fisichella",
+      "Nick Heidfeld",
+      "Juan Pablo Montoya",
+      "Kimi Räikkönen",
+      "Michael Schumacher",
+      "Ralf Schumacher",
+      "Jarno Trulli"
+    ],
+    "anchor": "Pole_positions,_other",
+    "detail": "2005",
+    "group": true
+  },
+  {
+    "category": "Qualifying",
+    "title": "Fewest poles in a title season",
+    "value": "0",
+    "drivers": [
+      "Denny Hulme",
+      "Niki Lauda"
+    ],
+    "anchor": "Pole_positions,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Poles in a debut season",
+    "value": "6",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Pole_positions,_other",
+    "detail": "2007",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Smallest gap in qualifying for pole",
+    "value": "0.000 sec",
+    "drivers": [
+      "Jacques Villeneuve",
+      "Michael Schumacher",
+      "George Russell",
+      "Max Verstappen"
+    ],
+    "anchor": "Pole_positions,_other",
+    "detail": "Villeneuve and Schumacher • Russell and Verstappen",
+    "group": true
+  },
+  {
+    "category": "Qualifying",
+    "title": "Poles without ever leading a lap",
+    "value": "3",
+    "drivers": [
+      "Teo Fabi"
+    ],
+    "anchor": "Pole_positions,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Poles without a win",
+    "value": "5",
+    "drivers": [
+      "Chris Amon"
+    ],
+    "anchor": "Pole_positions,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Poles before becoming champion",
+    "value": "30",
+    "drivers": [
+      "Nico Rosberg"
+    ],
+    "anchor": "Pole_positions,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Constructors with a fastest lap",
+    "value": "6",
+    "drivers": [
+      "Stirling Moss"
+    ],
+    "anchor": "Fastest_laps,_other",
+    "detail": "Mercedes, Maserati, Vanwall, Cooper, Lotus, BRM",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Different Grands Prix with a fastest lap",
+    "value": "28",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Fastest_laps,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Different circuits with a fastest lap",
+    "value": "27",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Fastest_laps,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Fastest laps at one circuit",
+    "value": "7",
+    "drivers": [
+      "Michael Schumacher",
+      "Lewis Hamilton"
+    ],
+    "anchor": "Fastest_laps,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Home Grand Prix fastest laps",
+    "value": "7",
+    "drivers": [
+      "Nigel Mansell"
+    ],
+    "anchor": "Fastest_laps,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Seasons with a fastest lap",
+    "value": "19",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Fastest_laps,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Span from first to last fastest lap",
+    "value": "21y 15d",
+    "drivers": [
+      "Fernando Alonso"
+    ],
+    "anchor": "Fastest_laps,_other",
+    "detail": "2003 Canadian Grand Prix – 2024 Austrian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Longest break between fastest laps",
+    "value": "7y 347d",
+    "drivers": [
+      "Giancarlo Fisichella"
+    ],
+    "anchor": "Fastest_laps,_other",
+    "detail": "1997 Spanish Grand Prix – 2005 Spanish Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Rounds between fastest laps",
+    "value": "132",
+    "drivers": [
+      "Giancarlo Fisichella"
+    ],
+    "anchor": "Fastest_laps,_other",
+    "detail": "1997 Spanish Grand Prix – 2005 Spanish Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Fastest laps",
+    "title": "Wins with fastest lap",
+    "value": "48",
+    "drivers": [
+      "Michael Schumacher"
+    ],
+    "anchor": "Fastest_laps,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Constructors on the podium with",
+    "value": "6",
+    "drivers": [
+      "Stirling Moss"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "Mercedes, Maserati, Vanwall, Cooper, Lotus, BRM",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Different Grands Prix on the podium",
+    "value": "38",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Different circuits on the podium",
+    "value": "36",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Podiums at one circuit",
+    "value": "16",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "Silverstone",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Home Grand Prix podiums",
+    "value": "15",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Span from first to last podium",
+    "value": "20y 228d",
+    "drivers": [
+      "Fernando Alonso"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "2003 Malaysian Grand Prix – 2023 São Paulo Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Longest break between podiums",
+    "value": "7y 285d",
+    "drivers": [
+      "Alexander Wurz"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "1997 British Grand Prix – 2005 San Marino Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Rounds between podiums",
+    "value": "105",
+    "drivers": [
+      "Fernando Alonso"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "2014 Hungarian Grand Prix – 2021 Qatar Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Podium streak from debut",
+    "value": "9",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "2007 Australian Grand Prix – 2007 British Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Podiums in a debut season",
+    "value": "12",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Seasons on the podium",
+    "value": "19",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Different podium finishers in one season",
+    "value": "18",
+    "drivers": [
+      "Alain Prost",
+      "Carlos Reutemann",
+      "René Arnoux",
+      "John Watson",
+      "Nigel Mansell",
+      "Niki Lauda",
+      "Keke Rosberg",
+      "Riccardo Patrese",
+      "Didier Pironi",
+      "Gilles Villeneuve",
+      "Michele Alboreto",
+      "Eddie Cheever",
+      "Andrea de Cesaris",
+      "Nelson Piquet",
+      "Patrick Tambay",
+      "Elio de Angelis",
+      "Jacques Laffite",
+      "Mario Andretti"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "1982",
+    "group": true
+  },
+  {
+    "category": "Podiums",
+    "title": "Podiums from outside the front row",
+    "value": "72",
+    "drivers": [
+      "Kimi Räikkönen",
+      "Fernando Alonso"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Second-place finishes",
+    "value": "60",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Third-place finishes",
+    "value": "45",
+    "drivers": [
+      "Kimi Räikkönen"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Podiums together as a pair",
+    "value": "63",
+    "drivers": [
+      "Lewis Hamilton",
+      "Max Verstappen"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "",
+    "group": true
+  },
+  {
+    "category": "Podiums",
+    "title": "Podiums together as a trio",
+    "value": "20",
+    "drivers": [
+      "Valtteri Bottas",
+      "Lewis Hamilton",
+      "Max Verstappen"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "",
+    "group": true
+  },
+  {
+    "category": "Podiums",
+    "title": "Repeated podium order",
+    "value": "8",
+    "drivers": [
+      "Lewis Hamilton",
+      "Nico Rosberg",
+      "Sebastian Vettel"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "In finishing order",
+    "group": true
+  },
+  {
+    "category": "Podiums",
+    "title": "Top two finishes as a pair",
+    "value": "38",
+    "drivers": [
+      "Lewis Hamilton",
+      "Max Verstappen"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "",
+    "group": true
+  },
+  {
+    "category": "Podiums",
+    "title": "Top two finish streak",
+    "value": "15",
+    "drivers": [
+      "Michael Schumacher",
+      "Max Verstappen"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Different grid slots to reach the podium from",
+    "value": "18",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Podium_finishes,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Constructors scored for",
+    "value": "9",
+    "drivers": [
+      "Andrea de Cesaris"
+    ],
+    "anchor": "Points,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Span from first to last points",
+    "value": "23y 209d",
+    "drivers": [
+      "Fernando Alonso"
+    ],
+    "anchor": "Points,_other",
+    "detail": "2003 Australian Grand Prix – 2026 Bahrain Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Longest break between points finishes",
+    "value": "8y 256d",
+    "drivers": [
+      "Robert Kubica"
+    ],
+    "anchor": "Points,_other",
+    "detail": "2010 Abu Dhabi Grand Prix – 2019 German Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Rounds between points finishes",
+    "value": "168",
+    "drivers": [
+      "Robert Kubica"
+    ],
+    "anchor": "Points,_other",
+    "detail": "2010 Abu Dhabi Grand Prix – 2019 German Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Seasons in the points",
+    "value": "22",
+    "drivers": [
+      "Fernando Alonso"
+    ],
+    "anchor": "Points,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Points without a podium",
+    "value": "135",
+    "drivers": [
+      "Liam Lawson"
+    ],
+    "anchor": "Points,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Laps completed without a point",
+    "value": "2364",
+    "drivers": [
+      "Luca Badoer"
+    ],
+    "anchor": "Points,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "Debut season points",
+    "value": "150",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "anchor": "Points,_other",
+    "detail": "2025",
+    "group": false
+  },
+  {
+    "category": "Finishes",
+    "title": "Lowest finishing position",
+    "value": "24th",
+    "drivers": [
+      "Narain Karthikeyan"
+    ],
+    "anchor": "Race_finishes,_other",
+    "detail": "2011 European Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Finishes",
+    "title": "Season finish rate",
+    "value": "100%",
+    "drivers": [
+      "Dan Gurney",
+      "Graham Hill",
+      "Jim Clark",
+      "Richie Ginther",
+      "Michael Schumacher",
+      "Nick Heidfeld",
+      "Kimi Räikkönen",
+      "Max Chilton",
+      "Daniel Ricciardo",
+      "Lewis Hamilton",
+      "Max Verstappen",
+      "Oscar Piastri",
+      "George Russell"
+    ],
+    "anchor": "Race_finishes,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Finishes",
+    "title": "Classified finishes",
+    "value": "369",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Race_finishes,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Finishes",
+    "title": "Finish streak from debut",
+    "value": "27",
+    "drivers": [
+      "Esteban Ocon"
+    ],
+    "anchor": "Race_finishes,_other",
+    "detail": "2016 Belgian Grand Prix – 2017 Mexican Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Finishes",
+    "title": "Consecutive retirements",
+    "value": "18",
+    "drivers": [
+      "Andrea de Cesaris"
+    ],
+    "anchor": "Race_finishes,_other",
+    "detail": "1985 French Grand Prix – 1986 Portuguese Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Finishes",
+    "title": "Retirements in one season",
+    "value": "14",
+    "drivers": [
+      "Andrea de Cesaris",
+      "Rubens Barrichello",
+      "Lance Stroll"
+    ],
+    "anchor": "Race_finishes,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Finishes",
+    "title": "Retirements at one circuit",
+    "value": "12",
+    "drivers": [
+      "Andrea de Cesaris"
+    ],
+    "anchor": "Race_finishes,_other",
+    "detail": "Imola",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Rounds to spare when clinching a title",
+    "value": "6",
+    "drivers": [
+      "Michael Schumacher",
+      "Max Verstappen"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Title contenders at the finale",
+    "value": "4",
+    "drivers": [
+      "Sebastian Vettel",
+      "Fernando Alonso",
+      "Mark Webber",
+      "Lewis Hamilton"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "2010",
+    "group": true
+  },
+  {
+    "category": "Titles",
+    "title": "Rounds leading the championship",
+    "value": "126",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Consecutive rounds atop the standings",
+    "value": "63",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "2022 Spanish Grand Prix – 2025 Australian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Days in a row atop the standings",
+    "value": "1029",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "2022 Spanish Grand Prix – 2025 Australian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Largest deficit overcome to win the title",
+    "value": "46",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "2022 • deficit to Charles Leclerc",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Widest title margin in points",
+    "value": "290",
+    "drivers": [
+      "Max Verstappen",
+      "Sergio Pérez"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "2023",
+    "group": true
+  },
+  {
+    "category": "Titles",
+    "title": "Widest title margin by percentage",
+    "value": "50.43%",
+    "drivers": [
+      "Max Verstappen",
+      "Sergio Pérez"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "2023",
+    "group": true
+  },
+  {
+    "category": "Titles",
+    "title": "Closest title margin in points",
+    "value": "0.5",
+    "drivers": [
+      "Niki Lauda",
+      "Alain Prost"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "1984",
+    "group": true
+  },
+  {
+    "category": "Titles",
+    "title": "Closest title margin by percentage",
+    "value": "0.47%",
+    "drivers": [
+      "Lando Norris",
+      "Max Verstappen"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "2025",
+    "group": true
+  },
+  {
+    "category": "Titles",
+    "title": "Constructors won titles with",
+    "value": "4",
+    "drivers": [
+      "Juan Manuel Fangio"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "Alfa Romeo, Maserati, Mercedes, Ferrari",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Span from first to last title",
+    "value": "12y 13d",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "2008 and 2020",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Longest break between titles",
+    "value": "7y 19d",
+    "drivers": [
+      "Niki Lauda"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "1977 and 1984",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Standings lead changes in one season",
+    "value": "10",
+    "drivers": [
+      "Nelson Piquet",
+      "Ayrton Senna",
+      "Alain Prost",
+      "Nigel Mansell",
+      "Fernando Alonso",
+      "Felipe Massa",
+      "Jenson Button",
+      "Mark Webber",
+      "Lewis Hamilton",
+      "Sebastian Vettel"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "1986 and 2010",
+    "group": true
+  },
+  {
+    "category": "Titles",
+    "title": "Most different leaders in one season",
+    "value": "6",
+    "drivers": [
+      "Fernando Alonso",
+      "Felipe Massa",
+      "Jenson Button",
+      "Mark Webber",
+      "Lewis Hamilton",
+      "Sebastian Vettel"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "2010",
+    "group": true
+  },
+  {
+    "category": "Titles",
+    "title": "Fewest leaders in one season",
+    "value": "1",
+    "drivers": [
+      "Alberto Ascari",
+      "Juan Manuel Fangio",
+      "Jack Brabham",
+      "Graham Hill",
+      "Jackie Stewart",
+      "Ayrton Senna",
+      "Nigel Mansell",
+      "Michael Schumacher",
+      "Damon Hill",
+      "Mika Häkkinen",
+      "Jenson Button",
+      "Sebastian Vettel",
+      "Lewis Hamilton",
+      "Max Verstappen"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Champions on the same grid",
+    "value": "6",
+    "drivers": [
+      "Sebastian Vettel",
+      "Jenson Button",
+      "Lewis Hamilton",
+      "Kimi Räikkönen",
+      "Fernando Alonso",
+      "Michael Schumacher"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "2012",
+    "group": true
+  },
+  {
+    "category": "Titles",
+    "title": "Championship runner-up finishes",
+    "value": "4",
+    "drivers": [
+      "Stirling Moss",
+      "Alain Prost"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Youngest two-time champion",
+    "value": "24y 99d",
+    "drivers": [
+      "Sebastian Vettel"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "2011",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Youngest three-time champion",
+    "value": "25y 145d",
+    "drivers": [
+      "Sebastian Vettel"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "2012",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Youngest four-time champion",
+    "value": "26y 115d",
+    "drivers": [
+      "Sebastian Vettel"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "2013",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Youngest five-time champion",
+    "value": "33y 201d",
+    "drivers": [
+      "Michael Schumacher"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "2002",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Youngest championship leader",
+    "value": "19y 216d",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "anchor": "Championships,_other",
+    "detail": "2026",
+    "group": false
+  },
+  {
+    "category": "Sprints",
+    "title": "Sprint wins in one season",
+    "value": "4",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Sprints,_other",
+    "detail": "2023, 2024",
+    "group": false
+  },
+  {
+    "category": "Sprints",
+    "title": "Youngest sprint winner",
+    "value": "19y 313d",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "anchor": "Sprints,_other",
+    "detail": "2026 British Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Sprints",
+    "title": "Youngest sprint pole winner",
+    "value": "18y 250d",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "anchor": "Sprints,_other",
+    "detail": "2025 Miami Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Sprints",
+    "title": "Youngest sprint fastest lap",
+    "value": "19y 271d",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "anchor": "Sprints,_other",
+    "detail": "2026 Canadian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Sprints",
+    "title": "Youngest sprint podium finisher",
+    "value": "19y 75d",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "anchor": "Sprints,_other",
+    "detail": "2025 São Paulo Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Team-mates",
+    "title": "Starts together",
+    "value": "104",
+    "drivers": [
+      "Michael Schumacher",
+      "Rubens Barrichello"
+    ],
+    "anchor": "Teammates",
+    "detail": "",
+    "group": true
+  },
+  {
+    "category": "Team-mates",
+    "title": "One-two finishes",
+    "value": "31",
+    "drivers": [
+      "Lewis Hamilton",
+      "Nico Rosberg"
+    ],
+    "anchor": "Teammates",
+    "detail": "",
+    "group": true
+  },
+  {
+    "category": "Team-mates",
+    "title": "Front-row lockouts",
+    "value": "44",
+    "drivers": [
+      "Lewis Hamilton",
+      "Nico Rosberg"
+    ],
+    "anchor": "Teammates",
+    "detail": "",
+    "group": true
+  },
+  {
+    "category": "Team-mates",
+    "title": "Front-row lockouts turned into one-twos",
+    "value": "27",
+    "drivers": [
+      "Lewis Hamilton",
+      "Nico Rosberg"
+    ],
+    "anchor": "Teammates",
+    "detail": "",
+    "group": true
+  },
+  {
+    "category": "Wins",
+    "title": "Hat-tricks in one season",
+    "value": "6",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Hat-tricks_and_Grand_slams",
+    "detail": "2023",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Youngest hat-trick",
+    "value": "19y 202d",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "anchor": "Hat-tricks_and_Grand_slams",
+    "detail": "2026 Chinese Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Oldest hat-trick",
+    "value": "46y 42d",
+    "drivers": [
+      "Juan Manuel Fangio"
+    ],
+    "anchor": "Hat-tricks_and_Grand_slams",
+    "detail": "1957 German Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Successive seasons with a grand slam",
+    "value": "5",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Hat-tricks_and_Grand_slams",
+    "detail": "2021 – 2025",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Grand slams in a row",
+    "value": "2",
+    "drivers": [
+      "Alberto Ascari",
+      "Jim Clark",
+      "Sebastian Vettel"
+    ],
+    "anchor": "Hat-tricks_and_Grand_slams",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Youngest grand slam",
+    "value": "19y 286d",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "anchor": "Hat-tricks_and_Grand_slams",
+    "detail": "2026 Monaco Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Oldest grand slam",
+    "value": "45y 43d",
+    "drivers": [
+      "Juan Manuel Fangio"
+    ],
+    "anchor": "Hat-tricks_and_Grand_slams",
+    "detail": "1956 German Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Overtakes",
+    "title": "Passes in one race",
+    "value": "26",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "anchor": "Overtakes",
+    "detail": "2026 Italian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Overtakes",
+    "title": "Passes in one season",
+    "value": "132",
+    "drivers": [
+      "Sebastian Vettel"
+    ],
+    "anchor": "Overtakes",
+    "detail": "2021",
+    "group": false
+  },
+  {
+    "category": "Overtakes",
+    "title": "Passes for the lead by a race winner",
+    "value": "15",
+    "drivers": [
+      "Jackie Stewart",
+      "Max Verstappen"
+    ],
+    "anchor": "Overtakes",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Overtakes",
+    "title": "Times passed in one season",
+    "value": "70",
+    "drivers": [
+      "Charles Pic"
+    ],
+    "anchor": "Overtakes",
+    "detail": "2012",
+    "group": false
+  },
+  {
+    "category": "Overtakes",
+    "title": "Places gained in one race",
+    "value": "30",
+    "drivers": [
+      "Jim Rathmann"
+    ],
+    "anchor": "Overtakes",
+    "detail": "1957 Indianapolis 500",
+    "group": false
+  },
+  {
+    "category": "Overtakes",
+    "title": "Places gained outside the Indianapolis 500",
+    "value": "26",
+    "drivers": [
+      "Roberto Mieres"
+    ],
+    "anchor": "Overtakes",
+    "detail": "1954 British Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Penalties",
+    "title": "Driving penalties in one race",
+    "value": "5",
+    "drivers": [
+      "Esteban Ocon"
+    ],
+    "anchor": "Penalties",
+    "detail": "2023 Austrian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Penalties",
+    "title": "Driving penalties in one season",
+    "value": "10",
+    "drivers": [
+      "Pastor Maldonado"
+    ],
+    "anchor": "Penalties",
+    "detail": "2014",
+    "group": false
+  },
+  {
+    "category": "Penalties",
+    "title": "Grid penalty in places",
+    "value": "80",
+    "drivers": [
+      "Gabriel Bortoleto"
+    ],
+    "anchor": "Penalties",
+    "detail": "2026 United States Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Penalties",
+    "title": "Quickest penalty",
+    "value": "9 seconds",
+    "drivers": [
+      "Sebastian Vettel"
+    ],
+    "anchor": "Penalties",
+    "detail": "2006 Turkish Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Milestones",
+    "title": "Youngest session participant",
+    "value": "17y 3d",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Other",
+    "detail": "2014 Japanese Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Milestones",
+    "title": "Starts without a win, pole or fastest lap",
+    "value": "158",
+    "drivers": [
+      "Martin Brundle"
+    ],
+    "anchor": "Other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Milestones",
+    "title": "Pit stops in one race",
+    "value": "7",
+    "drivers": [
+      "Alain Prost",
+      "Lance Stroll",
+      "Liam Lawson",
+      "George Russell",
+      "Sergio Pérez"
+    ],
+    "anchor": "Other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Milestones",
+    "title": "Pit stops by a race winner",
+    "value": "6",
+    "drivers": [
+      "Jenson Button",
+      "Max Verstappen"
+    ],
+    "anchor": "Other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Milestones",
+    "title": "Consecutive appearances in Q3",
+    "value": "103",
+    "drivers": [
+      "Valtteri Bottas"
+    ],
+    "anchor": "Other",
+    "detail": "2017 Australian Grand Prix – 2022 Saudi Arabian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Milestones",
+    "title": "Shortest career distance",
+    "value": "2 m",
+    "drivers": [
+      "Ernst Loof"
+    ],
+    "anchor": "Other",
+    "detail": "1953 German Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Milestones",
+    "title": "Career laps completed",
+    "value": "24,168 laps",
+    "drivers": [
+      "Fernando Alonso"
+    ],
+    "anchor": "Other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Milestones",
+    "title": "Career distance covered",
+    "value": "121,144 km",
+    "drivers": [
+      "Fernando Alonso"
+    ],
+    "anchor": "Other",
+    "detail": "",
+    "group": false
+  },
+  {
+    "category": "Milestones",
+    "title": "Highest winning average speed",
+    "value": "250.706 km/h",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Other",
+    "detail": "2025 Italian Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Milestones",
+    "title": "Lowest winning average speed",
+    "value": "53.583 km/h",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "anchor": "Other",
+    "detail": "2022 Japanese Grand Prix",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Youngest champion",
+    "drivers": [
+      "Fernando Alonso"
+    ],
+    "year": 2005,
+    "value": "24y 57d",
+    "detail": "Hamilton lowered the age record in 2008.",
+    "url": "https://www.formula1.com/en/latest/article/f1s-youngest-world-champions-as-antonelli-smashes-the-record.4otUr4h4wmWd6VmIEaNjzV",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Youngest champion",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "year": 2008,
+    "value": "23y 300d",
+    "detail": "Took the record from Alonso in Brazil. Vettel beat it in 2010.",
+    "url": "https://www.formula1.com/en/latest/article/f1s-youngest-world-champions-as-antonelli-smashes-the-record.4otUr4h4wmWd6VmIEaNjzV",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Youngest champion",
+    "drivers": [
+      "Sebastian Vettel"
+    ],
+    "year": 2010,
+    "value": "23y 133d",
+    "detail": "Passed Hamilton in Abu Dhabi. Held until 2026.",
+    "url": "https://www.formula1.com/en/latest/article/f1s-youngest-world-champions-as-antonelli-smashes-the-record.4otUr4h4wmWd6VmIEaNjzV",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Youngest champion",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "year": 2026,
+    "value": "20y 68d",
+    "detail": "Broke Vettel’s age record in Mexico City.",
+    "url": "https://www.formula1.com/en/latest/article/f1s-youngest-world-champions-as-antonelli-smashes-the-record.4otUr4h4wmWd6VmIEaNjzV",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Youngest race winner",
+    "drivers": [
+      "Fernando Alonso"
+    ],
+    "year": 2003,
+    "value": "22y 26d",
+    "detail": "Set in Hungary. Vettel later took the record.",
+    "url": "https://www.formula1.com/en/latest/article/he-could-perform-miracles-fernando-alonsos-debut-f1-season-remembered-by-those-who-were-there.5zl2hleCOqsR7fVb1wI2IA.5zl2hleCOqsR7fVb1wI2IA",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Youngest race winner",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "year": 2016,
+    "value": "18y 228d",
+    "detail": "Beat Vettel’s record at the Spanish Grand Prix.",
+    "url": "https://www.formula1.com/en/latest/article/f1s-youngest-world-champions-as-antonelli-smashes-the-record.4otUr4h4wmWd6VmIEaNjzV",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Grand Prix victories",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "year": 2020,
+    "value": "92 wins",
+    "detail": "Passed Michael Schumacher’s 91 victories in Portugal.",
+    "url": "https://www.formula1.com/en/latest/article/race-highlights-watch-all-the-action-as-hamilton-takes-a-record-92nd-win-in.2w8bNaxoH94jcSW97qVLfo.2w8bNaxoH94jcSW97qVLfo",
+    "group": false
+  },
+  {
+    "category": "Starts",
+    "title": "Grand Prix starts",
+    "drivers": [
+      "Fernando Alonso"
+    ],
+    "year": 2022,
+    "value": "350 starts",
+    "detail": "Passed Kimi Räikkönen on the Singapore grid.",
+    "url": "https://www.formula1.com/en/latest/article/he-could-perform-miracles-fernando-alonsos-debut-f1-season-remembered-by-those-who-were-there.5zl2hleCOqsR7fVb1wI2IA.5zl2hleCOqsR7fVb1wI2IA",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Winning streak",
+    "drivers": [
+      "Sebastian Vettel"
+    ],
+    "year": 2013,
+    "value": "9 wins",
+    "detail": "Verstappen surpassed this streak in 2023.",
+    "url": "https://www.formula1.com/en/latest/article/in-numbers-the-remarkable-records-verstappen-and-red-bull-broke-during-the.5rU6XbfSRwp1wH9Uzp4RxI",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Winning streak",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "year": 2023,
+    "value": "10 wins",
+    "detail": "Broke Vettel’s nine-race streak at Monza.",
+    "url": "https://www.formula1.com/en/latest/article/in-numbers-the-remarkable-records-verstappen-and-red-bull-broke-during-the.5rU6XbfSRwp1wH9Uzp4RxI",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Victories from pole in one season",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "year": 2023,
+    "value": "12 wins",
+    "detail": "Raised the previous mark of nine shared by Mansell and Vettel.",
+    "url": "https://www.formula1.com/en/latest/article/in-numbers-the-remarkable-records-verstappen-and-red-bull-broke-during-the.5rU6XbfSRwp1wH9Uzp4RxI",
+    "group": false
+  },
+  {
+    "category": "Wins",
+    "title": "Hat-tricks in one season",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "year": 2023,
+    "value": "6",
+    "detail": "Beat the five recorded by Ascari and Schumacher.",
+    "url": "https://www.formula1.com/en/latest/article/in-numbers-the-remarkable-records-verstappen-and-red-bull-broke-during-the.5rU6XbfSRwp1wH9Uzp4RxI",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Widest title margin in points",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "year": 2023,
+    "value": "290 pts",
+    "detail": "Beat Vettel’s 155-point margin from 2013.",
+    "url": "https://www.formula1.com/en/latest/article/in-numbers-the-remarkable-records-verstappen-and-red-bull-broke-during-the.5rU6XbfSRwp1wH9Uzp4RxI",
+    "group": false
+  },
+  {
+    "category": "Leading",
+    "title": "Laps led in one season",
+    "drivers": [
+      "Max Verstappen"
+    ],
+    "year": 2023,
+    "value": "1,003 laps",
+    "detail": "Passed Vettel’s 739 laps from 2011.",
+    "url": "https://www.formula1.com/en/latest/article/in-numbers-the-remarkable-records-verstappen-and-red-bull-broke-during-the.5rU6XbfSRwp1wH9Uzp4RxI",
+    "group": false
+  },
+  {
+    "category": "Qualifying",
+    "title": "Youngest pole winner",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "year": 2026,
+    "value": "19y 202d",
+    "detail": "Replaced Vettel as the youngest polesitter in Shanghai.",
+    "url": "https://www.formula1.com/en/latest/article/in-numbers-the-records-antonelli-has-broken-on-his-way-to-his-maiden-f1-title.2FB9yQ5qD7XzQ418HNlrfN",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Youngest championship leader",
+    "drivers": [
+      "Kimi Antonelli"
+    ],
+    "year": 2026,
+    "value": "19y 216d",
+    "detail": "Beat Hamilton’s age record from 2007.",
+    "url": "https://www.formula1.com/en/latest/article/in-numbers-the-records-antonelli-has-broken-on-his-way-to-his-maiden-f1-title.2FB9yQ5qD7XzQ418HNlrfN",
+    "group": false
+  },
+  {
+    "category": "Titles",
+    "title": "Youngest championship leader",
+    "drivers": [
+      "Lewis Hamilton"
+    ],
+    "year": 2007,
+    "value": "22 years",
+    "detail": "Held until Antonelli led the standings in 2026.",
+    "url": "https://www.formula1.com/en/latest/article/in-numbers-the-records-antonelli-has-broken-on-his-way-to-his-maiden-f1-title.2FB9yQ5qD7XzQ418HNlrfN",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Podiums without a victory",
+    "drivers": [
+      "Lando Norris"
+    ],
+    "year": 2024,
+    "value": "14 podiums",
+    "detail": "The mark reverted to Heidfeld when Norris won in Miami.",
+    "url": "https://www.formula1.com/en/information/drivers-hall-of-fame-lando-norris.1x6Yu55IhitkH8t4NnFMmK",
+    "group": false
+  },
+  {
+    "category": "Points",
+    "title": "First to score for different teams in both opening starts",
+    "drivers": [
+      "Oliver Bearman"
+    ],
+    "year": 2024,
+    "value": "2 teams",
+    "detail": "Scored for Ferrari and Haas in his first two starts.",
+    "url": "https://www.formula1.com/en/latest/article/its-my-fault-bearman-reflects-on-not-fully-deserved-point-in-baku-despite.MSVNYn1ZvBl4lpyFxL6td",
+    "group": false
+  },
+  {
+    "category": "Podiums",
+    "title": "Youngest rookie on the podium",
+    "drivers": [
+      "Lance Stroll"
+    ],
+    "year": 2017,
+    "value": "18y 239d",
+    "detail": "Set in Azerbaijan during his debut season.",
+    "url": "https://www.formula1.com/en/latest/article/azerbaijan-stats-stroll-the-youngest-rookie-to-reach-podium.tuXJHpnXpeAAo2c8wCg0s.tuXJHpnXpeAAo2c8wCg0s",
+    "group": false
+  }
+]
