@@ -14,7 +14,8 @@ import 'paywall_screen.dart';
 const pitChannel = MethodChannel('com.gridline.app/pit');
 
 class PitWall extends StatefulWidget {
-  const PitWall({super.key});
+  const PitWall({super.key, this.inTour = false});
+  final bool inTour;
   @override
   State<PitWall> createState() => _PitWallState();
 }
@@ -333,7 +334,9 @@ class _PitWallState extends State<PitWall> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-        appBar: AppBar(title: const Text('Pit Wall')),
+        appBar: AppBar(
+            automaticallyImplyLeading: !widget.inTour,
+            title: const Text('Pit Wall')),
         body: SafeArea(
             child: Center(
                 child: ConstrainedBox(
@@ -344,7 +347,9 @@ class _PitWallState extends State<PitWall> {
                             padding: const EdgeInsets.all(18),
                             children: [
                               Wrap(spacing: 8, children: [
-                                for (final (i, name) in tools.indexed)
+                                for (final (i, name) in tools
+                                    .take(widget.inTour ? 3 : tools.length)
+                                    .indexed)
                                   ChoiceChip(
                                       label: Text(name),
                                       selected: tab == i,

@@ -20,7 +20,8 @@ class DriverBell extends StatelessWidget {
 }
 
 class DriverAlerts extends StatefulWidget {
-  const DriverAlerts({super.key});
+  const DriverAlerts({super.key, this.inTour = false});
+  final bool inTour;
   @override
   State<DriverAlerts> createState() => _AlertsState();
 }
@@ -33,7 +34,9 @@ class _AlertsState extends State<DriverAlerts> {
     final news = context.watch<NewsProvider>();
     final stories = news.articles.where((a) => mentions(a, id ?? '')).toList();
     return Scaffold(
-        appBar: AppBar(title: const Text('Driver alerts')),
+        appBar: AppBar(
+            automaticallyImplyLeading: !widget.inTour,
+            title: const Text('Driver alerts')),
         body: RefreshIndicator(
             onRefresh: news.loadNews,
             child: ListView(

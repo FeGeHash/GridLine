@@ -1,7 +1,7 @@
 name: gridline
 description: GRIDLINE - YOUR RACE. YOUR GRID. Premium F1 companion app.
 publish_to: 'none'
-version: 1.0.0+11
+version: 1.0.0+12
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -50,6 +50,7 @@ flutter:
   assets:
     - assets/standings_2026.json
     - assets/driver_records.json
+    - assets/pro/
     - assets/images/
     - assets/images/duels/
     - assets/images/circuits/

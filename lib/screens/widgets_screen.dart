@@ -17,7 +17,8 @@ import '../widgets/launcher_cards.dart';
 
 class WidgetsScreen extends StatelessWidget {
   final bool main;
-  const WidgetsScreen({super.key, this.main = false});
+  const WidgetsScreen({super.key, this.main = false, this.inTour = false});
+  final bool inTour;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +29,7 @@ class WidgetsScreen extends StatelessWidget {
     final pro = context
         .watch<ProProvider>()
         .isFeatureAvailable(ProFeature.unlimitedWidgetCustomization);
-    final design = pro ? layouts.design : null;
+    final design = pro && !inTour ? layouts.design : null;
     void edit() {
       if (layouts.ready)
         Navigator.of(context)
@@ -164,14 +165,15 @@ class WidgetsScreen extends StatelessWidget {
                                         const Text(
                                             'Hold an empty spot on your home screen, then choose Widgets → GRIDLINE. Add as many cards as you like.'),
                                         const SizedBox(height: 16),
-                                        FilledButton.icon(
-                                            onPressed:
-                                                layouts.ready ? edit : null,
-                                            icon: Icon(pro
-                                                ? Icons.tune
-                                                : Icons.lock_outline),
-                                            label: const Text(
-                                                'Widget Studio  •  PRO')),
+                                        if (!inTour)
+                                          FilledButton.icon(
+                                              onPressed:
+                                                  layouts.ready ? edit : null,
+                                              icon: Icon(pro
+                                                  ? Icons.tune
+                                                  : Icons.lock_outline),
+                                              label: const Text(
+                                                  'Widget Studio  •  PRO')),
                                         if (design != null)
                                           const Padding(
                                               padding: EdgeInsets.only(top: 18),
@@ -209,31 +211,35 @@ class WidgetsScreen extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                  label: 'GridLine',
-                  child: Stack(children: [
-                    Image.asset('assets/images/wordmark_grid.png',
-                        width: 186, excludeFromSemantics: true),
-                    Image.asset('assets/images/wordmark_line.png',
-                        width: 186,
-                        color: theme.colorScheme.primary,
-                        excludeFromSemantics: true),
-                  ])),
-              const SizedBox(height: 2),
-              Text(
-                'YOUR RACE. YOUR GRID.',
-                style: TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w600,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                  letterSpacing: 2.5,
-                ),
-              ),
-            ],
-          ),
+          Flexible(
+              child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                          label: 'GridLine',
+                          child: Stack(children: [
+                            Image.asset('assets/images/wordmark_grid.png',
+                                width: 186, excludeFromSemantics: true),
+                            Image.asset('assets/images/wordmark_line.png',
+                                width: 186,
+                                color: theme.colorScheme.primary,
+                                excludeFromSemantics: true),
+                          ])),
+                      const SizedBox(height: 2),
+                      Text(
+                        'YOUR RACE. YOUR GRID.',
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w600,
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.5),
+                          letterSpacing: 2.5,
+                        ),
+                      ),
+                    ],
+                  ))),
           Container(
             width: 44,
             height: 44,

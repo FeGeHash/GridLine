@@ -1,3 +1,5 @@
+import 'pro_gallery.dart';
+import 'free_tour.dart';
 import 'package:flutter/foundation.dart';
 import 'duel_screen.dart';
 import 'guide.dart';
@@ -50,13 +52,25 @@ class SettingsScreen extends StatelessWidget {
 
           // PRO Section
           _ProBannerCard(theme: theme),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+              icon: const Icon(Icons.photo_library_outlined),
+              onPressed: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const ProGallery())),
+              label: const Text('Show Pro Features')),
           const SizedBox(height: 16),
           const Divider(),
           const SizedBox(height: 16),
 
           // PRO Features
           _SettingsSectionHeader(title: 'PRO Features', theme: theme),
-          _ProFeatureTile(title:'Head to head',subtitle:'Compare any two drivers over shared races',icon:Icons.compare_arrows,theme:theme,onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const DuelScreen()))),
+          _ProFeatureTile(
+              title: 'Head to head',
+              subtitle: 'Compare any two drivers over shared races',
+              icon: Icons.compare_arrows,
+              theme: theme,
+              onTap: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const DuelScreen()))),
           _ProFeatureTile(
             title: 'Advanced Statistics',
             subtitle: 'Driver analytics, comparisons, historical data',
@@ -68,7 +82,13 @@ class SettingsScreen extends StatelessWidget {
               );
             },
           ),
-          _ProFeatureTile(title:'Historical seasons',subtitle:'Championships, year comparisons and race results',icon:Icons.history,theme:theme,onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SeasonArchive()))),
+          _ProFeatureTile(
+              title: 'Historical seasons',
+              subtitle: 'Championships, year comparisons and race results',
+              icon: Icons.history,
+              theme: theme,
+              onTap: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const SeasonArchive()))),
           _ProFeatureTile(
             title: 'Race Weekend PRO',
             subtitle: 'Full schedule, session results, reminders',
@@ -100,11 +120,21 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 16),
 
           _SettingsSectionHeader(title: 'Help & privacy', theme: theme),
+          ListTile(
+              leading: Icon(Icons.play_circle_outline,
+                  color: theme.colorScheme.primary),
+              title: const Text('Replay tutorial'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => FreeTour.open(context)),
           for (final item in Guide.values)
-            ListTile(leading: Icon(item.icon, color: theme.colorScheme.primary),
-              title: Text(item.title), trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.push(context, MaterialPageRoute<void>(
-                builder: (_) => GuideScreen(item)))),
+            ListTile(
+                leading: Icon(item.icon, color: theme.colorScheme.primary),
+                title: Text(item.title),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                        builder: (_) => GuideScreen(item)))),
           const Divider(),
           // About Section
           _SettingsSectionHeader(title: 'About', theme: theme),
@@ -119,8 +149,7 @@ class SettingsScreen extends StatelessWidget {
             theme: theme,
           ),
           // Debug PRO unlock (only visible in debug builds)
-          if (kDebugMode)
-            _DebugProTile(theme: theme),
+          if (kDebugMode) _DebugProTile(theme: theme),
           const SizedBox(height: 110),
         ],
       ),
@@ -269,7 +298,8 @@ class _FavoriteDriverSelectorState extends State<_FavoriteDriverSelector> {
 }
 
 class DriverPicker extends StatelessWidget {
-  const DriverPicker({super.key});
+  const DriverPicker({super.key, this.onPicked});
+  final VoidCallback? onPicked;
   @override
   Widget build(BuildContext context) {
     final standings = context.watch<StandingsProvider>().driverStandings;
@@ -294,7 +324,7 @@ class DriverPicker extends StatelessWidget {
     return SafeArea(
         top: false,
         child: FractionallySizedBox(
-            heightFactor: .82,
+            heightFactor: onPicked == null ? .82 : 1,
             child: DefaultTabController(
                 length: 3,
                 child: Column(children: [
@@ -306,9 +336,10 @@ class DriverPicker extends StatelessWidget {
                                 style: TextStyle(
                                     fontSize: 21,
                                     fontWeight: FontWeight.w800))),
-                        IconButton(
-                            onPressed: () => Navigator.pop(context),
-                            icon: const Icon(Icons.close))
+                        if (onPicked == null)
+                          IconButton(
+                              onPressed: () => Navigator.pop(context),
+                              icon: const Icon(Icons.close))
                       ])),
                   TabBar(
                       labelPadding: EdgeInsets.zero,
@@ -372,7 +403,11 @@ class DriverPicker extends StatelessWidget {
                                       : null,
                                   onTap: () {
                                     favorites.setFavoriteDriver(row.key);
-                                    Navigator.pop(context);
+                                    if (onPicked != null) {
+                                      onPicked!();
+                                    } else {
+                                      Navigator.pop(context);
+                                    }
                                   });
                             });
                       })
@@ -399,7 +434,7 @@ class _FavoriteTeamSelectorState extends State<_FavoriteTeamSelector> {
     _TeamEntry(id: 'williams', name: 'Williams'),
     _TeamEntry(id: 'haas', name: 'Haas'),
     _TeamEntry(id: 'audi', name: 'Audi'),
-    _TeamEntry(id:'cadillac',name:'Cadillac'),
+    _TeamEntry(id: 'cadillac', name: 'Cadillac'),
     _TeamEntry(id: 'rb', name: 'Racing Bulls'),
   ];
 

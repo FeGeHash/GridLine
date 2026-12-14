@@ -81,15 +81,17 @@ class ChampionshipCard extends StatelessWidget {
                     Icon(Icons.sports_score,
                         color: theme.colorScheme.onSurface, size: 20),
                     const SizedBox(width: 10),
-                    const Text(
-                      'CHAMPIONSHIP',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                    const Spacer(),
+                    const Expanded(
+                        child: FittedBox(
+                            alignment: Alignment.centerLeft,
+                            fit: BoxFit.scaleDown,
+                            child: Text('CHAMPIONSHIP',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 1.5,
+                                )))),
+                    const SizedBox(width: 4),
                     const Text(
                       'SEE ALL',
                       style: TextStyle(

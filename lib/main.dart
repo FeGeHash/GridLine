@@ -1,3 +1,4 @@
+import 'screens/free_tour.dart';
 import 'core/services/alerts.dart';
 import 'widgets/launcher_publisher.dart';
 import 'core/services/home_widget.dart';
@@ -68,7 +69,7 @@ class GridLineApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             theme: base.copyWith(
                 colorScheme: base.colorScheme.copyWith(primary: accent)),
-            home: const MainNavigation(),
+            home: const MainNavigation(autoTour: true),
           );
         },
       ),
@@ -77,7 +78,8 @@ class GridLineApp extends StatelessWidget {
 }
 
 class MainNavigation extends StatefulWidget {
-  const MainNavigation({super.key});
+  const MainNavigation({super.key, this.autoTour = false});
+  final bool autoTour;
 
   @override
   State<MainNavigation> createState() => _MainNavigationState();
@@ -101,6 +103,7 @@ class _MainNavigationState extends State<MainNavigation> {
       if (!mounted) return;
       context.read<DriversProvider>().loadDrivers();
       context.read<StandingsProvider>().loadStandings();
+      if (widget.autoTour) FreeTour.showOnce(context);
       setupAlerts();
     });
   }

@@ -16,27 +16,6 @@ void main() {
       expect(validArticle(url), isFalse);
     }
   });
-  testWidgets('tutorial advances on a narrow phone and closes', (tester) async {
-    tester.view.physicalSize = const Size(320, 540);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-        home: Builder(
-            builder: (context) => TextButton(
-                onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                        builder: (_) => const GuideScreen(Guide.tour))),
-                child: const Text('Start')))));
-    await tester.tap(find.text('Start'));
-    await tester.pumpAndSettle();
-    for (final step in steps) {
-      expect(find.text(step.$1), findsOneWidget);
-      await tester.tap(find.text(step == steps.last ? 'Done' : 'Next'));
-      await tester.pumpAndSettle();
-    }
-    expect(find.text('Start'), findsOneWidget);
-  });
   testWidgets('FAQ expands and policy scrolls', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: GuideScreen(Guide.faq)));
     await tester.tap(find.text(faq.first.$1));

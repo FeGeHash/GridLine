@@ -27,22 +27,24 @@ class StandingsProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
+    // Make the first-run driver picker usable while live standings load.
+    final bundled = season == '2026' ||
+        (season == 'current' && DateTime.now().year == 2026);
+    if (bundled && _driverStandings.isEmpty) {
+      final snapshot =
+          await rootBundle.loadString('assets/standings_2026.json');
+      _driverStandings = (jsonDecode(snapshot) as List)
+          .map((r) => DriverStanding.fromJson(r))
+          .toList();
+      notifyListeners();
+    }
     final results = await Future.wait([
       _api.getDriverStandings(season: season),
       _api.getConstructorStandings(season: season),
     ]);
 
-    _driverStandings = results[0] as List<DriverStanding>;
-    if (_driverStandings.isEmpty &&
-        (season == '2026' ||
-            (season == 'current' && DateTime.now().year == 2026))) {
-      // Official final classification, https://www.formula1.com/en/results/2026/drivers
-      final snapshot =
-          await rootBundle.loadString('assets/standings_2026.json');
-      _driverStandings = (jsonDecode(snapshot) as List)
-          .map((row) => DriverStanding.fromJson(row))
-          .toList();
-    }
+    final live = results[0] as List<DriverStanding>;
+    if (live.isNotEmpty || !bundled) _driverStandings = live;
     _constructorStandings = results[1] as List<ConstructorStanding>;
 
     _isLoading = false;

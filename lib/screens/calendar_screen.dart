@@ -12,7 +12,8 @@ import 'race_weekend_screen.dart';
 String raceKey(Race race) => '${race.season}/${race.round}';
 
 class SeasonCalendar extends StatefulWidget {
-  const SeasonCalendar({super.key});
+  const SeasonCalendar({super.key, this.inTour = false});
+  final bool inTour;
   @override
   State<SeasonCalendar> createState() => _CalendarState();
 }
@@ -71,6 +72,7 @@ class _CalendarState extends State<SeasonCalendar> {
     final date = DateFormat('EEE d MMM  •  HH:mm');
     return Scaffold(
         appBar: AppBar(
+            automaticallyImplyLeading: !widget.inTour,
             title: const FittedBox(child: Text('Race calendar')),
             actions: [
               IconButton(
@@ -182,19 +184,21 @@ class _CalendarState extends State<SeasonCalendar> {
                                                           trailing: Text(utc
                                                               ? 'UTC'
                                                               : 'Local')),
-                                                    FilledButton(
-                                                        onPressed: () {
-                                                          Navigator.pop(sheet);
-                                                          Navigator.push(
-                                                              context,
-                                                              MaterialPageRoute(
-                                                                  builder: (_) =>
-                                                                      RaceWeekendScreen(
-                                                                          raceRound:
-                                                                              r.round)));
-                                                        },
-                                                        child: const Text(
-                                                            'Results & reminders  •  PRO'))
+                                                    if (!widget.inTour)
+                                                      FilledButton(
+                                                          onPressed: () {
+                                                            Navigator.pop(
+                                                                sheet);
+                                                            Navigator.push(
+                                                                context,
+                                                                MaterialPageRoute(
+                                                                    builder: (_) =>
+                                                                        RaceWeekendScreen(
+                                                                            raceRound:
+                                                                                r.round)));
+                                                          },
+                                                          child: const Text(
+                                                              'Results & reminders  •  PRO'))
                                                   ]))));
                                 }))
                     ])))));

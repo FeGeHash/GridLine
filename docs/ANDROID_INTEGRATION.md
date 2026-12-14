@@ -1,4 +1,4 @@
-# GridLine Android 1.0.0 (11)
+# GridLine Android 1.0.0 (12)
 
 Run Flutter commands at the repository root. The Flutter app in lib/ uses the Android host in android/. The separate root Gradle project does not build this interface. The Flutter host compiles the domain directory in app/src/main/java/com/gridline/app/domain so the Pit Wall channel uses the same Kotlin calculations as the unit tests.
 
@@ -19,6 +19,9 @@ flutter build apk --release --target-platform android-arm64,android-x64 --split-
 The phone build is `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`. Use the x86_64 file for compatible emulators. The second setting keeps the same version code as the universal build so a later ordinary update can replace it.
 
 ## App checks
+
+- The first launch after installing or upgrading to this tutorial opens a free tour. Choose a driver and check that Main and Records reflect the choice. Finish or skip and relaunch to verify the tour stays closed. Settings → Help & privacy → Replay tutorial opens it again.
+- In Settings, Show Pro Features opens four zoomable screenshots followed by And more. Anyone can view these examples. The plans button opens the normal Play billing screen.
 
 - On Main open Pit Wall. Compare one stop and two stops over the same lap count. Run a championship simulation with both sprint and race points. The simulation changes only the displayed table.
 - In Predictions save pole and podium picks for a round. Reload them and score against Jolpica qualifying and race results. Picks are editable and stored on the device.

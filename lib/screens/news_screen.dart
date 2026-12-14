@@ -14,7 +14,8 @@ import 'article_viewer_screen.dart';
 import '../core/theme/dashboard.dart';
 
 class NewsScreen extends StatefulWidget {
-  const NewsScreen({super.key});
+  const NewsScreen({super.key, this.inTour = false});
+  final bool inTour;
   @override
   State<NewsScreen> createState() => _NewsScreenState();
 }
@@ -215,63 +216,66 @@ class _NewsScreenState extends State<NewsScreen> with WidgetsBindingObserver {
                                             horizontal: 20),
                                         child: Text(provider.error!))),
                               // Category filter
-                              SliverToBoxAdapter(
-                                child: SizedBox(
-                                  height: 50,
-                                  child: ListView.separated(
-                                    scrollDirection: Axis.horizontal,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 16),
-                                    itemCount: provider.categories.length,
-                                    separatorBuilder: (_, __) =>
-                                        const SizedBox(width: 8),
-                                    itemBuilder: (context, index) {
-                                      final category =
-                                          provider.categories[index];
-                                      final locked =
-                                          index > 0 && !provider.canFilter;
-                                      final isSelected = !provider
-                                              .showBookmarksOnly &&
-                                          provider.selectedCategory == category;
-                                      return FilterChip(
-                                        avatar: locked
-                                            ? const Icon(Icons.lock_outline,
-                                                size: 15)
-                                            : null,
-                                        tooltip: locked
-                                            ? 'Filter by $category with Pro'
-                                            : category,
-                                        label: Text(category),
-                                        selected: isSelected,
-                                        onSelected: (_) {
-                                          if (locked) {
-                                            Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                    builder: (_) =>
-                                                        const PaywallScreen()));
-                                            return;
-                                          }
-                                          provider.selectCategory(category);
-                                        },
-                                        selectedColor:
-                                            theme.colorScheme.primary,
-                                        backgroundColor: theme
-                                            .colorScheme.surfaceContainerHighest
-                                            .withValues(alpha: 0.3),
-                                        labelStyle: TextStyle(
-                                          color: isSelected
-                                              ? Colors.white
-                                              : theme.colorScheme.onSurface
-                                                  .withValues(alpha: 0.7),
-                                        ),
-                                      );
-                                    },
+                              if (!widget.inTour)
+                                SliverToBoxAdapter(
+                                  child: SizedBox(
+                                    height: 50,
+                                    child: ListView.separated(
+                                      scrollDirection: Axis.horizontal,
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 16),
+                                      itemCount: provider.categories.length,
+                                      separatorBuilder: (_, __) =>
+                                          const SizedBox(width: 8),
+                                      itemBuilder: (context, index) {
+                                        final category =
+                                            provider.categories[index];
+                                        final locked =
+                                            index > 0 && !provider.canFilter;
+                                        final isSelected =
+                                            !provider.showBookmarksOnly &&
+                                                provider.selectedCategory ==
+                                                    category;
+                                        return FilterChip(
+                                          avatar: locked
+                                              ? const Icon(Icons.lock_outline,
+                                                  size: 15)
+                                              : null,
+                                          tooltip: locked
+                                              ? 'Filter by $category with Pro'
+                                              : category,
+                                          label: Text(category),
+                                          selected: isSelected,
+                                          onSelected: (_) {
+                                            if (locked) {
+                                              Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                      builder: (_) =>
+                                                          const PaywallScreen()));
+                                              return;
+                                            }
+                                            provider.selectCategory(category);
+                                          },
+                                          selectedColor:
+                                              theme.colorScheme.primary,
+                                          backgroundColor: theme.colorScheme
+                                              .surfaceContainerHighest
+                                              .withValues(alpha: 0.3),
+                                          labelStyle: TextStyle(
+                                            color: isSelected
+                                                ? Colors.white
+                                                : theme.colorScheme.onSurface
+                                                    .withValues(alpha: 0.7),
+                                          ),
+                                        );
+                                      },
+                                    ),
                                   ),
                                 ),
-                              ),
                               const SliverToBoxAdapter(
                                   child: SizedBox(height: 8)),
-                              if (provider.canFilter &&
+                              if (!widget.inTour &&
+                                  provider.canFilter &&
                                   !provider.showBookmarksOnly)
                                 SliverToBoxAdapter(
                                     child: ExpansionTile(

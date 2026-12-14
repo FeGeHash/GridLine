@@ -8,7 +8,8 @@ import 'article_viewer_screen.dart';
 import 'settings_screen.dart';
 
 class RecordsScreen extends StatefulWidget {
-  const RecordsScreen({super.key});
+  const RecordsScreen({super.key, this.inTour = false});
+  final bool inTour;
   @override
   State<RecordsScreen> createState() => _RecordsScreenState();
 }
@@ -59,29 +60,32 @@ class _RecordsScreenState extends State<RecordsScreen> {
     final id = context.watch<FavoritesProvider>().favoriteDriverId;
     final mine = favoriteOnly ?? (id != null);
     return Scaffold(
-        appBar: AppBar(title: const Text('Driver records'), actions: [
-          IconButton(
-              tooltip: 'Sources and coverage',
-              icon: const Icon(Icons.info_outline),
-              onPressed: () => showDialog<void>(
-                  context: context,
-                  builder: (c) => AlertDialog(
-                          title: const Text('About these records'),
-                          content: const SingleChildScrollView(
-                              child: Text(
-                                  'This offline snapshot covers the F1 World Championship through Abu Dhabi 2026. Records include shared marks and group results. For group results, the names identify participants.\n\nHistory lists selected record-breaking moments, including marks since surpassed. A driver may have other achievements outside this collection. Scoring rules differ by era.\n\nRecord data compiled from Wikipedia’s List of Formula One driver records and Formula1.com. Open an entry to check its online source.')),
-                          actions: [
-                            TextButton(
-                                onPressed: () {
-                                  Navigator.pop(c);
-                                  openSource(recordIndex);
-                                },
-                                child: const Text('Records index')),
-                            TextButton(
-                                onPressed: () => Navigator.pop(c),
-                                child: const Text('Close'))
-                          ])))
-        ]),
+        appBar: AppBar(
+            automaticallyImplyLeading: !widget.inTour,
+            title: const Text('Driver records'),
+            actions: [
+              IconButton(
+                  tooltip: 'Sources and coverage',
+                  icon: const Icon(Icons.info_outline),
+                  onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (c) => AlertDialog(
+                              title: const Text('About these records'),
+                              content: const SingleChildScrollView(
+                                  child: Text(
+                                      'This offline snapshot covers the F1 World Championship through Abu Dhabi 2026. Records include shared marks and group results. For group results, the names identify participants.\n\nHistory lists selected record-breaking moments, including marks since surpassed. A driver may have other achievements outside this collection. Scoring rules differ by era.\n\nRecord data compiled from Wikipedia’s List of Formula One driver records and Formula1.com. Open an entry to check its online source.')),
+                              actions: [
+                                TextButton(
+                                    onPressed: () {
+                                      Navigator.pop(c);
+                                      openSource(recordIndex);
+                                    },
+                                    child: const Text('Records index')),
+                                TextButton(
+                                    onPressed: () => Navigator.pop(c),
+                                    child: const Text('Close'))
+                              ])))
+            ]),
         body: SafeArea(
             child: Center(
                 child: ConstrainedBox(
