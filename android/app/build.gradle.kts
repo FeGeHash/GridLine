@@ -32,6 +32,12 @@ android {
         versionName = flutter.versionName
     }
 
+    // Compact sideloads trade a smaller download for native extraction at install.
+    // Keep normal APK and Play bundle packaging unchanged.
+    if (providers.gradleProperty("compactApk").orNull == "true") {
+        packaging.jniLibs.useLegacyPackaging = true
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

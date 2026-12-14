@@ -1,4 +1,4 @@
-# GridLine Android 1.0.0 (10)
+# GridLine Android 1.0.0 (11)
 
 Run Flutter commands at the repository root. The Flutter app in lib/ uses the Android host in android/. The separate root Gradle project does not build this interface. The Flutter host compiles the domain directory in app/src/main/java/com/gridline/app/domain so the Pit Wall channel uses the same Kotlin calculations as the unit tests.
 
@@ -7,6 +7,16 @@ Run Flutter commands at the repository root. The Flutter app in lib/ uses the An
 - Run `flutter pub get`, then `flutter test`.
 - From android/ run `gradlew.bat :app:testDebugUnitTest` to execute the domain tests.
 - From the root run `flutter build apk --release`. The current release configuration uses the local debug certificate for sideload testing. Configure upload signing before distributing a Play build.
+
+## Compact APK for Android phones
+
+Run the following from the repository root. The ARM64 APK includes the same assets and features. Android extracts the compressed native libraries at install time, so the download savings exceed the storage savings. Use the universal APK if the device ABI is unknown.
+
+```powershell
+flutter build apk --release --target-platform android-arm64,android-x64 --split-per-abi --android-project-arg=compactApk=true --android-project-arg=force-version-code-ignoring-abi=true
+```
+
+The phone build is `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`. Use the x86_64 file for compatible emulators. The second setting keeps the same version code as the universal build so a later ordinary update can replace it.
 
 ## App checks
 
