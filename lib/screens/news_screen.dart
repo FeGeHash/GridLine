@@ -90,7 +90,7 @@ class _NewsScreenState extends State<NewsScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: const Color(0xff0d0e0f),
       body: SafeArea(
           child: Center(
               child: ConstrainedBox(
@@ -164,7 +164,7 @@ class _NewsScreenState extends State<NewsScreen> with WidgetsBindingObserver {
                                                   : theme.colorScheme.primary
                                                       .withValues(alpha: 0.15),
                                               borderRadius:
-                                                  BorderRadius.circular(20),
+                                                  BorderRadius.circular(12),
                                             ),
                                             child: Row(
                                               children: [

@@ -100,7 +100,7 @@ class _FreeTourState extends State<FreeTour> {
           if (!popped && index > 0) go(index - 1);
         },
         child: Scaffold(
-            backgroundColor: Colors.black,
+            backgroundColor: const Color(0xff0d0e0f),
             body: SafeArea(
                 child: Center(
                     child: ConstrainedBox(

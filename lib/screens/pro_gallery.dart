@@ -144,7 +144,7 @@ class _Preview extends StatelessWidget {
   Widget build(BuildContext context) {
     final item = proHighlights[index];
     return Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: const Color(0xff0d0e0f),
         appBar: AppBar(title: Text(item.$2)),
         body: SafeArea(
             child: InteractiveViewer(

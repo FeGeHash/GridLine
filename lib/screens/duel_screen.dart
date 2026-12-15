@@ -95,9 +95,9 @@ class _DuelState extends State<DuelScreen> {
                       center: Alignment(first ? -.5 : .5, 0),
                       radius: 1.04,
                       colors: [
-                color.withValues(alpha: .88),
-                color.withValues(alpha: .24),
-                Colors.black
+                color.withValues(alpha: .40),
+                const Color(0xff202123),
+                const Color(0xff141517)
               ]))),
           if (d.driverNumber != null)
             Positioned(
@@ -185,14 +185,8 @@ class _DuelState extends State<DuelScreen> {
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                   color: const Color(0xff0a0a0f),
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: [
-                    for (final first in [true, false])
-                      BoxShadow(
-                          color: (first ? ca : cb).withValues(alpha: .16),
-                          blurRadius: 18,
-                          offset: Offset(first ? -6 : 6, 0))
-                  ]),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xff343537))),
               child: Stack(children: [
                 Row(children: [side(a, true), side(b, false)]),
                 Align(
@@ -351,14 +345,14 @@ class _DuelState extends State<DuelScreen> {
                   Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: Colors.white12),
                           gradient: LinearGradient(colors: [
                             Color.alphaBlend(
-                                ca.withValues(alpha: .12), Colors.black),
+                                ca.withValues(alpha: .07), Colors.black),
                             const Color(0xff101116),
                             Color.alphaBlend(
-                                cb.withValues(alpha: .12), Colors.black)
+                                cb.withValues(alpha: .07), Colors.black)
                           ])),
                       child: Column(children: [
                         stat('${results.length} shared GPs', label(a), label(b),

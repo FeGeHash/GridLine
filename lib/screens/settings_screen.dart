@@ -290,7 +290,7 @@ class _FavoriteDriverSelectorState extends State<_FavoriteDriverSelector> {
             context: context,
             isScrollControlled: true,
             useSafeArea: true,
-            backgroundColor: const Color(0xff101116),
+            backgroundColor: const Color(0xff0d0e0f),
             builder: (_) => const DriverPicker()),
       ),
     );
@@ -564,13 +564,13 @@ class _ProBannerCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            theme.colorScheme.primary.withValues(alpha: 0.15),
-            (theme.colorScheme.tertiary).withValues(alpha: 0.08),
+            const Color(0xff202123),
+            const Color(0xff141517),
           ],
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: theme.colorScheme.primary.withValues(alpha: 0.3),
+          color: theme.colorScheme.outline,
         ),
       ),
       child: Row(

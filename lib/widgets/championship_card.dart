@@ -85,7 +85,7 @@ class ChampionshipCard extends StatelessWidget {
                         child: FittedBox(
                             alignment: Alignment.centerLeft,
                             fit: BoxFit.scaleDown,
-                            child: Text('CHAMPIONSHIP',
+                            child: Text('DRIVER STANDINGS',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
@@ -158,7 +158,7 @@ class _StandingRow extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         color: isFavorite
-            ? theme.colorScheme.primary.withValues(alpha: 0.32)
+            ? theme.colorScheme.primary.withValues(alpha: 0.12)
             : Colors.transparent,
         border: isFavorite
             ? Border.all(
@@ -166,15 +166,7 @@ class _StandingRow extends StatelessWidget {
                 width: 1,
               )
             : null,
-        boxShadow: isFavorite
-            ? [
-                BoxShadow(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                  blurRadius: 12,
-                  spreadRadius: 1,
-                ),
-              ]
-            : null,
+
       ),
       child: Row(
         children: [

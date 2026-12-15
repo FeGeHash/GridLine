@@ -35,7 +35,7 @@ class StatisticsScreen extends StatelessWidget {
               gradient: LinearGradient(
                 colors: [theme.colorScheme.primary, theme.colorScheme.tertiary],
               ),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: const Row(
               children: [
@@ -192,7 +192,7 @@ class _StatsCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: theme.colorScheme.outline.withValues(alpha: 0.15),
         ),

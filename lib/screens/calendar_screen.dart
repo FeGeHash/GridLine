@@ -264,15 +264,15 @@ class _RaceTile extends StatelessWidget {
         child: Material(
             color: Colors.transparent,
             clipBehavior: Clip.antiAlias,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(12),
             child: Ink(
                 decoration: next
                     ? dashboardPanel(color)
                     : BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.white12),
                         gradient: const LinearGradient(
-                            colors: [Color(0xff17191f), Color(0xff0d0e13)])),
+                            colors: [Color(0xff202123), Color(0xff141517)])),
                 child: InkWell(
                     onTap: onTap,
                     child: Padding(

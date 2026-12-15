@@ -46,7 +46,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
-        backgroundColor: const Color(0xff101116),
+        backgroundColor: const Color(0xff0d0e0f),
         builder: (_) => const DriverPicker());
     if (mounted)
       change(() {

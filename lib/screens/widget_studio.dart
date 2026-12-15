@@ -65,9 +65,9 @@ class WidgetDesign {
     TileData(Metric.race, 1, .38, .25, .56),
   ];
   int? accent;
-  int background = 0xff08080b;
+  int background = 0xff191a1c;
   double opacity = 1;
-  bool glow = true;
+  bool glow = false;
   int home = 0;
   int count = 2;
 
@@ -298,7 +298,7 @@ class _WidgetStudioState extends State<WidgetStudio> {
               id: rosterDriver(id)!.fullName
           };
     return Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: const Color(0xff0d0e0f),
         appBar: AppBar(
             title: const FittedBox(child: Text('Widget studio')),
             actions: [
@@ -396,7 +396,7 @@ class _WidgetStudioState extends State<WidgetStudio> {
                             duration: const Duration(milliseconds: 220),
                             curve: Curves.easeOut,
                             decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                     color: board == index
                                         ? Theme.of(context).colorScheme.primary
@@ -594,7 +594,7 @@ class LayoutBoard extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: accent.withValues(alpha: .68)),
+                  border: Border.all(color: design.glow ? accent.withValues(alpha: .68) : const Color(0xff343537)),
                   color: Color(design.background)
                       .withValues(alpha: design.opacity),
                   gradient: design.glow

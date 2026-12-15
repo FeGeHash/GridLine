@@ -5,6 +5,7 @@ class AppTheme {
   static ThemeData getThemeData(GridLineTheme themeData) {
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Inter',
       brightness: Brightness.dark,
       colorScheme: ColorScheme.dark(
         primary: themeData.accentPrimary,
@@ -14,7 +15,7 @@ class AppTheme {
         onSecondary: themeData.textPrimary,
         surface: themeData.cardBackground,
         onSurface: themeData.textPrimary,
-        surfaceContainerHighest: themeData.background,
+        surfaceContainerHighest: themeData.cardBackground,
         outline: themeData.border,
       ),
       scaffoldBackgroundColor: themeData.background,
@@ -25,16 +26,16 @@ class AppTheme {
         titleTextStyle: TextStyle(
           color: themeData.textPrimary,
           fontSize: 20,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 2,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.6,
         ),
       ),
       cardTheme: CardThemeData(
         color: themeData.cardBackground,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: themeData.border.withValues(alpha: 0.5)),
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: themeData.border.withValues(alpha: 0.9)),
         ),
       ),
       textTheme: TextTheme(
@@ -119,7 +120,7 @@ class AppTheme {
         elevation: 0,
       ),
       dividerTheme: DividerThemeData(
-        color: themeData.border.withValues(alpha: 0.3),
+        color: themeData.border.withValues(alpha: 0.8),
         thickness: 1,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -128,7 +129,7 @@ class AppTheme {
           foregroundColor: themeData.textPrimary,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(9),
           ),
         ),
       ),
@@ -137,16 +138,27 @@ class AppTheme {
           foregroundColor: themeData.accentPrimary,
           side: BorderSide(color: themeData.accentPrimary),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(9),
           ),
         ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(backgroundColor: themeData.accentPrimary,
+          foregroundColor: Colors.white, elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9))),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true, fillColor: themeData.cardBackground,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: themeData.border)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: themeData.border)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: themeData.accentPrimary)),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: themeData.cardBackground,
         selectedColor: themeData.accentPrimary,
         labelStyle: TextStyle(color: themeData.textPrimary),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(8),
         ),
       ),
     );
