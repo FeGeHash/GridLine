@@ -185,7 +185,7 @@ class _DuelState extends State<DuelScreen> {
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                   color: const Color(0xff0a0a0f),
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     for (final first in [true, false])
                       BoxShadow(
@@ -351,7 +351,7 @@ class _DuelState extends State<DuelScreen> {
                   Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: Colors.white12),
                           gradient: LinearGradient(colors: [
                             Color.alphaBlend(

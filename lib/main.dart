@@ -7,7 +7,6 @@ import 'screens/widget_studio.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
-import 'core/theme/dashboard.dart';
 import 'core/providers/theme_provider.dart';
 import 'core/providers/favorites_provider.dart';
 import 'core/providers/drivers_provider.dart';
@@ -52,23 +51,12 @@ class GridLineApp extends StatelessWidget {
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, child) {
-          final favorite = context
-              .select<FavoritesProvider, String?>((p) => p.favoriteDriverId);
-          final constructor = context.select<StandingsProvider, String?>((p) =>
-              p.driverStandings
-                  .where((s) => s.driverId == favorite)
-                  .firstOrNull
-                  ?.constructorId);
-          final fallback = context.select<DriversProvider, String?>(
-              (p) => p.getDriverById(favorite ?? '')?.constructorId);
           final base = AppTheme.getThemeData(themeProvider.currentTheme);
-          final accent = constructorAccent(constructor ?? fallback);
           return MaterialApp(
             navigatorKey: alertNavigator,
             title: 'GRIDLINE',
             debugShowCheckedModeBanner: false,
-            theme: base.copyWith(
-                colorScheme: base.colorScheme.copyWith(primary: accent)),
+            theme: base,
             home: const MainNavigation(autoTour: true),
           );
         },
@@ -89,11 +77,11 @@ class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
   final _visited = <int>{0};
 
-  final List<Widget> _screens = const [
-    WidgetsScreen(main: true),
-    WidgetsScreen(),
-    NewsScreen(),
-    SettingsScreen(),
+  List<Widget> get _screens => [
+    WidgetsScreen(main: true, onOpenWidgets: () => setState(() { _visited.add(1); _currentIndex = 1; })),
+    const WidgetsScreen(),
+    const NewsScreen(),
+    const SettingsScreen(),
   ];
 
   @override
@@ -118,7 +106,7 @@ class _MainNavigationState extends State<MainNavigation> {
         children: [
           if (androidHome) const Positioned.fill(child: LauncherPublisher()),
           ColoredBox(
-              color: Colors.black,
+              color: theme.scaffoldBackgroundColor,
               child: TweenAnimationBuilder<double>(
                 tween: Tween(end: _currentIndex.toDouble()),
                 duration: MediaQuery.disableAnimationsOf(context)
@@ -182,24 +170,18 @@ class _CustomBottomNav extends StatelessWidget {
     return Container(
       height: 68,
       decoration: BoxDecoration(
-        color: const Color(0xff09090b),
-        borderRadius: BorderRadius.circular(20),
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.15),
+          color: theme.colorScheme.outline.withValues(alpha: 0.9),
           width: 1,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.4),
-            blurRadius: 20,
-            offset: const Offset(0, 4),
-          ),
-        ],
+
       ),
       child: Row(
         children: [
           _NavItem(
-              label: 'Main',
+              label: 'Home',
               icon: Icons.home_outlined,
               activeIcon: Icons.home_rounded,
               isSelected: currentIndex == 0,
@@ -263,22 +245,7 @@ class _NavItem extends StatelessWidget {
           curve: Curves.easeInOut,
           margin: const EdgeInsets.symmetric(horizontal: 1, vertical: 1),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(19),
-            border: isSelected
-                ? Border.all(color: selectedColor.withValues(alpha: .85))
-                : null,
-            color: isSelected
-                ? Colors.black.withValues(alpha: .94)
-                : Colors.transparent,
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: selectedColor.withValues(alpha: 0.62),
-                      blurRadius: 12,
-                      spreadRadius: 1,
-                    ),
-                  ]
-                : null,
+            border: Border(bottom: BorderSide(color: isSelected ? selectedColor : Colors.transparent, width: 3)),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

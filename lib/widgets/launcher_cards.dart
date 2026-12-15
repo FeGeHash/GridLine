@@ -35,8 +35,8 @@ class MonacoWeekend extends StatelessWidget {
             child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                        colors: [Colors.black, color.withValues(alpha: .19)])),
+                    gradient: const LinearGradient(
+                        colors: [Color(0xff202123), Color(0xff141517)])),
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -45,7 +45,7 @@ class MonacoWeekend extends StatelessWidget {
                             color: color, size: 18),
                         const SizedBox(width: 8),
                         Text(
-                            sessions ? 'SESSIONS   /   LOCAL' : 'UPCOMING RACE',
+                            sessions ? 'RACE WEEKEND / LOCAL' : 'NEXT RACE',
                             style: const TextStyle(
                                 fontWeight: FontWeight.w800, fontSize: 12)),
                         const Spacer(),
@@ -61,7 +61,7 @@ class MonacoWeekend extends StatelessWidget {
                                         : 'Season complete • No upcoming race')))
                       else ...[
                         if (!sessions) const Spacer(),
-                        Text(race.raceName,
+                        Text(race.raceName.toUpperCase(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -137,8 +137,8 @@ class LauncherStandings extends StatelessWidget {
                         decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(9),
                             gradient: LinearGradient(colors: [
-                              accent.withValues(alpha: .46),
-                              accent.withValues(alpha: .09)
+                              accent.withValues(alpha: .20),
+                              accent.withValues(alpha: .06)
                             ])),
                         child: favorite != null
                             ? _row(favorite, star: true)

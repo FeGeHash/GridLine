@@ -1,3 +1,4 @@
+import '../widgets/editorial_home.dart';
 import 'records_screen.dart';
 import 'calendar_screen.dart';
 import 'pit_wall.dart';
@@ -12,12 +13,12 @@ import '../core/providers/favorites_provider.dart';
 import 'package:flutter/material.dart';
 
 import '../widgets/favorite_driver_card.dart';
-import '../widgets/championship_card.dart';
 import '../widgets/launcher_cards.dart';
 
 class WidgetsScreen extends StatelessWidget {
   final bool main;
-  const WidgetsScreen({super.key, this.main = false, this.inTour = false});
+  const WidgetsScreen({super.key, this.main = false, this.inTour = false, this.onOpenWidgets});
+  final VoidCallback? onOpenWidgets;
   final bool inTour;
 
   @override
@@ -37,29 +38,9 @@ class WidgetsScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: Stack(
         children: [
-          // Subtle checkered pattern background
-          _CheckeredBackground(),
-          // Top red glow
-          Positioned(
-            top: -100,
-            left: -50,
-            child: Container(
-              width: 300,
-              height: 300,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    theme.colorScheme.primary.withValues(alpha: 0.15),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
           // Content
           SafeArea(
             child: Center(
@@ -70,6 +51,8 @@ class WidgetsScreen extends StatelessWidget {
                       slivers: [
                         if (main) ...[
                           SliverToBoxAdapter(child: _buildHeader(context)),
+                          const SliverToBoxAdapter(child: EditorialRaceHero()),
+                          SliverToBoxAdapter(child: EditorialQuickLinks(onOpenWidgets: onOpenWidgets ?? edit)),
                           SliverToBoxAdapter(
                               child: AnimatedSwitcher(
                                   duration: const Duration(milliseconds: 330),
@@ -102,7 +85,7 @@ class WidgetsScreen extends StatelessWidget {
                                                 size: 18),
                                             label: const Text('Records')))
                                   ]))),
-                          const SliverToBoxAdapter(child: ChampionshipCard()),
+                          const SliverToBoxAdapter(child: EditorialSummary()),
                           SliverToBoxAdapter(
                               child: Padding(
                                   padding:
@@ -149,7 +132,6 @@ class WidgetsScreen extends StatelessWidget {
                                                   label: Text(entry.$1)))
                                       ])
                                   ]))),
-                          const SliverToBoxAdapter(child: MonacoWeekend()),
                         ] else ...[
                           SliverToBoxAdapter(
                               child: Padding(
@@ -207,7 +189,7 @@ class WidgetsScreen extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(21, 28, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -217,16 +199,11 @@ class WidgetsScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Semantics(
-                          label: 'GridLine',
-                          child: Stack(children: [
-                            Image.asset('assets/images/wordmark_grid.png',
-                                width: 186, excludeFromSemantics: true),
-                            Image.asset('assets/images/wordmark_line.png',
-                                width: 186,
-                                color: theme.colorScheme.primary,
-                                excludeFromSemantics: true),
-                          ])),
+                      Row(children: [
+                        Icon(Icons.double_arrow_rounded, color: theme.colorScheme.primary, size: 33),
+                        const SizedBox(width: 8),
+                        const Text('GRIDLINE', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900, letterSpacing: .2)),
+                      ]),
                       const SizedBox(height: 2),
                       Text(
                         'YOUR RACE. YOUR GRID.',
@@ -235,7 +212,7 @@ class WidgetsScreen extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                           color: theme.colorScheme.onSurface
                               .withValues(alpha: 0.5),
-                          letterSpacing: 2.5,
+                          letterSpacing: 1.8,
                         ),
                       ),
                     ],
@@ -257,59 +234,4 @@ class WidgetsScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-class _CheckeredBackground extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Positioned.fill(
-      child: RepaintBoundary(
-          child: CustomPaint(
-              painter:
-                  _CheckeredPainter(Theme.of(context).colorScheme.primary))),
-    );
-  }
-}
-
-class _CheckeredPainter extends CustomPainter {
-  const _CheckeredPainter(this.accent);
-  final Color accent;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final edge = (size.width + size.width.clamp(0, 560)) / 2;
-    final streak = Paint()
-      ..strokeWidth = 3
-      ..color = accent.withValues(alpha: .36);
-    for (final offset in [0.0, 13.0]) {
-      canvas.drawLine(
-          Offset(edge + offset, 60), Offset(edge - 136 + offset, 196), streak);
-      canvas.drawLine(Offset(edge - 202 + offset, 0),
-          Offset(edge - 300 + offset, 98), streak);
-    }
-    final paint = Paint()..color = Colors.white.withValues(alpha: .025);
-    canvas.skew(-.55, 0);
-    const squareSize = 34.0;
-
-    // Limit drawing to viewport for performance
-    final maxX = size.width.clamp(0, 2000);
-    final maxY = size.height.clamp(0, 190);
-
-    for (double x = 0; x < maxX; x += squareSize) {
-      for (double y = 0; y < maxY; y += squareSize) {
-        final row = (y / squareSize).floor();
-        final col = (x / squareSize).floor();
-        if ((row + col) % 2 == 0) {
-          canvas.drawRect(
-            Rect.fromLTWH(x, y, squareSize, squareSize),
-            paint,
-          );
-        }
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_CheckeredPainter oldDelegate) =>
-      accent != oldDelegate.accent;
 }

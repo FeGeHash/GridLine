@@ -290,7 +290,7 @@ class _FavoriteDriverSelectorState extends State<_FavoriteDriverSelector> {
             context: context,
             isScrollControlled: true,
             useSafeArea: true,
-            backgroundColor: const Color(0xff101116),
+            backgroundColor: const Color(0xff0d0e0f),
             builder: (_) => const DriverPicker()),
       ),
     );

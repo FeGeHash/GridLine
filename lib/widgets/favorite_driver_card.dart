@@ -35,176 +35,37 @@ class FavoriteDriverCard extends StatelessWidget {
     final points = standing?.points;
     final number = driver?.permanentNumber ?? standing?.driverNumber ?? '-';
     return RacingFrame(
-        hero: true,
-        child: SizedBox(
-            height: 216,
-            child: Stack(children: [
-              Positioned.fill(
-                  child: Align(
-                      alignment: const Alignment(-.12, 1),
-                      child: ImageResolver.heroPortrait(
-                          favoriteDriverId, fullName))),
-              // Content overlay
-              Positioned(
-                left: 20,
-                top: 16,
-                right: 20,
-                child: Row(
-                  children: [
-                    Icon(Icons.star,
-                        color: theme.colorScheme.primary, size: 18),
-                    const SizedBox(width: 8),
-                    const Expanded(
-                        child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              'FAVORITE DRIVER',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 1.5,
-                              ),
-                            ))),
-                    if (!launcher) ...[
-                      InkWell(
-                          onTap: () => showModalBottomSheet<void>(
-                              context: context,
-                              useSafeArea: true,
-                              isScrollControlled: true,
-                              builder: (_) => const DriverPicker()),
-                          child: const Text(
-                            'CHANGE',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1,
-                            ),
-                          )),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.arrow_forward, size: 14)
-                    ],
-                  ],
-                ),
-              ),
-              // Driver number + name on left
-              Positioned(
-                left: 20,
-                bottom: 26,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      number,
-                      style: TextStyle(
-                        fontSize: 52,
-                        fontWeight: FontWeight.w900,
-                        color: theme.colorScheme.primary,
-                        height: 0.9,
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    SizedBox(
-                      width: 106,
-                      child: Text(
-                        fullName,
-                        style: const TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          height: 1.1,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    if (team != null)
-                      Row(
-                        children: [
-                          Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(6),
-                              child: ImageResolver.teamImage(
-                                team,
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            team,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-              ),
-              // Position + Points on right
-              Positioned(
-                right: 20,
-                bottom: 26,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      position != null ? ordinalPosition(position) : '--',
-                      style: const TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                        height: 1,
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    const Text(
-                      'Championship',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const Text(
-                      'Position',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      points != null
-                          ? '${formatStandingPoints(points)} pts'
-                          : '-- pts',
-                      style: const TextStyle(
-                        fontSize: 23,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        height: 1,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    const Text(
-                      'Total Points',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ])));
+      hero: true,
+      child: SizedBox(height: 206, child: Stack(children: [
+        Positioned.fill(child: Align(alignment: Alignment.centerRight,
+          child: ImageResolver.heroPortrait(favoriteDriverId, fullName))),
+        Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+          colors: [const Color(0xff121315), const Color(0xff121315).withValues(alpha: .88), Colors.transparent],
+          stops: const [0, .35, .76])))),
+        Positioned.fill(child: Padding(padding: const EdgeInsets.all(15), child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const EditorialLabel('Featured driver'),
+            const Spacer(),
+            FractionallySizedBox(widthFactor: .63, alignment: Alignment.centerLeft, child: Text(
+              fullName.toUpperCase(), maxLines: 3, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 25, height: 1.02, fontWeight: FontWeight.w900))),
+            const SizedBox(height: 6),
+            if (team != null) FractionallySizedBox(widthFactor: .63, alignment: Alignment.centerLeft, child: Text(
+              team.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 10, letterSpacing: 1.1, color: Colors.white70))),
+            const Spacer(),
+            Row(children: [
+              Text(number, style: TextStyle(fontSize: 30, fontStyle: FontStyle.italic, fontWeight: FontWeight.w900, color: theme.colorScheme.primary)),
+              const SizedBox(width: 9),
+              Flexible(child: Text(position == null ? 'STANDINGS UNAVAILABLE' : 'P$position  •  ${points == null ? '—' : formatStandingPoints(points)} PTS',
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700))),
+              const Spacer(),
+              if (!launcher) IconButton(onPressed: () => showModalBottomSheet<void>(context: context, useSafeArea: true,
+                isScrollControlled: true, builder: (_) => const DriverPicker()), icon: const Icon(Icons.arrow_forward_rounded), tooltip: 'Change favorite driver'),
+            ]),
+          ]))),
+      ])),
+    );
   }
 
   Widget _buildEmptyState(BuildContext context) {

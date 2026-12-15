@@ -61,13 +61,13 @@ class _RaceHeader extends StatelessWidget {
             : null,
         gradient: LinearGradient(
           colors: [
-            theme.colorScheme.primary.withValues(alpha: 0.15),
-            (theme.colorScheme.tertiary).withValues(alpha: 0.05),
+            const Color(0xff202123),
+            const Color(0xff141517),
           ],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: theme.colorScheme.primary.withValues(alpha: 0.3),
+          color: theme.colorScheme.outline,
         ),
       ),
       child: Column(
@@ -84,7 +84,7 @@ class _RaceHeader extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            race.raceName,
+            race.raceName.toUpperCase(),
             style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w900,

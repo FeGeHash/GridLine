@@ -298,7 +298,7 @@ class _WidgetStudioState extends State<WidgetStudio> {
               id: rosterDriver(id)!.fullName
           };
     return Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: const Color(0xff0d0e0f),
         appBar: AppBar(
             title: const FittedBox(child: Text('Widget studio')),
             actions: [
@@ -396,7 +396,7 @@ class _WidgetStudioState extends State<WidgetStudio> {
                             duration: const Duration(milliseconds: 220),
                             curve: Curves.easeOut,
                             decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                     color: board == index
                                         ? Theme.of(context).colorScheme.primary

@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 
 enum GridLineTheme {
   carbonRed(
-    name: 'Carbon Red',
-    background: Color(0xFF0B0D10),
-    cardBackground: Color(0xFF1B1F25),
-    accentPrimary: Color(0xFFE10600),
-    accentSecondary: Color(0xFFFF3B30),
-    accentTertiary: Color(0xFFFF5A50),
+    name: 'Editorial Red',
+    background: Color(0xFF0D0E0F),
+    cardBackground: Color(0xFF191A1C),
+    accentPrimary: Color(0xFFD71920),
+    accentSecondary: Color(0xFFB91C23),
+    accentTertiary: Color(0xFFF04B50),
     textPrimary: Color(0xFFFFFFFF),
-    textSecondary: Color(0xFFA0A6B0),
-    textMuted: Color(0xFF656B75),
-    border: Color(0xFF303640),
+    textSecondary: Color(0xFFB9BBBE),
+    textMuted: Color(0xFF909398),
+    border: Color(0xFF343537),
   ),
   midnightBlue(
     name: 'Midnight Blue',
