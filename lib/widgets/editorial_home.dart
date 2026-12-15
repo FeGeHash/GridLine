@@ -11,7 +11,6 @@ import '../core/utils/image_resolver.dart';
 import '../screens/calendar_screen.dart';
 import '../screens/settings_screen.dart';
 import '../screens/race_weekend_screen.dart';
-import 'championship_card.dart';
 
 class EditorialRaceHero extends StatefulWidget {
   const EditorialRaceHero({super.key});
@@ -89,7 +88,7 @@ class EditorialQuickLinks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final actions = [
-      ('Teams', Icons.flag_outlined, () { Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())); }),
+      ('Teams', Icons.flag_outlined, () { Navigator.push(context, MaterialPageRoute(builder: (_) => const EditorialStandingsScreen(initialIndex: 1))); }),
       ('Drivers', Icons.person_outline, () { showModalBottomSheet<void>(context: context, useSafeArea: true, isScrollControlled: true, builder: (_) => const DriverPicker()); }),
       ('Widgets', Icons.grid_view_outlined, onOpenWidgets),
     ];
@@ -133,8 +132,7 @@ class EditorialSummary extends StatelessWidget {
         ]),
         const Divider(),
       ],
-      TextButton(onPressed: () => showModalBottomSheet<void>(context: context, useSafeArea: true, isScrollControlled: true,
-        builder: (_) => const FractionallySizedBox(heightFactor: .85, child: SingleChildScrollView(child: ChampionshipCard()))),
+      TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const EditorialStandingsScreen())),
         child: const Text('Full standings →', style: TextStyle(fontSize: 11))),
     ]));
     final schedule = card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -157,5 +155,47 @@ class EditorialSummary extends StatelessWidget {
       child: LayoutBuilder(builder: (_, c) => c.maxWidth < 320 || MediaQuery.textScalerOf(context).scale(14) > 18
         ? Column(children: [drivers, const SizedBox(height: 8), schedule])
         : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: drivers), const SizedBox(width: 8), Expanded(child: schedule)])));
+  }
+}
+
+class EditorialStandingsScreen extends StatelessWidget {
+  const EditorialStandingsScreen({super.key, this.initialIndex = 0});
+  final int initialIndex;
+  @override
+  Widget build(BuildContext context) {
+    final standings = context.watch<StandingsProvider>();
+    final accent = Theme.of(context).colorScheme.primary;
+    Widget row(int position, String name, String team, double points, String detail) =>
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: dashboardPanel(accent),
+        child: Row(children: [
+          Container(width: 32, height: 34, alignment: Alignment.center,
+            decoration: BoxDecoration(color: const Color(0xff292a2c), borderRadius: BorderRadius.circular(6)),
+            child: Text('$position', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))),
+          const SizedBox(width: 10),
+          ImageResolver.teamImage(team, width: 36, height: 32),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(name.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+            Text(detail, style: const TextStyle(fontSize: 11, color: Colors.white70)),
+          ])),
+          Text(formatStandingPoints(points), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+          const SizedBox(width: 4),
+          const Text('PTS', style: TextStyle(fontSize: 9, color: Colors.white70)),
+        ]));
+    Widget list(List<Widget> children) => children.isEmpty
+      ? const Center(child: Text('Standings unavailable'))
+      : ListView.separated(padding: const EdgeInsets.all(14), itemCount: children.length,
+        itemBuilder: (_, i) => children[i], separatorBuilder: (_, __) => const SizedBox(height: 7));
+    return DefaultTabController(initialIndex: initialIndex, length: 2, child: Scaffold(
+      appBar: AppBar(title: const Text('CHAMPIONSHIP'), bottom: const TabBar(tabs: [
+        Tab(text: 'DRIVERS'), Tab(text: 'TEAMS'),
+      ])),
+      body: TabBarView(children: [
+        list([for (final d in standings.driverStandings) row(d.position, d.driverName, d.teamName, d.points, d.teamName)]),
+        list([for (final t in standings.constructorStandings) row(t.position, t.constructorName, t.constructorName, t.points, '${t.wins} wins')]),
+      ]),
+    ));
   }
 }
