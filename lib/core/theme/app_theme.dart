@@ -2,15 +2,17 @@ import 'package:flutter/material.dart';
 import 'theme_data.dart';
 
 class AppTheme {
-  static ThemeData getThemeData(GridLineTheme themeData) {
+  static ThemeData getThemeData(GridLineTheme themeData, {Color? accent}) {
+    final primary = accent ?? themeData.accentPrimary;
+    final ink = primary.computeLuminance() > .18 ? Colors.black : Colors.white;
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: ColorScheme.dark(
-        primary: themeData.accentPrimary,
-        onPrimary: themeData.textPrimary,
-        primaryContainer: themeData.accentSecondary,
-        secondary: themeData.accentTertiary,
+        primary: primary,
+        onPrimary: ink,
+        primaryContainer: accent ?? themeData.accentSecondary,
+        secondary: accent ?? themeData.accentTertiary,
         onSecondary: themeData.textPrimary,
         surface: themeData.cardBackground,
         onSurface: themeData.textPrimary,
@@ -113,7 +115,7 @@ class AppTheme {
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: themeData.cardBackground,
-        selectedItemColor: themeData.accentPrimary,
+        selectedItemColor: primary,
         unselectedItemColor: themeData.textSecondary,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
@@ -124,8 +126,8 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: themeData.accentPrimary,
-          foregroundColor: themeData.textPrimary,
+          backgroundColor: primary,
+          foregroundColor: ink,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -134,8 +136,8 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: themeData.accentPrimary,
-          side: BorderSide(color: themeData.accentPrimary),
+          foregroundColor: primary,
+          side: BorderSide(color: primary),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -143,7 +145,7 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: themeData.cardBackground,
-        selectedColor: themeData.accentPrimary,
+        selectedColor: primary,
         labelStyle: TextStyle(color: themeData.textPrimary),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),

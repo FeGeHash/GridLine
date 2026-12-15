@@ -16,12 +16,55 @@ import 'launcher_cards.dart';
 
 /// Render independently of the visible tab and scroll position.
 class LauncherPublisher extends StatefulWidget {
+  static final publisher = GlobalKey<_LauncherPublisherState>();
+  static Future<bool> prepare(String key) async {
+    final state = publisher.currentState;
+    if (state == null) return false;
+    return state
+        .prepare(key)
+        .timeout(const Duration(seconds: 10), onTimeout: () => false);
+  }
+
   const LauncherPublisher({super.key});
   @override
   State<LauncherPublisher> createState() => _LauncherPublisherState();
 }
 
-class _LauncherPublisherState extends State<LauncherPublisher> {
+class _LauncherPublisherState extends State<LauncherPublisher>
+    with WidgetsBindingObserver {
+  int retries = 0;
+  Completer<void>? pending;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      setState(() {
+        requested = {};
+        sent = {};
+      });
+    }
+  }
+
+  Future<bool> prepare(String key) async {
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || !requested.containsKey(key)) return false;
+    if (sent[key] != requested[key] && pending == null) {
+      setState(() {
+        requested = {};
+      });
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    while (mounted && pending != null) {
+      await pending!.future;
+    }
+    return mounted && sent[key] != null && sent[key] == requested[key];
+  }
+
   final keys = <String, GlobalKey>{};
   Timer? debounce;
   int revision = 0;
@@ -31,6 +74,8 @@ class _LauncherPublisherState extends State<LauncherPublisher> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    pending?.complete();
     debounce?.cancel();
     super.dispose();
   }
@@ -44,11 +89,12 @@ class _LauncherPublisherState extends State<LauncherPublisher> {
         if (inputs[name] == sent[name]) continue;
         final boundary = keys[name]?.currentContext?.findRenderObject()
             as RenderRepaintBoundary?;
-        if (boundary == null || !boundary.attached || !boundary.hasSize) return;
+        if (boundary == null || !boundary.attached || !boundary.hasSize)
+          throw StateError('Widget $name is not painted');
         final image = await boundary.toImage(pixelRatio: 1.55);
         try {
           final png = await image.toByteData(format: ui.ImageByteFormat.png);
-          if (png == null) return;
+          if (png == null) throw StateError('Cannot encode $name');
           batch[name] = png.buffer.asUint8List();
         } finally {
           image.dispose();
@@ -61,18 +107,21 @@ class _LauncherPublisherState extends State<LauncherPublisher> {
         if (!inputs.containsKey(key) && (sent.isEmpty || sent.containsKey(key)))
           batch[key] = null;
       }
-      final previous = sent;
-      sent = inputs;
-      try {
-        if (batch.isNotEmpty) await homeChannel.invokeMethod('patch', batch);
-      } catch (_) {
-        if (identical(sent, inputs)) sent = previous;
-        rethrow;
-      }
+      if (batch.isNotEmpty) await homeChannel.invokeMethod('patch', batch);
+      if (mounted && version == revision) sent = inputs;
     } catch (error) {
       debugPrint('Widget refresh failed: $error');
     } finally {
-      if (mounted && version == revision) setState(() => rendering = false);
+      if (mounted && version == revision) {
+        if (!identical(sent, inputs) && retries++ < 2) {
+          debounce = Timer(const Duration(milliseconds: 500),
+              () => publish(version, inputs));
+        } else {
+          pending?.complete();
+          pending = null;
+          setState(() => rendering = false);
+        }
+      }
     }
   }
 
@@ -123,6 +172,8 @@ class _LauncherPublisherState extends State<LauncherPublisher> {
             )
     };
     if (!mapEquals(requested, inputs)) {
+      pending ??= Completer<void>();
+      retries = 0;
       requested = inputs;
       final version = ++revision;
       debounce?.cancel();

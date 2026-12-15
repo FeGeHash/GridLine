@@ -1,3 +1,4 @@
+import '../widgets/pin_button.dart';
 import 'records_screen.dart';
 import 'calendar_screen.dart';
 import 'pit_wall.dart';
@@ -163,7 +164,7 @@ class WidgetsScreen extends StatelessWidget {
                                             style: theme.textTheme.titleLarge),
                                         const SizedBox(height: 12),
                                         const Text(
-                                            'Hold an empty spot on your home screen, then choose Widgets → GRIDLINE. Add as many cards as you like.'),
+                                            'Choose a widget below and confirm its placement on your home screen.'),
                                         const SizedBox(height: 16),
                                         if (!inTour)
                                           FilledButton.icon(
@@ -186,12 +187,13 @@ class WidgetsScreen extends StatelessWidget {
                               child: Padding(
                                   padding: EdgeInsets.all(18),
                                   child: Text('HOME SCREEN PRESETS'))),
-                          const SliverToBoxAdapter(
-                              child: FavoriteDriverCard(launcher: true)),
-                          const SliverToBoxAdapter(child: MonacoWeekend()),
-                          const SliverToBoxAdapter(
-                              child: MonacoWeekend(sessions: true)),
-                          const SliverToBoxAdapter(child: LauncherStandings()),
+                          for (final entry in launcherPresets.entries)
+                            SliverToBoxAdapter(
+                                child: Column(children: [
+                              entry.value,
+                              PinButton(widgetId: entry.key),
+                              const SizedBox(height: 16)
+                            ])),
                         ],
                         // Bottom spacing for nav
                         const SliverToBoxAdapter(child: SizedBox(height: 100)),

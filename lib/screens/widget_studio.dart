@@ -1,5 +1,5 @@
 import 'package:intl/intl.dart';
-import 'package:flutter/services.dart';
+import '../widgets/pin_button.dart';
 import '../core/providers/races_provider.dart';
 import 'dart:convert';
 
@@ -742,21 +742,7 @@ class CustomDashboard extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 child: Column(children: [
                   LayoutBoard(design: design, index: i),
-                  TextButton.icon(
-                      icon: const Icon(Icons.add_to_home_screen),
-                      label: Text('Pin Custom ${i + 1}'),
-                      onPressed: () async {
-                        bool ok = false;
-                        try {
-                          ok = await const MethodChannel('com.gridline.app/pin')
-                                  .invokeMethod<bool>('pin', 'custom$i') ??
-                              false;
-                        } catch (_) {}
-                        if (!ok && context.mounted)
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                              content: Text(
-                                  'Hold the home screen → Widgets → GridLine → Custom ${i + 1}')));
-                      })
+                  PinButton(widgetId: 'custom$i')
                 ]))
       ]);
 }

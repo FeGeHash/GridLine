@@ -1,3 +1,5 @@
+import 'appearance.dart';
+import 'pro_gallery.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/championship_card.dart';
@@ -24,20 +26,25 @@ class FreeTour extends StatefulWidget {
 
   static Future<void> open(BuildContext context) async {
     final motion = !MediaQuery.disableAnimationsOf(context);
-    await Navigator.of(context).push<void>(PageRouteBuilder(
-        transitionDuration:
-            motion ? const Duration(milliseconds: 380) : Duration.zero,
-        reverseTransitionDuration:
-            motion ? const Duration(milliseconds: 260) : Duration.zero,
-        pageBuilder: (_, a, b) => const FreeTour(),
-        transitionsBuilder: (_, a, b, child) => FadeTransition(
-            opacity: a,
-            child: ScaleTransition(
-                scale: Tween(begin: .94, end: 1.0).animate(
-                    CurvedAnimation(parent: a, curve: Curves.easeOutCubic)),
-                child: child))));
+    final finished = await Navigator.of(context).push<bool>(
+        PageRouteBuilder<bool>(
+            transitionDuration:
+                motion ? const Duration(milliseconds: 380) : Duration.zero,
+            reverseTransitionDuration:
+                motion ? const Duration(milliseconds: 260) : Duration.zero,
+            pageBuilder: (_, a, b) => const FreeTour(),
+            transitionsBuilder: (_, a, b, child) => FadeTransition(
+                opacity: a,
+                child: ScaleTransition(
+                    scale: Tween(begin: .94, end: 1.0).animate(
+                        CurvedAnimation(parent: a, curve: Curves.easeOutCubic)),
+                    child: child))));
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(seenKey, true);
+    if (finished == true && context.mounted) {
+      await Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const ProGallery()));
+    }
   }
 
   @override
@@ -46,13 +53,15 @@ class FreeTour extends StatefulWidget {
 
 class _FreeTourState extends State<FreeTour> {
   static const hints = [
-    'Choose a favorite to give GridLine your team’s colors.',
-    'Tap a driver to see your dashboard. You can change your pick in Settings.',
+    'Pick your driver, team and colors, then explore GridLine.',
+    'Choose a driver to follow on your dashboard.',
+    'Pick your favorite team. It can be different from your driver’s team.',
+    'Follow your team’s colors or choose a fixed color.',
     'Your driver and the top five are on Main. Tap See all for the full standings.',
     'Open Records on Main to find shared records and see who broke them in History.',
     'Bookmark a race to keep it in Saved. Tap the race for local session times.',
     'Try a pit strategy, simulate the standings or save your predictions on Pit Wall.',
-    'Hold a blank spot on your home screen, then choose Widgets → GridLine to add a card.',
+    'Tap Add to home screen under a widget, then confirm in Android.',
     'Tap the bookmark on a story to save it. The bookmark count opens your reading list.',
     'The bell on Main opens driver alerts. Turn them on here if you want notifications.'
   ];
@@ -61,7 +70,7 @@ class _FreeTourState extends State<FreeTour> {
   void go(int next) {
     FocusScope.of(context).unfocus();
     if (next >= hints.length || next < 0) {
-      Navigator.pop(context);
+      Navigator.pop(context, next >= hints.length);
       return;
     }
     setState(() {
@@ -75,16 +84,22 @@ class _FreeTourState extends State<FreeTour> {
         1 => DriverPicker(onPicked: () {
             if (index == 1) go(2);
           }),
-        2 => ListView(children: const [
+        2 => TeamPicker(onPicked: () {
+            if (index == 2) go(3);
+          }),
+        3 => ListView(
+            padding: const EdgeInsets.all(10),
+            children: const [AppearanceSelector()]),
+        4 => ListView(children: const [
             SizedBox(height: 12),
             FavoriteDriverCard(),
             ChampionshipCard()
           ]),
-        3 => const RecordsScreen(inTour: true),
-        4 => const SeasonCalendar(inTour: true),
-        5 => const PitWall(inTour: true),
-        6 => const WidgetsScreen(inTour: true),
-        7 => const NewsScreen(inTour: true),
+        5 => const RecordsScreen(inTour: true),
+        6 => const SeasonCalendar(inTour: true),
+        7 => const PitWall(inTour: true),
+        8 => const WidgetsScreen(inTour: true),
+        9 => const NewsScreen(inTour: true),
         _ => const DriverAlerts(inTour: true),
       };
   @override
@@ -233,7 +248,7 @@ class _FreeTourState extends State<FreeTour> {
                                               : Icons.arrow_forward_rounded),
                                           label: Text(switch (index) {
                                             0 => 'Choose my driver',
-                                            1 => 'Choose later',
+                                            1 || 2 => 'Choose later',
                                             _ => last ? 'Finish tour' : 'Next'
                                           }))
                                     ]))

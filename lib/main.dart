@@ -7,7 +7,8 @@ import 'screens/widget_studio.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
-import 'core/theme/dashboard.dart';
+import 'core/theme/theme_data.dart';
+
 import 'core/providers/theme_provider.dart';
 import 'core/providers/favorites_provider.dart';
 import 'core/providers/drivers_provider.dart';
@@ -61,14 +62,28 @@ class GridLineApp extends StatelessWidget {
                   ?.constructorId);
           final fallback = context.select<DriversProvider, String?>(
               (p) => p.getDriverById(favorite ?? '')?.constructorId);
-          final base = AppTheme.getThemeData(themeProvider.currentTheme);
-          final accent = constructorAccent(constructor ?? fallback);
+          final team = context.select<FavoritesProvider, String?>(
+              (p) => p.favoriteConstructorId);
+          final accent =
+              themeProvider.accentFor(team ?? constructor ?? fallback);
           return MaterialApp(
             navigatorKey: alertNavigator,
             title: 'GRIDLINE',
             debugShowCheckedModeBanner: false,
-            theme: base.copyWith(
-                colorScheme: base.colorScheme.copyWith(primary: accent)),
+            theme: AppTheme.getThemeData(
+                themeProvider.followTeam || themeProvider.fixedTeam != null
+                    ? GridLineTheme.carbonRed
+                    : themeProvider.currentTheme,
+                accent: accent),
+            builder: (context, child) => androidHome
+                ? Stack(fit: StackFit.expand, children: [
+                    Material(
+                        type: MaterialType.transparency,
+                        child: LauncherPublisher(
+                            key: LauncherPublisher.publisher)),
+                    child!
+                  ])
+                : child!,
             home: const MainNavigation(autoTour: true),
           );
         },
@@ -116,7 +131,6 @@ class _MainNavigationState extends State<MainNavigation> {
     return Scaffold(
       body: Stack(
         children: [
-          if (androidHome) const Positioned.fill(child: LauncherPublisher()),
           ColoredBox(
               color: Colors.black,
               child: TweenAnimationBuilder<double>(

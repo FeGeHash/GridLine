@@ -12,7 +12,7 @@ import '../core/providers/favorites_provider.dart';
 import '../core/providers/drivers_provider.dart';
 import '../core/providers/standings_provider.dart';
 import '../core/providers/pro_provider.dart';
-import '../core/theme/theme_data.dart';
+import 'appearance.dart';
 import 'paywall_screen.dart';
 import 'news_screen.dart';
 import 'season_archive.dart';
@@ -36,7 +36,7 @@ class SettingsScreen extends StatelessWidget {
         children: [
           // Appearance Section
           _SettingsSectionHeader(title: 'Appearance', theme: theme),
-          _ThemeSelector(theme: theme),
+          const AppearanceSelector(),
           const SizedBox(height: 16),
           const Divider(),
           const SizedBox(height: 16),
@@ -45,7 +45,8 @@ class SettingsScreen extends StatelessWidget {
           _SettingsSectionHeader(title: 'Favorites', theme: theme),
           const _FavoriteDriverSelector(),
           const SizedBox(height: 8),
-          const _FavoriteTeamSelector(),
+          if (!context.watch<ThemeProvider>().followTeam)
+            const FavoriteTeamTile(),
           const SizedBox(height: 16),
           const Divider(),
           const SizedBox(height: 16),
@@ -176,53 +177,6 @@ class _SettingsSectionHeader extends StatelessWidget {
           color: theme.colorScheme.primary,
           fontWeight: FontWeight.w600,
           letterSpacing: 1.2,
-        ),
-      ),
-    );
-  }
-}
-
-class _ThemeSelector extends StatelessWidget {
-  final ThemeData theme;
-
-  const _ThemeSelector({required this.theme});
-
-  @override
-  Widget build(BuildContext context) {
-    final themeProvider = context.watch<ThemeProvider>();
-    final currentTheme = themeProvider.currentTheme;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Theme'),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: GridLineTheme.values.map((themeOption) {
-                final isSelected = themeOption == currentTheme;
-                return ChoiceChip(
-                  label: Text(themeOption.name),
-                  selected: isSelected,
-                  onSelected: (selected) {
-                    if (selected) {
-                      themeProvider.setTheme(themeOption);
-                    }
-                  },
-                  selectedColor: theme.colorScheme.primary,
-                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                  labelStyle: TextStyle(
-                    color:
-                        isSelected ? Colors.white : theme.colorScheme.onSurface,
-                  ),
-                );
-              }).toList(),
-            ),
-          ],
         ),
       ),
     );
@@ -414,140 +368,6 @@ class DriverPicker extends StatelessWidget {
                   ]))
                 ]))));
   }
-}
-
-class _FavoriteTeamSelector extends StatefulWidget {
-  const _FavoriteTeamSelector();
-
-  @override
-  State<_FavoriteTeamSelector> createState() => _FavoriteTeamSelectorState();
-}
-
-class _FavoriteTeamSelectorState extends State<_FavoriteTeamSelector> {
-  static const List<_TeamEntry> _teams = [
-    _TeamEntry(id: 'red_bull', name: 'Red Bull Racing'),
-    _TeamEntry(id: 'mercedes', name: 'Mercedes'),
-    _TeamEntry(id: 'ferrari', name: 'Ferrari'),
-    _TeamEntry(id: 'mclaren', name: 'McLaren'),
-    _TeamEntry(id: 'aston_martin', name: 'Aston Martin'),
-    _TeamEntry(id: 'alpine', name: 'Alpine'),
-    _TeamEntry(id: 'williams', name: 'Williams'),
-    _TeamEntry(id: 'haas', name: 'Haas'),
-    _TeamEntry(id: 'audi', name: 'Audi'),
-    _TeamEntry(id: 'cadillac', name: 'Cadillac'),
-    _TeamEntry(id: 'rb', name: 'Racing Bulls'),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final favorites = context.watch<FavoritesProvider>();
-
-    final selectedTeam = _teams
-        .where((t) => t.id == favorites.favoriteConstructorId)
-        .firstOrNull;
-
-    return Card(
-      child: ListTile(
-        leading: Icon(
-          Icons.flag,
-          color: theme.colorScheme.primary,
-        ),
-        title: const Text('Favorite Team'),
-        subtitle: Text(
-          selectedTeam?.name ?? 'Tap to select',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: selectedTeam != null ? theme.colorScheme.primary : null,
-          ),
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => _showTeamPicker(context, theme, favorites),
-      ),
-    );
-  }
-
-  void _showTeamPicker(
-    BuildContext context,
-    ThemeData theme,
-    FavoritesProvider favorites,
-  ) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: theme.colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (context) {
-        return Container(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Select Favorite Team',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: _teams.length,
-                  itemBuilder: (context, index) {
-                    final team = _teams[index];
-                    final isSelected =
-                        team.id == favorites.favoriteConstructorId;
-                    return ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: TeamColors.getColor(team.id),
-                        child: Text(
-                          team.name.substring(0, 1),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      title: Text(
-                        team.name,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontWeight:
-                              isSelected ? FontWeight.bold : FontWeight.normal,
-                          color: isSelected ? theme.colorScheme.primary : null,
-                        ),
-                      ),
-                      trailing: isSelected
-                          ? Icon(Icons.check, color: theme.colorScheme.primary)
-                          : null,
-                      onTap: () {
-                        favorites.setFavoriteConstructor(team.id);
-                        Navigator.pop(context);
-                      },
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _TeamEntry {
-  final String id;
-  final String name;
-
-  const _TeamEntry({required this.id, required this.name});
 }
 
 class _ProBannerCard extends StatelessWidget {

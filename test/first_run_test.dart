@@ -65,6 +65,22 @@ void main() {
                   data: MediaQuery.of(c).copyWith(disableAnimations: reduce),
                   child: child!),
               home: home));
+  test('Fixed colors survive restart and switching back to team mode',
+      () async {
+    final initial = ThemeProvider();
+    await Future<void>.delayed(Duration.zero);
+    final mercedes = initial.accentFor('mercedes');
+    final ferrari = initial.accentFor('ferrari');
+    expect(mercedes, isNot(ferrari));
+    await initial.setTeamColor('mercedes');
+    final restored = ThemeProvider();
+    await Future<void>.delayed(Duration.zero);
+    expect(restored.accentFor('ferrari'), mercedes);
+    await restored.setFollowTeam(true);
+    expect(restored.accentFor('ferrari'), ferrari);
+    await restored.setFollowTeam(false);
+    expect(restored.accentFor('ferrari'), mercedes);
+  });
   testWidgets(
       'Fresh launch, driver selection, free screens and one-time completion',
       (t) async {
@@ -79,7 +95,7 @@ void main() {
       await t.pump();
       if (label == "Next")
         await t.runAsync(() async {
-          await Future<void>.delayed(const Duration(milliseconds:80));
+          await Future<void>.delayed(const Duration(milliseconds: 80));
         });
       await t.pumpAndSettle();
     }
@@ -88,11 +104,19 @@ void main() {
     await tap('Fernando Alonso');
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('favoriteDriverId'), 'alonso');
-    expect(find.text('FREE TOUR   /   2 OF 8'), findsOneWidget);
+    expect(find.text('FREE TOUR   /   2 OF 10'), findsOneWidget);
     await t.tap(find.byTooltip('Previous step'));
     await t.pumpAndSettle();
     expect(find.byType(DriverPicker), findsOneWidget);
     await tap('Fernando Alonso');
+    await tap('Ferrari');
+    expect(prefs.getString('favoriteConstructorId'), 'ferrari');
+    await tap('Color');
+    await t.ensureVisible(find.text('Mercedes turquoise'));
+    await t.pumpAndSettle();
+    await tap('Mercedes turquoise');
+    expect(prefs.getString('fixedTeam'), 'mercedes');
+    await tap('Next');
     for (final title in [
       'Driver records',
       'Race calendar',
@@ -108,6 +132,9 @@ void main() {
       expect(find.byType(PaywallScreen), findsNothing);
     }
     await tap('Finish tour');
+    expect(find.byType(ProGallery), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
     expect(prefs.getBool(FreeTour.seenKey), true);
     await t.pumpWidget(const SizedBox.shrink());
     await t.pumpWidget(app(const MainNavigation(autoTour: true)));
@@ -129,7 +156,7 @@ void main() {
       await t.pump();
       if (label == "Next")
         await t.runAsync(() async {
-          await Future<void>.delayed(const Duration(milliseconds:80));
+          await Future<void>.delayed(const Duration(milliseconds: 80));
         });
       await t.pumpAndSettle();
     }
