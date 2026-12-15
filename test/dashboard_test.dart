@@ -45,13 +45,13 @@ void main() {
       ChangeNotifierProvider<StandingsProvider>(create: (_) => _Standings()),
     ], child: const MaterialApp(home: Scaffold(body: FavoriteDriverCard()))));
     await tester.pumpAndSettle();
-    expect(find.text('Charles Leclerc'), findsOneWidget);
-    expect(find.text('Ferrari'), findsOneWidget);
+    expect(find.text('CHARLES LECLERC'), findsOneWidget);
+    expect(find.text('FERRARI'), findsOneWidget);
     expect(constructorAccent('ferrari'), const Color(0xffef192a));
     await favorites.setFavoriteDriver('norris');
     await tester.pumpAndSettle();
-    expect(find.text('Lando Norris'), findsOneWidget);
-    expect(find.text('McLaren'), findsOneWidget);
+    expect(find.text('LANDO NORRIS'), findsOneWidget);
+    expect(find.text('MCLAREN'), findsOneWidget);
     expect(constructorAccent('mclaren'), const Color(0xffff8700));
   });
 }

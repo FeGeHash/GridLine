@@ -82,9 +82,8 @@ class FavoriteDriverCard extends StatelessWidget {
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           padding: const EdgeInsets.all(32),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHighest
-                .withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(20),
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: theme.colorScheme.outline.withValues(alpha: 0.15),
             ),
