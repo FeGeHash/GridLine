@@ -1,3 +1,4 @@
+import 'rewards.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -5,17 +6,36 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import '../services/iap_service.dart';
 
 class ProProvider extends ChangeNotifier with WidgetsBindingObserver {
-  ProProvider({IAPService? store}) : iap = store ?? IAPService();
+  ProProvider({IAPService? store, Rewards? rewards})
+      : iap = store ?? IAPService(),
+        rewards = rewards ?? Rewards() {
+    this.rewards.addListener(_changed);
+  }
+  final Rewards rewards;
+  bool _initialized = false;
+  bool get rewardOnly => _active == null && !_dev && rewards.active;
+  Future<bool> redeemMonth() async {
+    if (isPro || busy || !rewards.ready) return false;
+    return rewards.redeem();
+  }
+
   final IAPService iap;
   StreamSubscription<List<PurchaseDetails>>? _stream;
   PurchaseDetails? _active;
   bool _dev = false, busy = false, _closed = false, _again = false;
   String? message;
   Map<String, ProductDetails> products = {};
-  bool get isPro => _active != null || _dev;
+  bool get isPro => _active != null || _dev || rewards.active;
   bool get isDevUnlock => _dev;
-  String? get unlockMethod => _active?.productID ?? (_dev ? 'dev' : null);
+  String? get unlockMethod =>
+      _active?.productID ??
+      (_dev
+          ? 'dev'
+          : rewards.active
+              ? 'reward'
+              : null);
   DateTime? get unlockDate {
+    if (rewardOnly) return rewards.activated;
     final ms = int.tryParse(_active?.transactionDate ?? '');
     return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
   }
@@ -25,8 +45,11 @@ class ProProvider extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> initialize() async {
-    if (!iap.supported || _stream != null) return;
+    if (_initialized) return;
+    _initialized = true;
     WidgetsBinding.instance.addObserver(this);
+    await rewards.load();
+    if (_closed || !iap.supported) return;
     _stream = iap.events.listen((events) {
       if (events.any((p) => p.status == PurchaseStatus.canceled)) {
         message = 'Purchase canceled.';
@@ -46,7 +69,10 @@ class ProProvider extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) refresh();
+    if (state == AppLifecycleState.resumed) {
+      rewards.refresh();
+      refresh();
+    }
   }
 
   Future<void> refresh({bool restore = false}) async {
@@ -128,6 +154,7 @@ class ProProvider extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     _closed = true;
+    rewards.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _stream?.cancel();
     super.dispose();

@@ -1,3 +1,4 @@
+import 'rewards_screen.dart';
 import 'pro_gallery.dart';
 import 'free_tour.dart';
 import 'package:flutter/foundation.dart';
@@ -51,6 +52,7 @@ class SettingsScreen extends StatelessWidget {
           const Divider(),
           const SizedBox(height: 16),
 
+          const RewardsTile(),
           // PRO Section
           _ProBannerCard(theme: theme),
           const SizedBox(height: 8),

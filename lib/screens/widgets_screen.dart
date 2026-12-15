@@ -1,3 +1,4 @@
+import 'rewards_screen.dart';
 import '../widgets/pin_button.dart';
 import 'records_screen.dart';
 import 'calendar_screen.dart';
@@ -103,6 +104,7 @@ class WidgetsScreen extends StatelessWidget {
                                                 size: 18),
                                             label: const Text('Records')))
                                   ]))),
+                          const SliverToBoxAdapter(child: RewardsTile()),
                           const SliverToBoxAdapter(child: ChampionshipCard()),
                           SliverToBoxAdapter(
                               child: Padding(

@@ -57,7 +57,7 @@ class _FreeTourState extends State<FreeTour> {
     'Choose a driver to follow on your dashboard.',
     'Pick your favorite team. It can be different from your driver’s team.',
     'Follow your team’s colors or choose a fixed color.',
-    'Your driver and the top five are on Main. Tap See all for the full standings.',
+    'Main shows your driver and the top five. Open Daily quiz there to earn points toward Pro.',
     'Open Records on Main to find shared records and see who broke them in History.',
     'Bookmark a race to keep it in Saved. Tap the race for local session times.',
     'Try a pit strategy, simulate the standings or save your predictions on Pit Wall.',

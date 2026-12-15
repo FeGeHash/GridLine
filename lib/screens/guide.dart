@@ -11,12 +11,12 @@ enum Guide {
 
 const policy = [
   (
-    'GridLine beta  •  13 December 2026',
+    'GridLine beta  •  15 December 2026',
     'You can use GridLine without an account. This beta has no built-in advertising or analytics service.'
   ),
   (
     'On your device',
-    'Google Play handles purchases and checks Pro ownership. GridLine stores predictions, saved races, favorites, appearance, bookmarked links and widget layouts locally. The app also saves widget images that your launcher can display to anyone who can see your home screen.'
+    'Google Play handles purchases and checks Pro ownership. GridLine stores quiz answers, points, free Pro passes, predictions, saved races, favorites, appearance, bookmarked links and widget layouts locally. The app also saves widget images that your launcher can display to anyone who can see your home screen.'
   ),
   (
     'When you open GridLine',
@@ -36,6 +36,10 @@ const policy = [
   )
 ];
 const faq = [
+  (
+    'How do I earn free Pro?',
+    'Open Daily quiz on Main. Answer five questions each day for up to 50 points. Save predictions before qualifying, then score the saved entry in Pit Wall after results are available. Each round pays once, up to 120 points. Exchange 1,000 points for one calendar month of Pro. Points and passes are stored on this device. Google Play restore applies only to purchases.'
+  ),
   (
     'How do I save a race?',
     'On Main, open Calendar. Tap the bookmark beside a round, then choose Saved. Tap Local to switch the calendar to UTC. The widgets show local times.'

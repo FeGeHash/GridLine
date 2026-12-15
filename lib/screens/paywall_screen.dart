@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/providers/pro_provider.dart';
@@ -36,9 +37,12 @@ class PaywallScreen extends StatelessWidget {
                       if (pro.isPro) ...[
                         ListTile(
                             leading: const Icon(Icons.check_circle_outline),
-                            title: Text(plans[pro.unlockMethod] ??
-                                'Developer preview')),
-                        if (!pro.isDevUnlock &&
+                            title: Text(pro.rewardOnly
+                                ? 'Points pass through ${DateFormat.yMMMd().add_jm().format(pro.rewards.expires!.toLocal())} • No renewal'
+                                : plans[pro.unlockMethod] ??
+                                    'Developer preview')),
+                        if (!pro.rewardOnly &&
+                            !pro.isDevUnlock &&
                             pro.unlockMethod != 'gridline_pro_lifetime')
                           const Text(
                               'Manage or cancel in Google Play → Payments & subscriptions → Subscriptions.')

@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import '../core/models/race.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -14,8 +15,8 @@ import 'paywall_screen.dart';
 const pitChannel = MethodChannel('com.gridline.app/pit');
 
 class PitWall extends StatefulWidget {
-  const PitWall({super.key, this.inTour = false});
-  final bool inTour;
+  const PitWall({super.key, this.inTour = false, this.predictions = false});
+  final bool inTour, predictions;
   @override
   State<PitWall> createState() => _PitWallState();
 }
@@ -27,7 +28,7 @@ class _PitWallState extends State<PitWall> {
     'Predictions',
     'Driver DNA'
   ];
-  int tab = 0;
+  late int tab = widget.predictions ? 2 : 0;
   int laps = 57, stop = 27;
   double loss = 22, wear = .08, base = 90;
   bool sprint = false, busy = false;
@@ -203,6 +204,19 @@ class _PitWallState extends State<PitWall> {
       final race = calendar.races.where((r) => key(r) == raceId).firstOrNull ??
           calendar.nextRace ??
           calendar.races.first;
+      final rewards = context.watch<ProProvider>().rewards;
+      final savedPicks = rewards.saved(race);
+      final earned = rewards.awarded(race);
+      final open = rewards.open(race);
+      if (raceId != key(race)) {
+        raceId = key(race);
+        picks.clear();
+      }
+      if (picks.isEmpty &&
+          savedPicks != null &&
+          savedPicks.every(names.containsKey)) {
+        picks.addAll(savedPicks);
+      }
       if (picks.length != 4 || !picks.every(names.containsKey)) {
         picks
           ..clear()
@@ -211,7 +225,20 @@ class _PitWallState extends State<PitWall> {
       }
       return [
         const Text(
-            'Save your picks per weekend. Score 3 for pole, 3 per exact podium place and 1 for a podium pick in the wrong place.'),
+            'Earn 30 points for pole, 30 per exact podium place and 10 for a podium pick in the wrong place.'),
+        const SizedBox(height: 8),
+        Text(
+            earned != null
+                ? 'Scored  •  +$earned points'
+                : open
+                    ? 'Picks lock ${DateFormat.MMMd().add_jm().format(race.qualifyingDateTime!.toLocal())} local time.'
+                    : savedPicks == null
+                        ? 'Entries closed. Practice picks earn no points.'
+                        : 'Entry locked. Score once race results are available.',
+            style: Theme.of(context).textTheme.titleSmall),
+        if (savedPicks != null)
+          Text(
+              'Saved • ${savedPicks.map((id) => names[id] ?? id).join(" / ")}'),
         DropdownButton<String>(
             isExpanded: true,
             value: key(race),
@@ -225,18 +252,36 @@ class _PitWallState extends State<PitWall> {
                 })),
         for (int i = 0; i < 4; i++)
           picker(grid, picks, i, i == 0 ? 'Pole' : 'P$i', start: 1),
-        FilledButton(
-            onPressed: () => run(() async {
-                  final prefs = await SharedPreferences.getInstance();
-                  if (!await prefs.setStringList(key(race), picks))
-                    return ['Save failed'];
-                  return ['Saved for ${race.raceName}'];
-                }),
-            child: const Text('Save picks')),
+        if (!open && savedPicks == null)
+          FilledButton(
+              onPressed: () => run(() async {
+                    final prefs = await SharedPreferences.getInstance();
+                    if (!await prefs.setStringList(key(race), picks))
+                      return ['Save failed'];
+                    return [
+                      'Practice picks saved. This round is closed for points.'
+                    ];
+                  }),
+              child: const Text('Save picks'))
+        else if (open)
+          FilledButton(
+              onPressed: !rewards.ready
+                  ? null
+                  : () => run(() async {
+                        try {
+                          if (!await rewards.save(race, picks))
+                            return ['Entries closed or invalid picks.'];
+                          return ['Saved for ${race.raceName}'];
+                        } catch (_) {
+                          return ['Could not save your picks. Try again.'];
+                        }
+                      }),
+              child: const Text('Save picks')),
         TextButton(
             onPressed: () => run(() async {
-                  final saved = (await SharedPreferences.getInstance())
-                      .getStringList(key(race));
+                  final saved = savedPicks ??
+                      (await SharedPreferences.getInstance())
+                          .getStringList(key(race));
                   if (saved == null ||
                       saved.length != 4 ||
                       !saved.every(names.containsKey))
@@ -257,16 +302,22 @@ class _PitWallState extends State<PitWall> {
                     for (final entry in [q.first, ...r.take(3)])
                       entry['Driver']['driverId'] as String
                   ];
-                  final points = await pitChannel.invokeMethod<int>(
-                      'score', {'picks': picks, 'actual': actual});
+                  Future<int> score(List<String> entry) async =>
+                      (await pitChannel.invokeMethod<int>(
+                          'score', {'picks': entry, 'actual': actual}))!;
+                  final awarded = await rewards.settle(race, score);
+                  final points = await score(picks);
                   return [
-                    '$points / 12 points',
+                    if (awarded != null) 'Saved picks  •  +$awarded points',
+                    'Current picks  •  $points / 12',
                     'Pole   ·   ${names[actual.first] ?? actual.first}',
                     for (int i = 1; i < 4; i++)
                       'P$i   ·   ${names[actual[i]] ?? actual[i]}'
                   ];
                 }),
-            child: const Text('Score current picks'))
+            child: Text(savedPicks != null && earned == null
+                ? 'Score saved picks & claim points'
+                : 'Score practice picks'))
       ];
     }
     if (!context.watch<ProProvider>().isPro)
