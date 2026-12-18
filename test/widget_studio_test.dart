@@ -11,6 +11,19 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  test('Board backgrounds persist independently', () {
+    final draft = WidgetDesign();
+    draft.images['0'] = 'ring.png';
+    draft.images['1'] = 'monaco.webp';
+    draft.images['2'] = 'clear';
+    draft.images['3'] = 'teams/ferrari_car.webp';
+    final restored = WidgetDesign.read({...draft.toJson(), 'tiles': []});
+    expect(restored.images, draft.images);
+    expect(restored.backdrop(0), isA<AssetImage>());
+    expect(restored.backdrop(2), isNull);
+    expect(restored.backdrop(3),
+        const AssetImage('assets/images/teams/ferrari_car.webp'));
+  });
   testWidgets(
       'Only Pro can edit, move items between boards and restore saved layouts',
       (tester) async {

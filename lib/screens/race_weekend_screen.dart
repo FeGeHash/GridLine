@@ -314,13 +314,32 @@ class Classification extends StatefulWidget {
 
 class _ClassificationState extends State<Classification> {
   Future<List<Map<String, dynamic>>>? data;
+  Timer? _poll;
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
   void load() => setState(() =>
       data = JolpicaApi().classification(widget.race, widget.slot.endpoint!));
   @override
   Widget build(BuildContext context) => ExpansionTile(
           title: Text(widget.slot.name),
           onExpansionChanged: (open) {
-            if (open && data == null) load();
+            _poll?.cancel();
+            if (open) {
+              load();
+              _poll = Timer.periodic(const Duration(minutes: 3), (_) {
+                if (mounted &&
+                    WidgetsBinding.instance.lifecycleState ==
+                        AppLifecycleState.resumed &&
+                    ModalRoute.isCurrentOf(context) == true &&
+                    DateTime.now().isAfter(widget.slot.start) &&
+                    DateTime.now().difference(widget.slot.start).inHours < 24)
+                  load();
+              });
+            }
           },
           children: [
             FutureBuilder(

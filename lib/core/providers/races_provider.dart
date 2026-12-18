@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import '../api/jolpica_api.dart';
 import '../models/race.dart';
@@ -37,10 +39,22 @@ class RacesProvider extends ChangeNotifier {
   }
 
   Future<void> loadRaces({String season = 'current'}) async {
+    if(_isLoading)return;
     _isLoading = true;
     notifyListeners();
 
-    _races = await _api.getSeasonSchedule(season: season);
+    final bundled = season == '2026' ||
+        (season == 'current' && DateTime.now().year == 2026);
+    if (bundled && _races.isEmpty) {
+      final data =
+          jsonDecode(await rootBundle.loadString('assets/calendar_2026.json'));
+      _races = (data['MRData']['RaceTable']['Races'] as List)
+          .map((r) => Race.fromJson(r))
+          .toList();
+      notifyListeners();
+    }
+    final fresh = await _api.getSeasonSchedule(season: season);
+    if (fresh.isNotEmpty) _races = fresh;
 
     _isLoading = false;
     notifyListeners();

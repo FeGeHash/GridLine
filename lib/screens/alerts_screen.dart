@@ -48,7 +48,7 @@ class _AlertsState extends State<DriverAlerts> {
                       builder: (_, on, child) => SwitchListTile(
                           title: Text(id == null
                               ? 'Choose a driver in Settings'
-                              : id.replaceAll('_', ' ').toUpperCase()),
+                              : driverLabel(id)),
                           subtitle: Text(!supportsAlerts
                               ? 'Background alerts require Android.'
                               : 'Check for new mentions about every 30 minutes. Android may delay delivery. Tap an alert to read the latest story.'),
@@ -67,6 +67,29 @@ class _AlertsState extends State<DriverAlerts> {
                                           .showSnackBar(const SnackBar(
                                               content: Text(
                                                   'Could not update alerts. Check Android notification permissions.')));
+                                  } finally {
+                                    if (mounted) setState(() => busy = false);
+                                  }
+                                })),
+                  ValueListenableBuilder(
+                      valueListenable: breakingEnabled,
+                      builder: (_, on, child) => SwitchListTile(
+                          title: const Text('Breaking news'),
+                          subtitle: const Text(
+                              'Check headlines for announcements, penalties and schedule changes about every 30 minutes.'),
+                          value: on,
+                          onChanged: busy || !supportsAlerts
+                              ? null
+                              : (v) async {
+                                  setState(() => busy = true);
+                                  try {
+                                    await toggleAlerts(v, breaking: true);
+                                  } catch (_) {
+                                    if (context.mounted)
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(const SnackBar(
+                                              content: Text(
+                                                  'Check Android notification permissions.')));
                                   } finally {
                                     if (mounted) setState(() => busy = false);
                                   }

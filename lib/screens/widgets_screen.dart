@@ -1,3 +1,7 @@
+import '../core/providers/standings_provider.dart';
+import '../widgets/team_driver_card.dart';
+import 'paywall_screen.dart';
+import 'settings_screen.dart';
 import 'rewards_screen.dart';
 import '../widgets/pin_button.dart';
 import 'records_screen.dart';
@@ -39,29 +43,9 @@ class WidgetsScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: Stack(
         children: [
-          // Subtle checkered pattern background
-          _CheckeredBackground(),
-          // Top red glow
-          Positioned(
-            top: -100,
-            left: -50,
-            child: Container(
-              width: 300,
-              height: 300,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    theme.colorScheme.primary.withValues(alpha: 0.15),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
           // Content
           SafeArea(
             child: Center(
@@ -84,6 +68,12 @@ class WidgetsScreen extends StatelessWidget {
                                   child: Row(children: [
                                     Expanded(
                                         child: FilledButton.icon(
+                                            style: FilledButton.styleFrom(
+                                                minimumSize: const Size(0, 46),
+                                                shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            6))),
                                             onPressed: () => Navigator.push(
                                                 context,
                                                 MaterialPageRoute(
@@ -94,6 +84,12 @@ class WidgetsScreen extends StatelessWidget {
                                     const SizedBox(width: 10),
                                     Expanded(
                                         child: OutlinedButton.icon(
+                                            style: OutlinedButton.styleFrom(
+                                                minimumSize: const Size(0, 46),
+                                                shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            6))),
                                             onPressed: () => Navigator.push(
                                                 context,
                                                 MaterialPageRoute(
@@ -166,7 +162,7 @@ class WidgetsScreen extends StatelessWidget {
                                             style: theme.textTheme.titleLarge),
                                         const SizedBox(height: 12),
                                         const Text(
-                                            'Choose a widget below and confirm its placement on your home screen.'),
+                                            'Choose a design, then tap Add to home screen.'),
                                         const SizedBox(height: 16),
                                         if (!inTour)
                                           FilledButton.icon(
@@ -177,14 +173,20 @@ class WidgetsScreen extends StatelessWidget {
                                                   : Icons.lock_outline),
                                               label: const Text(
                                                   'Widget Studio  •  PRO')),
-                                        if (design != null)
-                                          const Padding(
-                                              padding: EdgeInsets.only(top: 18),
-                                              child: Text('YOUR LAYOUTS')),
                                       ]))),
+                          if (!inTour)
+                            const SliverToBoxAdapter(child: _TeamGallery()),
                           if (design != null)
                             SliverToBoxAdapter(
-                                child: CustomDashboard(design: design)),
+                                child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                  const Padding(
+                                      padding: EdgeInsets.all(18),
+                                      child: Text('YOUR LAYOUTS')),
+                                  CustomDashboard(design: design)
+                                ])),
                           const SliverToBoxAdapter(
                               child: Padding(
                                   padding: EdgeInsets.all(18),
@@ -211,7 +213,7 @@ class WidgetsScreen extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(21, 28, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -225,30 +227,19 @@ class WidgetsScreen extends StatelessWidget {
                           label: 'GridLine',
                           child: Stack(children: [
                             Image.asset('assets/images/wordmark_grid.png',
-                                width: 186, excludeFromSemantics: true),
+                                width: 146, excludeFromSemantics: true),
                             Image.asset('assets/images/wordmark_line.png',
-                                width: 186,
+                                width: 146,
                                 color: theme.colorScheme.primary,
                                 excludeFromSemantics: true),
                           ])),
-                      const SizedBox(height: 2),
-                      Text(
-                        'YOUR RACE. YOUR GRID.',
-                        style: TextStyle(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w600,
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.5),
-                          letterSpacing: 2.5,
-                        ),
-                      ),
                     ],
                   ))),
           Container(
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(8),
               color: theme.colorScheme.surfaceContainerHighest
                   .withValues(alpha: 0.5),
               border: Border.all(
@@ -263,57 +254,127 @@ class WidgetsScreen extends StatelessWidget {
   }
 }
 
-class _CheckeredBackground extends StatelessWidget {
+class _TeamGallery extends StatefulWidget {
+  const _TeamGallery();
   @override
-  Widget build(BuildContext context) {
-    return Positioned.fill(
-      child: RepaintBoundary(
-          child: CustomPaint(
-              painter:
-                  _CheckeredPainter(Theme.of(context).colorScheme.primary))),
-    );
-  }
+  State<_TeamGallery> createState() => _TeamGalleryState();
 }
 
-class _CheckeredPainter extends CustomPainter {
-  const _CheckeredPainter(this.accent);
-  final Color accent;
-
+class _TeamGalleryState extends State<_TeamGallery> {
+  String selected = 'Halo';
   @override
-  void paint(Canvas canvas, Size size) {
-    final edge = (size.width + size.width.clamp(0, 560)) / 2;
-    final streak = Paint()
-      ..strokeWidth = 3
-      ..color = accent.withValues(alpha: .36);
-    for (final offset in [0.0, 13.0]) {
-      canvas.drawLine(
-          Offset(edge + offset, 60), Offset(edge - 136 + offset, 196), streak);
-      canvas.drawLine(Offset(edge - 202 + offset, 0),
-          Offset(edge - 300 + offset, 98), streak);
-    }
-    final paint = Paint()..color = Colors.white.withValues(alpha: .025);
-    canvas.skew(-.55, 0);
-    const squareSize = 34.0;
-
-    // Limit drawing to viewport for performance
-    final maxX = size.width.clamp(0, 2000);
-    final maxY = size.height.clamp(0, 190);
-
-    for (double x = 0; x < maxX; x += squareSize) {
-      for (double y = 0; y < maxY; y += squareSize) {
-        final row = (y / squareSize).floor();
-        final col = (x / squareSize).floor();
-        if ((row + col) % 2 == 0) {
-          canvas.drawRect(
-            Rect.fromLTWH(x, y, squareSize, squareSize),
-            paint,
-          );
-        }
-      }
-    }
+  Widget build(BuildContext context) {
+ final release=context.watch<StandingsProvider>().career.tag;
+    final unlocked = context
+        .watch<ProProvider>()
+        .isFeatureAvailable(ProFeature.premiumWidgetDesigns);
+    final hasDriver =
+        context.watch<FavoritesProvider>().favoriteDriverId != null;
+    final theme = Theme.of(context);
+    return Padding(
+        padding: const EdgeInsets.fromLTRB(18, 6, 18, 8),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(
+                child: Text('Team colors', style: theme.textTheme.titleLarge)),
+            Container(
+                decoration: BoxDecoration(
+                    color: theme.colorScheme.primary,
+                    borderRadius: BorderRadius.circular(7)),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                child: Text('PRO',
+                    style: TextStyle(
+                        color: theme.colorScheme.onPrimary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1)))
+          ]),
+          const SizedBox(height: 6),
+          Text(
+              hasDriver
+                  ? 'All themes follow your favorite driver’s team.'
+                  : 'Previewing Max Verstappen. Pick a driver to change the previews.',
+              style: theme.textTheme.bodySmall),
+          Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                  onPressed: () => showModalBottomSheet(
+                      context: context,
+                      useSafeArea: true,
+                      isScrollControlled: true,
+                      builder: (_) => const DriverPicker()),
+                  icon: const Icon(Icons.swap_horiz_rounded),
+                  label: Text(hasDriver
+                      ? 'Change favorite driver'
+                      : 'Choose favorite driver'))),
+          Wrap(spacing: 7, runSpacing: 3, children: [
+            for (final name
+                in TeamCardStyle.values.map((s) => s.collection).toSet())
+              ChoiceChip(
+                  label: Text(name),
+                  selected: selected == name,
+                  showCheckmark: false,
+                  onSelected: (_) => setState(() => selected = name))
+          ]),
+          if (selected == 'Career') ...[
+            const SizedBox(height: 8),
+            Text('Grand Prix totals from F1DB $release. Sprints excluded.',
+                style: theme.textTheme.bodySmall),
+            Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                    icon: const Icon(Icons.info_outline, size: 16),
+                    label: const Text('F1DB data and license'),
+                    onPressed: () => showDialog<void>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                                scrollable: true,
+                                title: const Text('Career totals'),
+                                content: SelectableText(
+                                    'Grand Prix wins, pole positions, podium finishes and race starts. Entries without a start are excluded. A dash means no data is available.\n\nAdapted from F1DB $release for the GridLine roster.\nhttps://github.com/f1db/f1db/releases/tag/$release\n\nCC BY 4.0\nhttps://creativecommons.org/licenses/by/4.0/'),
+                                actions: [
+                                  TextButton(
+                                      onPressed: () => Navigator.pop(ctx),
+                                      child: const Text('Close'))
+                                ]))))
+          ],
+          for (final style in TeamCardStyle.values
+              .where((s) => s.collection == selected)) ...[
+            Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 9),
+                child: Row(children: [
+                  Text(
+                      selected == 'Original'
+                          ? style.title
+                          : style.compact
+                              ? 'Square'
+                              : 'Wide',
+                      style: theme.textTheme.titleMedium),
+                  const Spacer(),
+                  Text(style.size, style: theme.textTheme.bodySmall)
+                ])),
+            Center(
+                child: ConstrainedBox(
+                    constraints:
+                        BoxConstraints(maxWidth: style.compact ? 190 : 400),
+                    child: MediaQuery.withNoTextScaling(
+                        child: TeamDriverCard(style)))),
+            const SizedBox(height: 9),
+            if (unlocked)
+              Center(
+                  child:
+                      PinButton(key: ValueKey(style.key), widgetId: style.key)),
+            const SizedBox(height: 7)
+          ],
+          if (!unlocked)
+            OutlinedButton.icon(
+                onPressed: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const PaywallScreen())),
+                icon: const Icon(Icons.lock_outline, size: 18),
+                label: const Text('Unlock team widgets')),
+          const SizedBox(height: 12),
+          const Divider()
+        ]));
   }
-
-  @override
-  bool shouldRepaint(_CheckeredPainter oldDelegate) =>
-      accent != oldDelegate.accent;
 }

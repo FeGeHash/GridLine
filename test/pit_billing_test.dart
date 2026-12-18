@@ -65,6 +65,9 @@ void main() {
       await pro.refresh();
       expect(pro.isPro, false);
       expect(store.completed, 0);
+      expect(pro.paymentPending, true);
+      await pro.buy(id);
+      expect(store.launched, 1);
       store.items = [purchase(id, PurchaseStatus.purchased)];
       await pro.refresh(restore: true);
       expect(pro.isPro, true);

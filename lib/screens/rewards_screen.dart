@@ -115,6 +115,19 @@ class _RewardsScreenState extends State<RewardsScreen> {
                             child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
+                                  ListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      leading: Icon(Icons.sports_score,
+                                          color: accent),
+                                      title: const Text('Race predictions'),
+                                      subtitle: const Text(
+                                          'Earn up to 120 more points per race. Save before qualifying, then score after the race.'),
+                                      trailing: const Icon(Icons.chevron_right),
+                                      onTap: () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                              builder: (_) => const PitWall(
+                                                  predictions: true)))),
                                   if (rewards.clockBehind)
                                     const Text(
                                         'Check your device date to continue.')
@@ -212,19 +225,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
                                                     theme.textTheme.bodySmall)
                                           ])),
                                   const SizedBox(height: 14),
-                                  ListTile(
-                                      contentPadding: EdgeInsets.zero,
-                                      leading: Icon(Icons.sports_score,
-                                          color: accent),
-                                      title: const Text('Race predictions'),
-                                      subtitle: const Text(
-                                          'Earn up to 120 more points per race. Save before qualifying, then score after the race.'),
-                                      trailing: const Icon(Icons.chevron_right),
-                                      onTap: () => Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                              builder: (_) => const PitWall(
-                                                  predictions: true)))),
+
                                 ]))))));
   }
 }

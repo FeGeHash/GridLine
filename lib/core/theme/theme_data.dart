@@ -1,17 +1,28 @@
 import 'package:flutter/material.dart';
 
 enum GridLineTheme {
+  apex(
+      name: 'Apex Night',
+      background: Color(0xff080f1c),
+      cardBackground: Color(0xff131f33),
+      accentPrimary: Color(0xffc2fc4c),
+      accentSecondary: Color(0xffa4da3e),
+      accentTertiary: Color(0xff8ab2ff),
+      textPrimary: Color(0xfff4f8ff),
+      textSecondary: Color(0xffafbfda),
+      textMuted: Color(0xff93a7c7),
+      border: Color(0xff283a55)),
   carbonRed(
     name: 'Carbon Red',
-    background: Color(0xFF0B0D10),
-    cardBackground: Color(0xFF1B1F25),
-    accentPrimary: Color(0xFFE10600),
+    background: Color(0xFF0C0D0F),
+    cardBackground: Color(0xFF1C1D20),
+    accentPrimary: Color(0xFFD91E2B),
     accentSecondary: Color(0xFFFF3B30),
     accentTertiary: Color(0xFFFF5A50),
     textPrimary: Color(0xFFFFFFFF),
-    textSecondary: Color(0xFFA0A6B0),
-    textMuted: Color(0xFF656B75),
-    border: Color(0xFF303640),
+    textSecondary: Color(0xFFC1C3CA),
+    textMuted: Color(0xFF91949D),
+    border: Color(0xFF393A3D),
   ),
   midnightBlue(
     name: 'Midnight Blue',

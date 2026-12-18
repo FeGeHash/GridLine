@@ -90,7 +90,7 @@ class _NewsScreenState extends State<NewsScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
           child: Center(
               child: ConstrainedBox(
@@ -137,16 +137,18 @@ class _NewsScreenState extends State<NewsScreen> with WidgetsBindingObserver {
                                       const EdgeInsets.fromLTRB(20, 16, 20, 12),
                                   child: Row(
                                     children: [
-                                      Icon(Icons.article,
+                                      Container(
                                           color: theme.colorScheme.primary,
-                                          size: 24),
+                                          width: 4,
+                                          height: 18),
                                       const SizedBox(width: 12),
                                       Text(
                                         'NEWS',
                                         style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.bold,
-                                          letterSpacing: 1.5,
+                                          fontFamily: 'Montserrat',
+                                          fontSize: 19,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: -.45,
                                           color: theme.colorScheme.onSurface,
                                         ),
                                       ),

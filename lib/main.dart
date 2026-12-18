@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'screens/free_tour.dart';
+import 'screens/news_screen.dart';
+
 import 'core/services/alerts.dart';
 import 'widgets/launcher_publisher.dart';
 import 'core/services/home_widget.dart';
@@ -16,9 +19,9 @@ import 'core/providers/standings_provider.dart';
 import 'core/providers/races_provider.dart';
 import 'core/providers/news_provider.dart';
 import 'core/providers/pro_provider.dart';
+import 'screens/grid_home.dart';
 import 'screens/widgets_screen.dart';
-import 'screens/news_screen.dart';
-import 'screens/settings_screen.dart';
+import 'screens/calendar_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,7 +39,10 @@ class GridLineApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(create: (_) => FavoritesProvider()),
         ChangeNotifierProvider(create: (_) => DriversProvider()),
-        ChangeNotifierProvider(create: (_) => StandingsProvider()),
+        ChangeNotifierProvider(
+            create: (_) => StandingsProvider()
+              ..startF2()
+              ..refreshCareer()),
         ChangeNotifierProvider(create: (_) => RacesProvider()..loadRaces()),
         ChangeNotifierProvider(create: (_) {
           final p = ProProvider();
@@ -100,20 +106,41 @@ class MainNavigation extends StatefulWidget {
   State<MainNavigation> createState() => _MainNavigationState();
 }
 
-class _MainNavigationState extends State<MainNavigation> {
+class _MainNavigationState extends State<MainNavigation>
+    with WidgetsBindingObserver {
+  Timer? _refresh;
+  DateTime lastSync = DateTime.now();
+  void _sync() {
+    if (!mounted ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
+        DateTime.now().difference(lastSync).inMinutes < 5) return;
+    lastSync = DateTime.now();
+    context.read<StandingsProvider>()
+      ..loadStandings()
+      ..refreshCareer();
+    context.read<RacesProvider>().loadRaces();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _sync();
+  }
+
+  @override
+  void dispose() {
+    _refresh?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
   int _currentIndex = 0;
   final _visited = <int>{0};
-
-  final List<Widget> _screens = const [
-    WidgetsScreen(main: true),
-    WidgetsScreen(),
-    NewsScreen(),
-    SettingsScreen(),
-  ];
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _refresh = Timer.periodic(const Duration(minutes: 15), (_) => _sync());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<DriversProvider>().loadDrivers();
@@ -126,199 +153,157 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final selectedColor = theme.colorScheme.primary;
+    final classic = context.watch<ThemeProvider>().classic;
+    final screens = <Widget>[
+      GridHome(classic: classic),
+      const WidgetsScreen(),
+      const _Racing(),
+      const NewsScreen(),
+      const Explore()
+    ];
+    final primary = theme.colorScheme.primary;
+    final selectedColor = primary.computeLuminance() < .28
+        ? Color.lerp(primary, Colors.white, .24)!
+        : primary;
 
     return Scaffold(
-      body: Stack(
-        children: [
-          ColoredBox(
-              color: Colors.black,
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(end: _currentIndex.toDouble()),
-                duration: MediaQuery.disableAnimationsOf(context)
-                    ? Duration.zero
-                    : const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                child: RepaintBoundary(
-                    child: IndexedStack(index: _currentIndex, children: [
-                  for (final (i, screen) in _screens.indexed)
-                    TickerMode(
-                        enabled: i == _currentIndex,
-                        child: _visited.contains(i)
-                            ? screen
-                            : const SizedBox.shrink()),
-                ])),
-                builder: (_, value, child) => Transform.translate(
-                    offset: Offset((_currentIndex - value) * 7, 0),
-                    child: child),
-              )),
-          // Custom bottom navigation
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: 16,
+        body: ColoredBox(
+            color: Colors.black,
+            child: IndexedStack(index: _currentIndex, children: [
+              for (final (i, screen) in screens.indexed)
+                TickerMode(
+                    enabled: i == _currentIndex,
+                    child: _visited.contains(i)
+                        ? screen
+                        : const SizedBox.shrink()),
+            ])),
+        bottomNavigationBar: SafeArea(
+            top: false,
             child: Center(
-                child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 528),
-                    child: _CustomBottomNav(
-                      currentIndex: _currentIndex,
-                      onTap: (index) {
-                        if (index == _currentIndex) return;
-                        setState(() {
-                          _visited.add(index);
-                          _currentIndex = index;
-                        });
-                      },
-                      selectedColor: selectedColor,
-                    ))),
-          ),
-        ],
-      ),
-    );
+                heightFactor: 1,
+                child: Container(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    margin: const EdgeInsets.fromLTRB(12, 5, 12, 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                    decoration: BoxDecoration(
+                        color: theme.colorScheme.surface,
+                        borderRadius: BorderRadius.circular(classic ? 14 : 25),
+                        border: Border.all(
+                            color: theme.colorScheme.outline, width: .7)),
+                    child: Row(children: [
+                      for (final (i, item) in const [
+                        ('Home', Icons.home_rounded),
+                        ('Widgets', Icons.grid_view),
+                        ('Racing', Icons.sports_score_rounded),
+                        ('News', Icons.article_outlined),
+                        ('Explore', Icons.explore_outlined)
+                      ].indexed)
+                        Expanded(
+                            child: Semantics(
+                                selected: i == _currentIndex,
+                                button: true,
+                                child: InkWell(
+                                    borderRadius: BorderRadius.circular(19),
+                                    onTap: () => setState(() {
+                                          _visited.add(i);
+                                          _currentIndex = i;
+                                        }),
+                                    child: AnimatedContainer(
+                                        duration:
+                                            const Duration(milliseconds: 190),
+                                        height: 52,
+                                        decoration: classic
+                                            ? BoxDecoration(
+                                                border: Border(
+                                                    bottom: BorderSide(
+                                                        width: 3,
+                                                        color: i ==
+                                                                _currentIndex
+                                                            ? primary
+                                                            : Colors
+                                                                .transparent)))
+                                            : BoxDecoration(
+                                                color: i == _currentIndex
+                                                    ? primary.withValues(
+                                                        alpha: .15)
+                                                    : Colors.transparent,
+                                                borderRadius:
+                                                    BorderRadius.circular(19)),
+                                        child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              AnimatedScale(
+                                                  scale: i == _currentIndex
+                                                      ? 1.1
+                                                      : 1,
+                                                  duration: MediaQuery
+                                                          .disableAnimationsOf(
+                                                              context)
+                                                      ? Duration.zero
+                                                      : const Duration(
+                                                          milliseconds: 180),
+                                                  child: Icon(item.$2,
+                                                      color: i == _currentIndex
+                                                          ? selectedColor
+                                                          : theme.colorScheme
+                                                              .onSurfaceVariant,
+                                                      size: 21)),
+                                              const SizedBox(height: 3),
+                                              FittedBox(
+                                                  fit: BoxFit.scaleDown,
+                                                  child: Text(item.$1,
+                                                      style: TextStyle(
+                                                          fontSize: classic
+                                                              ? 12
+                                                              : 10.5,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                          color: i ==
+                                                                  _currentIndex
+                                                              ? selectedColor
+                                                              : theme
+                                                                  .colorScheme
+                                                                  .onSurfaceVariant)))
+                                            ])))))
+                    ])))));
   }
 }
 
-class _CustomBottomNav extends StatelessWidget {
-  final int currentIndex;
-  final ValueChanged<int> onTap;
-  final Color selectedColor;
-
-  const _CustomBottomNav({
-    required this.currentIndex,
-    required this.onTap,
-    required this.selectedColor,
-  });
-
+class _Racing extends StatefulWidget {
+  const _Racing();
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Container(
-      height: 68,
-      decoration: BoxDecoration(
-        color: const Color(0xff09090b),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.15),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.4),
-            blurRadius: 20,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          _NavItem(
-              label: 'Main',
-              icon: Icons.home_outlined,
-              activeIcon: Icons.home_rounded,
-              isSelected: currentIndex == 0,
-              onTap: () => onTap(0),
-              selectedColor: selectedColor),
-          _NavItem(
-            label: 'Widgets',
-            icon: Icons.grid_view,
-            activeIcon: Icons.grid_view_rounded,
-            isSelected: currentIndex == 1,
-            onTap: () => onTap(1),
-            selectedColor: selectedColor,
-          ),
-          _NavItem(
-            label: 'News',
-            icon: Icons.article_outlined,
-            activeIcon: Icons.article_rounded,
-            isSelected: currentIndex == 2,
-            onTap: () => onTap(2),
-            selectedColor: selectedColor,
-          ),
-          _NavItem(
-            label: 'Settings',
-            icon: Icons.settings_outlined,
-            activeIcon: Icons.settings_rounded,
-            isSelected: currentIndex == 3,
-            onTap: () => onTap(3),
-            selectedColor: selectedColor,
-          ),
-        ],
-      ),
-    );
-  }
+  State<_Racing> createState() => _RacingState();
 }
 
-class _NavItem extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final IconData activeIcon;
-  final bool isSelected;
-  final VoidCallback onTap;
-  final Color selectedColor;
-
-  const _NavItem({
-    required this.label,
-    required this.icon,
-    required this.activeIcon,
-    required this.isSelected,
-    required this.onTap,
-    required this.selectedColor,
-  });
-
+class _RacingState extends State<_Racing> {
+  bool standings = false;
   @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-          margin: const EdgeInsets.symmetric(horizontal: 1, vertical: 1),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(19),
-            border: isSelected
-                ? Border.all(color: selectedColor.withValues(alpha: .85))
-                : null,
-            color: isSelected
-                ? Colors.black.withValues(alpha: .94)
-                : Colors.transparent,
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: selectedColor.withValues(alpha: 0.62),
-                      blurRadius: 12,
-                      spreadRadius: 1,
-                    ),
-                  ]
-                : null,
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                isSelected ? activeIcon : icon,
-                color: isSelected
-                    ? selectedColor
-                    : Colors.white.withValues(alpha: 0.5),
-                size: 22,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  color: isSelected
-                      ? selectedColor
-                      : Colors.white.withValues(alpha: 0.5),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SafeArea(
+      bottom: false,
+      child: Column(children: [
+        Padding(
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+            child: SegmentedButton<bool>(
+                expandedInsets: EdgeInsets.zero,
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(
+                      value: false,
+                      icon: Icon(Icons.sports_score),
+                      label: Text('Races')),
+                  ButtonSegment(
+                      value: true,
+                      icon: Icon(Icons.leaderboard_outlined),
+                      label: Text('Standings'))
+                ],
+                selected: {standings},
+                onSelectionChanged: (v) =>
+                    setState(() => standings = v.first))),
+        Expanded(
+            child: IndexedStack(
+                index: standings ? 1 : 0,
+                children: const [SeasonCalendar(), GridStandings()]))
+      ]));
 }

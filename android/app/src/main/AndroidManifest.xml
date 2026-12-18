@@ -15,6 +15,72 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/driver_widget"/>
         </receiver>
+        <receiver android:name=".TeamPortraitWidget" android:label="Team portrait · Pro" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/team_portrait_widget"/>
+        </receiver>
+        <receiver android:name=".CareerWidget" android:label="Career 4 × 2 · Pro" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/career_widget"/>
+        </receiver>
+        <receiver android:name=".HaloWideWidget" android:label="Halo 4 × 2 · Pro" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/halo_wide_widget"/>
+        </receiver>
+        <receiver android:name=".HaloSquareWidget" android:label="Halo 2 × 2 · Pro" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/halo_square_widget"/>
+        </receiver>
+        <receiver android:name=".HeritageWideWidget" android:label="Heritage 4 × 2 · Pro" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/heritage_wide_widget"/>
+        </receiver>
+        <receiver android:name=".HeritageSquareWidget" android:label="Heritage 2 × 2 · Pro" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/heritage_square_widget"/>
+        </receiver>
+        <receiver android:name=".TimingWideWidget" android:label="Timing 4 × 2 · Pro" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/timing_wide_widget"/>
+        </receiver>
+        <receiver android:name=".TimingSquareWidget" android:label="Timing 2 × 2 · Pro" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/timing_square_widget"/>
+        </receiver>
+        <receiver android:name=".VelocityWideWidget" android:label="Velocity 4 × 2 · Pro" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/velocity_wide_widget"/>
+        </receiver>
+        <receiver android:name=".VelocitySquareWidget" android:label="Velocity 2 × 2 · Pro" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/velocity_square_widget"/>
+        </receiver>
+        <receiver android:name=".ApexDriverWidget" android:label="Apex driver · Pro" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/apex_driver_widget"/>
+        </receiver>
         <receiver android:name=".RaceWidget" android:label="Upcoming race" android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>

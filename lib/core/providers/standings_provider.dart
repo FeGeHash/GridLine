@@ -1,10 +1,22 @@
 import 'dart:convert';
+import '../services/career_sync.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart';
+import 'f2_standings.dart';
 import '../api/jolpica_api.dart';
 import '../models/standing.dart';
 
-class StandingsProvider extends ChangeNotifier {
+class StandingsProvider extends F2Standings {
+  final career = CareerSync();
+  bool _ended = false;
+  Future<void> refreshCareer() => career.refresh(() {
+        if (!_ended) notifyListeners();
+      });
+  @override
+  void dispose() {
+    _ended = true;
+    super.dispose();
+  }
+
   final JolpicaApi _api = JolpicaApi();
   List<DriverStanding> _driverStandings = [];
   List<ConstructorStanding> _constructorStandings = [];
@@ -24,6 +36,7 @@ class StandingsProvider extends ChangeNotifier {
   }
 
   Future<void> loadStandings({String season = 'current'}) async {
+    if (_isLoading) return;
     _isLoading = true;
     notifyListeners();
 
@@ -44,8 +57,9 @@ class StandingsProvider extends ChangeNotifier {
     ]);
 
     final live = results[0] as List<DriverStanding>;
-    if (live.isNotEmpty || !bundled) _driverStandings = live;
-    _constructorStandings = results[1] as List<ConstructorStanding>;
+    if (live.isNotEmpty) _driverStandings = live;
+    final teams = results[1] as List<ConstructorStanding>;
+    if (teams.isNotEmpty) _constructorStandings = teams;
 
     _isLoading = false;
     notifyListeners();

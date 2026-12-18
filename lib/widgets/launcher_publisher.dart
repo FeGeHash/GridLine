@@ -1,3 +1,5 @@
+import 'team_driver_card.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../core/providers/races_provider.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
@@ -82,6 +84,10 @@ class _LauncherPublisherState extends State<LauncherPublisher>
 
   Future<void> publish(int version, Map<String, Object> inputs) async {
     final batch = <String, dynamic>{};
+    final accent = Theme.of(context).colorScheme.primary.toARGB32();
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getInt('widgetAccent') != accent)
+      await prefs.setInt('widgetAccent', accent);
     try {
       await WidgetsBinding.instance.endOfFrame;
       for (final name in inputs.keys) {
@@ -102,8 +108,10 @@ class _LauncherPublisherState extends State<LauncherPublisher>
       }
       if (!mounted || version != revision) return;
       // Explicitly remove retired boards. Missing keys mean "unchanged".
-      for (int i = 0; i < 4; i++) {
-        final key = 'custom$i';
+      for (final key in [
+        for (int i = 0; i < 4; i++) 'custom$i',
+        for (final style in TeamCardStyle.values) style.key
+      ]) {
         if (!inputs.containsKey(key) && (sent.isEmpty || sent.containsKey(key)))
           batch[key] = null;
       }
@@ -127,15 +135,17 @@ class _LauncherPublisherState extends State<LauncherPublisher>
 
   @override
   Widget build(BuildContext context) {
+    final premium = context.select<ProProvider, bool>(
+        (p) => p.isFeatureAvailable(ProFeature.premiumWidgetDesigns));
     final design = context.select<ProProvider, bool>((p) => p.isPro)
         ? context.select<LayoutStore, WidgetDesign?>((p) => p.design)
         : null;
     final id =
         context.select<FavoritesProvider, String?>((p) => p.favoriteDriverId);
     final driver = context.select<DriversProvider, Object?>(
-        (p) => p.getDriverById(id ?? '')?.fullName);
-    final standings =
-        context.select<StandingsProvider, Object>((p) => p.driverStandings);
+        (p) => p.getDriverById(id ?? 'max_verstappen'));
+    final standings = context.select<StandingsProvider, Object>(
+        (p) => (p.driverStandings, p.driversF2, p.career.totals));
     final teams = context
         .select<StandingsProvider, Object>((p) => p.constructorStandings);
     final color = Theme.of(context).colorScheme;
@@ -152,6 +162,9 @@ class _LauncherPublisherState extends State<LauncherPublisher>
     );
     final inputs = <String, Object>{
       'driver': (id, driver, standings, color),
+      if (premium)
+        for (final style in TeamCardStyle.values)
+          style.key: (id, driver, standings),
       'standings': (id, standings, color),
       'race': (color, schedule),
       'sessions': (color, schedule),
@@ -190,6 +203,9 @@ class _LauncherPublisherState extends State<LauncherPublisher>
     if (!rendering) return const SizedBox.shrink();
     final cards = {
       ...launcherPresets,
+      if (premium)
+        for (final style in TeamCardStyle.values)
+          style.key: TeamDriverCard(style),
       if (design != null)
         for (int i = 0; i < design.count; i++)
           if (inputs.containsKey('custom$i'))
@@ -204,7 +220,10 @@ class _LauncherPublisherState extends State<LauncherPublisher>
           Positioned(
               left: 0,
               top: 0,
-              width: 400,
+              width: entry.value is TeamDriverCard &&
+                      (entry.value as TeamDriverCard).style.compact
+                  ? 240
+                  : 400,
               child: RepaintBoundary(
                   key: keys.putIfAbsent(entry.key, () => GlobalKey()),
                   child: entry.value))

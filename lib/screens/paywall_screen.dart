@@ -61,7 +61,7 @@ class PaywallScreen extends StatelessWidget {
                                         ? 'One-time purchase'
                                         : 'Renews every ${entry.key.endsWith("monthly") ? "month" : "year"} until canceled'),
                                     trailing: FilledButton(
-                                        onPressed: pro.busy
+                                        onPressed: pro.busy || pro.paymentPending
                                             ? null
                                             : () => pro.buy(entry.key),
                                         child: Text(item.price)))),

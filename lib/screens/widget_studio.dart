@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import '../widgets/pin_button.dart';
 import '../core/providers/races_provider.dart';
 import 'dart:convert';
+import 'package:image_picker/image_picker.dart';
 
 import '../core/services/home_widget.dart';
 import 'package:flutter/material.dart';
@@ -65,6 +66,16 @@ class WidgetDesign {
     TileData(Metric.race, 1, .38, .25, .56),
   ];
   int? accent;
+  final images = <String, String>{};
+  ImageProvider? backdrop(int index) {
+    final source = images['$index'];
+    if (source == null || source == 'clear') return null;
+    if (source.startsWith('teams/') ||
+        const ['ring.png', 'monaco.webp'].contains(source))
+      return AssetImage('assets/images/$source');
+    return MemoryImage(base64Decode(source));
+  }
+
   int background = 0xff08080b;
   double opacity = 1;
   bool glow = true;
@@ -75,6 +86,7 @@ class WidgetDesign {
         'tiles': tiles,
         'accent': accent,
         'background': background,
+        'images': images,
         'opacity': opacity,
         'glow': glow,
         'count': count,
@@ -85,6 +97,7 @@ class WidgetDesign {
     tiles = [for (final row in data['tiles']) TileData.read(row)];
     accent = data['accent'];
     background = data['background'];
+    images.addAll(Map<String, String>.from(data['images'] ?? {}));
     opacity = (data['opacity'] as num).toDouble();
     glow = data['glow'];
     home = data['home'] ?? 0;
@@ -161,6 +174,32 @@ class _WidgetStudioState extends State<WidgetStudio> {
   int board = 0;
   bool busy = false;
   final history = <String>[];
+  Future<void> choosePhoto() async {
+    final index = board;
+    try {
+      final file = await ImagePicker().pickImage(
+          source: ImageSource.gallery,
+          maxWidth: 1200,
+          maxHeight: 1200,
+          imageQuality: 84);
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      if (bytes.length > 2500000) throw const FormatException();
+      final decoded = await decodeImageFromList(bytes);
+      decoded.dispose();
+      if (mounted && index < draft.count)
+        setState(() {
+          remember();
+          draft.images['$index'] = base64Encode(bytes);
+        });
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content:
+                Text('Could not open that photo. Try a smaller JPEG or PNG.')));
+    }
+  }
+
   void remember() {
     if (history.length == 25) history.removeAt(0);
     history.add(jsonEncode(draft));
@@ -294,7 +333,11 @@ class _WidgetStudioState extends State<WidgetStudio> {
           }
         : {
             for (final d in standings.driverStandings) d.driverId: d.driverName,
-            for (final id in {...reserveRoster.keys, ...testRoster.keys})
+            for (final id in {
+              ...reserveRoster.keys,
+              ...testRoster.keys,
+              ...f2Roster.keys
+            })
               id: rosterDriver(id)!.fullName
           };
     return Scaffold(
@@ -387,6 +430,7 @@ class _WidgetStudioState extends State<WidgetStudio> {
                                       remember();
                                       draft.tiles
                                           .removeWhere((t) => t.board == index);
+                                      draft.images.remove('$index');
                                       draft.count--;
                                       selected = null;
                                       board = 0;
@@ -500,7 +544,49 @@ class _WidgetStudioState extends State<WidgetStudio> {
                                     draft.accent = value;
                                   }))
                       ]),
-                      const Text('Background'),
+                      Text('Background   /   Custom ${board + 1}'),
+                      const SizedBox(height: 8),
+                      Wrap(spacing: 8, runSpacing: 6, children: [
+                        for (final item in const [
+                          ('ring.png', 'Spielberg'),
+                          ('monaco.webp', 'Monaco'),
+                          ('teams/ferrari_car.webp', 'Ferrari'),
+                          ('teams/mercedes_car.webp', 'Mercedes'),
+                          ('teams/mclaren_car.webp', 'McLaren'),
+                          ('teams/redbullracing_car.webp', 'Red Bull')
+                        ])
+                          ChoiceChip(
+                              label: Text(item.$2),
+                              avatar: CircleAvatar(
+                                  backgroundImage:
+                                      AssetImage('assets/images/${item.$1}')),
+                              selected: draft.images['$board'] == item.$1,
+                              onSelected: (_) => setState(() {
+                                    remember();
+                                    draft.images['$board'] = item.$1;
+                                  })),
+                        OutlinedButton.icon(
+                            onPressed: () => setState(() {
+                                  remember();
+                                  draft.images['$board'] = 'clear';
+                                }),
+                            icon: Icon(draft.images['$board'] == 'clear'
+                                ? Icons.check
+                                : Icons.layers_clear),
+                            label: const Text('Transparent')),
+                        OutlinedButton.icon(
+                            onPressed: choosePhoto,
+                            icon:
+                                const Icon(Icons.add_photo_alternate_outlined),
+                            label: const Text('My photo')),
+                        if (draft.images.containsKey('$board'))
+                          TextButton(
+                              onPressed: () => setState(() {
+                                    remember();
+                                    draft.images.remove('$board');
+                                  }),
+                              child: const Text('Remove image'))
+                      ]),
                       Wrap(spacing: 6, children: [
                         for (final color in [
                           0xff08080b,
@@ -517,9 +603,11 @@ class _WidgetStudioState extends State<WidgetStudio> {
                                   .withValues(alpha: .28),
                               label: CircleAvatar(
                                   radius: 12, backgroundColor: Color(color)),
-                              selected: draft.background == color,
+                              selected: !draft.images.containsKey('$board') &&
+                                  draft.background == color,
                               onSelected: (_) => setState(() {
                                     remember();
+                                    draft.images.remove('$board');
                                     draft.background = color;
                                   }))
                       ]),
@@ -590,14 +678,30 @@ class LayoutBoard extends StatelessWidget {
                     child: content));
           }
 
+          final clear = design.images['$index'] == 'clear';
           final panel = Container(
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: accent.withValues(alpha: .68)),
-                  color: Color(design.background)
-                      .withValues(alpha: design.opacity),
-                  gradient: design.glow
+                  border: clear
+                      ? null
+                      : Border.all(color: accent.withValues(alpha: .68)),
+                  image: !clear && design.images.containsKey('$index')
+                      ? DecorationImage(
+                          image: design.backdrop(index)!,
+                          alignment: Alignment.bottomCenter,
+                          fit: design.images['$index']!.startsWith('teams/')
+                              ? BoxFit.contain
+                              : BoxFit.cover,
+                          opacity: design.opacity,
+                          colorFilter: const ColorFilter.mode(
+                              Colors.black38, BlendMode.darken))
+                      : null,
+                  color: clear
+                      ? Colors.transparent
+                      : Color(design.background)
+                          .withValues(alpha: design.opacity),
+                  gradient: !clear && design.glow
                       ? RadialGradient(
                           center: Alignment.bottomLeft,
                           radius: 1.6,
@@ -609,7 +713,7 @@ class LayoutBoard extends StatelessWidget {
                                   .withValues(alpha: design.opacity)
                             ])
                       : null,
-                  boxShadow: design.glow
+                  boxShadow: !clear && design.glow
                       ? [
                           BoxShadow(
                               color: accent.withValues(alpha: .23),
@@ -685,9 +789,13 @@ class _MetricView extends StatelessWidget {
       case Metric.number:
         return stat(label, driver?.driverNumber ?? '–');
       case Metric.position:
+        if (standings.resultF2(id) case final f?)
+          return stat('F2 / $label', ordinalPosition(f.$1));
         return stat(
             label, driver == null ? '–' : ordinalPosition(driver.position));
       case Metric.points:
+        if (standings.resultF2(id) case final f?)
+          return stat('F2 / $label', '${f.$2} pts');
         return stat(
             label,
             driver == null

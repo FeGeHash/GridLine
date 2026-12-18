@@ -38,11 +38,22 @@ android {
         packaging.jniLibs.useLegacyPackaging = true
     }
 
+    val uploadStore = System.getenv("GRIDLINE_UPLOAD_STORE")
+    if (uploadStore != null) {
+        signingConfigs.create("upload") {
+            storeFile = file(uploadStore)
+            storePassword = System.getenv("GRIDLINE_UPLOAD_PASSWORD")
+            keyAlias = "upload"
+            keyPassword = storePassword
+        }
+    }
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = when {
+                uploadStore != null -> signingConfigs.getByName("upload")
+                providers.gradleProperty("compactApk").orNull == "true" -> signingConfigs.getByName("debug")
+                else -> null
+            }
         }
     }
 }

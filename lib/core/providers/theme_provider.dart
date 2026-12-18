@@ -8,7 +8,15 @@ class ThemeProvider extends ChangeNotifier {
 
   GridLineTheme get currentTheme => _currentTheme;
 
-  bool followTeam = true;
+  bool classic = false;
+  Future<void> setClassic(bool value) async {
+    classic = value;
+    notifyListeners();
+    await (await SharedPreferences.getInstance())
+        .setBool('classicDashboard.v2', value);
+  }
+
+  bool followTeam = false;
   String? fixedTeam;
   Color? accentFor(String? team) =>
       constructorAccent(followTeam ? team : fixedTeam);
@@ -32,7 +40,8 @@ class ThemeProvider extends ChangeNotifier {
 
   Future<void> _loadTheme() async {
     final prefs = await SharedPreferences.getInstance();
-    followTeam = prefs.getBool('followTeam') ?? !prefs.containsKey('theme');
+    classic = prefs.getBool('classicDashboard.v2') ?? false;
+    followTeam = prefs.getBool('followTeam') ?? false;
     fixedTeam = prefs.getString('fixedTeam');
     final themeName = prefs.getString('theme') ?? 'carbonRed';
     _currentTheme = GridLineTheme.values.firstWhere(

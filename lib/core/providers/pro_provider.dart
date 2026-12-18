@@ -2,10 +2,15 @@ import 'rewards.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import '../services/iap_service.dart';
 
 class ProProvider extends ChangeNotifier with WidgetsBindingObserver {
+  static const privateBuild = bool.fromEnvironment('GRIDLINE_PRIVATE_PRO');
+  static const allowDevUnlock = kDebugMode || privateBuild;
+  static const _privateKey = 'gridline.private.pro';
+  bool _unlockChanged = false;
   ProProvider({IAPService? store, Rewards? rewards})
       : iap = store ?? IAPService(),
         rewards = rewards ?? Rewards() {
@@ -22,6 +27,7 @@ class ProProvider extends ChangeNotifier with WidgetsBindingObserver {
   final IAPService iap;
   StreamSubscription<List<PurchaseDetails>>? _stream;
   PurchaseDetails? _active;
+ bool paymentPending=false;
   bool _dev = false, busy = false, _closed = false, _again = false;
   String? message;
   Map<String, ProductDetails> products = {};
@@ -48,6 +54,14 @@ class ProProvider extends ChangeNotifier with WidgetsBindingObserver {
     if (_initialized) return;
     _initialized = true;
     WidgetsBinding.instance.addObserver(this);
+    if (privateBuild) {
+      final prefs = await _privatePreferences();
+      if (_closed) return;
+      if (!_unlockChanged && prefs?.get(_privateKey) == true) {
+        _dev = true;
+        _changed();
+      }
+    }
     await rewards.load();
     if (_closed || !iap.supported) return;
     _stream = iap.events.listen((events) {
@@ -90,9 +104,10 @@ class ProProvider extends ChangeNotifier with WidgetsBindingObserver {
       _active =
           valid.where((p) => p.productID.endsWith('lifetime')).firstOrNull ??
               valid.firstOrNull;
-      if (rows.any((p) =>
+      paymentPending=rows.any((p) =>
           plans.containsKey(p.productID) &&
-          p.status == PurchaseStatus.pending)) {
+          p.status == PurchaseStatus.pending);
+ if(paymentPending) {
         message = 'Payment pending. Google Play will confirm your purchase.';
       } else if (restore) {
         message = _active == null
@@ -115,7 +130,7 @@ class ProProvider extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> buy(String id) async {
     final item = products[id];
-    if (busy || isPro || item == null) return;
+    if (busy || paymentPending || isPro || item == null) return;
     busy = true;
     message = null;
     _changed();
@@ -138,16 +153,27 @@ class ProProvider extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  Future<void> unlockDevMode() async {
-    if (kDebugMode) {
-      _dev = true;
-      _changed();
+  Future<SharedPreferences?> _privatePreferences() async {
+    try {
+      return await SharedPreferences.getInstance();
+    } on Exception {
+      // Local storage failures must not block billing or rewards.
+      return null;
     }
   }
 
-  Future<void> lockPro() async {
-    _dev = false;
+  Future<void> unlockDevMode() => _setDevUnlock(true);
+  Future<void> lockPro() => _setDevUnlock(false);
+
+  Future<void> _setDevUnlock(bool enabled) async {
+    if (!allowDevUnlock) return;
+    _unlockChanged = true;
+    _dev = enabled;
     _changed();
+    if (privateBuild) {
+      final prefs = await _privatePreferences();
+      await prefs?.setBool(_privateKey, enabled);
+    }
   }
 
   bool isFeatureAvailable(ProFeature f) => f.freeFeatures || isPro;

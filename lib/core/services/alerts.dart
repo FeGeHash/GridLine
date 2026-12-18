@@ -5,8 +5,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:workmanager/workmanager.dart';
 import '../api/news_service.dart';
+import '../models/roster.dart';
+import 'widget_refresh.dart';
 import '../models/news_article.dart';
 import '../../screens/article_viewer_screen.dart';
+
+const breakingKey = 'breakingNewsSince';
+final breakingEnabled = ValueNotifier(false);
+String driverLabel(String id) {
+  final d = f2Roster[id];
+  return d == null ? id.replaceAll('_', ' ').toUpperCase() : '${d.$1} ${d.$2}';
+}
+
+bool breakingStory(NewsArticle a) => RegExp(
+        r'\b(breaking|confirmed|announces?|signs?|penalty|disqualified|cancelled|postponed)\b',
+        caseSensitive: false)
+    .hasMatch(a.title);
 
 final alertNavigator = GlobalKey<NavigatorState>();
 final notifications = FlutterLocalNotificationsPlugin();
@@ -28,7 +42,7 @@ String normalize(String text) => text
     .replaceAll('í', 'i')
     .replaceAll('ö', 'o');
 bool mentions(NewsArticle a, String id) {
-  final name = normalize(id.split('_').last);
+  final name = normalize(f2Roster[id]?.$2 ?? id.split('_').last);
   if (name.isEmpty) return false;
   return RegExp(r'\b' + RegExp.escape(name) + r'\b')
       .hasMatch(normalize(a.title + ' ' + a.description));
@@ -54,16 +68,34 @@ void openAlert(NotificationResponse response) {
 @pragma('vm:entry-point')
 void checkDriverNews() {
   Workmanager().executeTask((task, data) async {
+    if (task == widgetJob) {
+      await refreshWeekend();
+      return true;
+    }
     final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
     final id = prefs.getString('favoriteDriverId');
     final since = prefs.getInt(alertKey);
-    if (id == null || since == null) return true;
+    final breaking = prefs.getInt(breakingKey);
+    if ((id == null || since == null) && breaking == null) return true;
     final feed = await NewsService().fetchNews();
     await prefs.reload();
-    if (prefs.getInt(alertKey) != since ||
+    if (prefs.getInt(breakingKey) != breaking ||
+        prefs.getInt(alertKey) != since ||
         prefs.getString('favoriteDriverId') != id) return true;
     final seen = (prefs.getStringList('seenNews') ?? []).toSet();
-    final fresh = newStories(feed, id, since, seen);
+    final personal = id != null && since != null
+        ? newStories(feed, id, since, seen)
+        : <NewsArticle>[];
+    final fresh = [
+      ...personal,
+      if (breaking != null)
+        ...feed.where((a) =>
+            !seen.contains(a.url) &&
+            !personal.contains(a) &&
+            (a.publishedAt?.millisecondsSinceEpoch ?? 0) > breaking &&
+            breakingStory(a))
+    ];
     if (fresh.isEmpty) return true;
     await notifications.initialize(settings: initSettings);
     final article = fresh.first;
@@ -76,7 +108,8 @@ void checkDriverNews() {
         body: article.title,
         notificationDetails: NotificationDetails(
             android: AndroidNotificationDetails(
-                'driver_news', 'Favorite driver news',
+                personal.isEmpty ? 'breaking_news' : 'driver_news',
+                personal.isEmpty ? 'Breaking news' : 'Favorite driver news',
                 importance: Importance.high,
                 priority: Priority.high,
                 styleInformation: BigTextStyleInformation(article.title))),
@@ -92,7 +125,12 @@ Future<void> setupAlerts() async {
   await notifications.initialize(
       settings: initSettings, onDidReceiveNotificationResponse: openAlert);
   await Workmanager().initialize(checkDriverNews);
+  await Workmanager().registerPeriodicTask(widgetJob, widgetJob,
+      frequency: const Duration(hours: 2),
+      existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
+      constraints: Constraints(networkType: NetworkType.connected));
   final prefs = await SharedPreferences.getInstance();
+  breakingEnabled.value = prefs.containsKey(breakingKey);
   alertsEnabled.value = prefs.containsKey(alertKey);
   final launch = await notifications.getNotificationAppLaunchDetails();
   if (launch?.didNotificationLaunchApp == true &&
@@ -107,21 +145,24 @@ Future<bool> permission() async =>
                 AndroidFlutterLocalNotificationsPlugin>()
             ?.requestNotificationsPermission() ==
         true;
-Future<void> toggleAlerts(bool value) async {
+Future<void> toggleAlerts(bool value, {bool breaking = false}) async {
+  final key = breaking ? breakingKey : alertKey;
   final prefs = await SharedPreferences.getInstance();
   if (value) {
     if (!await permission()) throw Exception('Notifications disabled');
     await Workmanager().registerPeriodicTask(job, job,
         frequency: const Duration(minutes: 30),
         constraints: Constraints(networkType: NetworkType.connected));
-    await prefs.setInt(alertKey, DateTime.now().millisecondsSinceEpoch);
+    await prefs.setInt(key, DateTime.now().millisecondsSinceEpoch);
   } else {
-    await prefs.remove(alertKey);
-    await prefs.remove('seenNews');
-    await Workmanager().cancelByUniqueName(job);
-    await notifications.cancel(id: 1);
+    await prefs.remove(key);
+    if (!prefs.containsKey(alertKey) && !prefs.containsKey(breakingKey)) {
+      await prefs.remove('seenNews');
+      await Workmanager().cancelByUniqueName(job);
+      await notifications.cancel(id: 1);
+    }
   }
-  alertsEnabled.value = value;
+  (breaking ? breakingEnabled : alertsEnabled).value = value;
 }
 
 Future<void> reminder(

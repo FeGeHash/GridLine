@@ -1,7 +1,5 @@
-import 'rewards_screen.dart';
 import 'pro_gallery.dart';
 import 'free_tour.dart';
-import 'package:flutter/foundation.dart';
 import 'duel_screen.dart';
 import 'guide.dart';
 import '../core/models/roster.dart';
@@ -30,132 +28,216 @@ class SettingsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('SETTINGS'),
+        title: const Text('SETTINGS',
+            style: TextStyle(
+                fontFamily: 'Montserrat',
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1.6)),
+        centerTitle: false,
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          // Appearance Section
-          _SettingsSectionHeader(title: 'Appearance', theme: theme),
-          const AppearanceSelector(),
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 16),
+      body: Theme(
+          data: theme.copyWith(
+              dividerTheme: const DividerThemeData(
+                  space: 2, thickness: 0, color: Colors.transparent),
+              cardTheme: CardThemeData(
+                  elevation: 0,
+                  margin: const EdgeInsets.symmetric(vertical: 4),
+                  clipBehavior: Clip.antiAlias,
+                  color: theme.colorScheme.surfaceContainer,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      side: BorderSide(
+                          color: theme.colorScheme.outlineVariant
+                              .withValues(alpha: .5)))),
+              listTileTheme: ListTileThemeData(
+                  iconColor: theme.colorScheme.primary,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
+                  titleTextStyle: theme.textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                  subtitleTextStyle: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant))),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Container(
+                  constraints: const BoxConstraints(minHeight: 100),
+                  margin: const EdgeInsets.only(bottom: 22),
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      image: const DecorationImage(
+                          image: AssetImage('assets/images/ring.png'),
+                          fit: BoxFit.cover,
+                          colorFilter: ColorFilter.mode(
+                              Colors.black45, BlendMode.darken))),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Row(children: [
+                          Container(
+                              width: 22,
+                              height: 3,
+                              color: theme.colorScheme.primary),
+                          const SizedBox(width: 8),
+                          const Text('GRIDLINE',
+                              style: TextStyle(
+                                  letterSpacing: 3,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 11,
+                                  color: Colors.white))
+                        ]),
+                        const SizedBox(height: 6),
+                        Text(
+                            context.watch<ProProvider>().isPro
+                                ? 'Pro membership'
+                                : 'Personalize your grid',
+                            style: const TextStyle(
+                                fontSize: 20,
+                                fontFamily: 'Montserrat',
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800))
+                      ])),
+              // Appearance Section
+              _SettingsSectionHeader(title: 'Appearance', theme: theme),
+              Card(
+                  child: ExpansionTile(
+                      leading: Icon(Icons.palette_outlined,
+                          color: theme.colorScheme.primary),
+                      title: const Text('Theme & colors'),
+                      subtitle: Text(context.watch<ThemeProvider>().followTeam
+                          ? 'Follow favorite team'
+                          : 'Custom color'),
+                      children: [
+                    SwitchListTile(
+                        title: const Text('Classic dashboard'),
+                        subtitle: const Text(
+                            'Boxed countdown and classic driver styling'),
+                        value: context.watch<ThemeProvider>().classic,
+                        onChanged: context.read<ThemeProvider>().setClassic),
+                    const AppearanceSelector()
+                  ])),
+              const SizedBox(height: 16),
+              const Divider(),
+              const SizedBox(height: 16),
 
-          // Favorites Section
-          _SettingsSectionHeader(title: 'Favorites', theme: theme),
-          const _FavoriteDriverSelector(),
-          const SizedBox(height: 8),
-          if (!context.watch<ThemeProvider>().followTeam)
-            const FavoriteTeamTile(),
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 16),
+              // Favorites Section
+              _SettingsSectionHeader(title: 'Favorites', theme: theme),
+              const _FavoriteDriverSelector(),
+              const SizedBox(height: 8),
+              if (!context.watch<ThemeProvider>().followTeam)
+                const Card(child: FavoriteTeamTile()),
+              const SizedBox(height: 16),
+              const Divider(),
+              const SizedBox(height: 16),
 
-          const RewardsTile(),
-          // PRO Section
-          _ProBannerCard(theme: theme),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-              icon: const Icon(Icons.photo_library_outlined),
-              onPressed: () => Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const ProGallery())),
-              label: const Text('Show Pro Features')),
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 16),
+              // PRO Section
+              _ProBannerCard(theme: theme),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                  icon: const Icon(Icons.photo_library_outlined),
+                  onPressed: () => Navigator.push(context,
+                      MaterialPageRoute(builder: (_) => const ProGallery())),
+                  label: const Text('Show Pro Features')),
+              const SizedBox(height: 16),
+              const Divider(),
+              const SizedBox(height: 16),
 
-          // PRO Features
-          _SettingsSectionHeader(title: 'PRO Features', theme: theme),
-          _ProFeatureTile(
-              title: 'Head to head',
-              subtitle: 'Compare any two drivers over shared races',
-              icon: Icons.compare_arrows,
-              theme: theme,
-              onTap: () => Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const DuelScreen()))),
-          _ProFeatureTile(
-            title: 'Advanced Statistics',
-            subtitle: 'Driver analytics, comparisons, historical data',
-            icon: Icons.analytics,
-            theme: theme,
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const StatisticsScreen()),
-              );
-            },
-          ),
-          _ProFeatureTile(
-              title: 'Historical seasons',
-              subtitle: 'Championships, year comparisons and race results',
-              icon: Icons.history,
-              theme: theme,
-              onTap: () => Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const SeasonArchive()))),
-          _ProFeatureTile(
-            title: 'Race Weekend PRO',
-            subtitle: 'Full schedule, session results, reminders',
-            icon: Icons.schedule,
-            theme: theme,
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const RaceWeekendScreen()),
-              );
-            },
-          ),
-          _ProFeatureTile(
-            title: 'News PRO',
-            subtitle: 'Filter stories by driver, team and more',
-            icon: Icons.bookmark,
-            theme: theme,
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => const Scaffold(
-                    appBar: null,
-                    body: SafeArea(
-                        child: Column(children: [
-                      Align(
-                          alignment: Alignment.centerLeft, child: BackButton()),
-                      Expanded(child: NewsScreen())
-                    ]))))),
-          ),
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 16),
+              // PRO Features
+              _SettingsSectionHeader(title: 'PRO Features', theme: theme),
+              _ProFeatureTile(
+                  title: 'Head to head',
+                  subtitle: 'Compare any two drivers over shared races',
+                  icon: Icons.compare_arrows,
+                  theme: theme,
+                  onTap: () => Navigator.push(context,
+                      MaterialPageRoute(builder: (_) => const DuelScreen()))),
+              _ProFeatureTile(
+                title: 'Advanced Statistics',
+                subtitle: 'Driver analytics, comparisons, historical data',
+                icon: Icons.analytics,
+                theme: theme,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const StatisticsScreen()),
+                  );
+                },
+              ),
+              _ProFeatureTile(
+                  title: 'Historical seasons',
+                  subtitle: 'Championships, year comparisons and race results',
+                  icon: Icons.history,
+                  theme: theme,
+                  onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const SeasonArchive()))),
+              _ProFeatureTile(
+                title: 'Race Weekend PRO',
+                subtitle: 'Full schedule, session results, reminders',
+                icon: Icons.schedule,
+                theme: theme,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                        builder: (_) => const RaceWeekendScreen()),
+                  );
+                },
+              ),
+              _ProFeatureTile(
+                title: 'News PRO',
+                subtitle: 'Filter stories by driver, team and more',
+                icon: Icons.bookmark,
+                theme: theme,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => const Scaffold(
+                        appBar: null,
+                        body: SafeArea(
+                            child: Column(children: [
+                          Align(
+                              alignment: Alignment.centerLeft,
+                              child: BackButton()),
+                          Expanded(child: NewsScreen())
+                        ]))))),
+              ),
+              const SizedBox(height: 16),
+              const Divider(),
+              const SizedBox(height: 16),
 
-          _SettingsSectionHeader(title: 'Help & privacy', theme: theme),
-          ListTile(
-              leading: Icon(Icons.play_circle_outline,
-                  color: theme.colorScheme.primary),
-              title: const Text('Replay tutorial'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => FreeTour.open(context)),
-          for (final item in Guide.values)
-            ListTile(
-                leading: Icon(item.icon, color: theme.colorScheme.primary),
-                title: Text(item.title),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                        builder: (_) => GuideScreen(item)))),
-          const Divider(),
-          // About Section
-          _SettingsSectionHeader(title: 'About', theme: theme),
-          _SettingsItem(
-            title: 'Version',
-            subtitle: '1.0.0',
-            theme: theme,
-          ),
-          _SettingsItem(
-            title: 'Data Provider',
-            subtitle: 'Jolpica F1 API (Free)',
-            theme: theme,
-          ),
-          // Debug PRO unlock (only visible in debug builds)
-          if (kDebugMode) _DebugProTile(theme: theme),
-          const SizedBox(height: 110),
-        ],
-      ),
+              _SettingsSectionHeader(title: 'Help & privacy', theme: theme),
+              ListTile(
+                  leading: Icon(Icons.play_circle_outline,
+                      color: theme.colorScheme.primary),
+                  title: const Text('Replay tutorial'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => FreeTour.open(context)),
+              for (final item in Guide.values)
+                ListTile(
+                    leading: Icon(item.icon, color: theme.colorScheme.primary),
+                    title: Text(item.title),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                            builder: (_) => GuideScreen(item)))),
+              const Divider(),
+              // About Section
+              _SettingsSectionHeader(title: 'About', theme: theme),
+              _SettingsItem(
+                title: 'Version',
+                subtitle: '1.1.0',
+                theme: theme,
+              ),
+              _SettingsItem(
+                title: 'Data Provider',
+                subtitle: 'Jolpica F1 API (Free)',
+                theme: theme,
+              ),
+              if (ProProvider.allowDevUnlock) _DebugProTile(theme: theme),
+              const SizedBox(height: 110),
+            ],
+          )),
     );
   }
 }
@@ -226,10 +308,18 @@ class _FavoriteDriverSelectorState extends State<_FavoriteDriverSelector> {
     teamName ??= extra?.constructorName;
     return Card(
       child: ListTile(
-        leading: Icon(
-          Icons.person,
-          color: theme.colorScheme.primary,
-        ),
+        leading: CircleAvatar(
+            backgroundColor: theme.colorScheme.primary.withValues(alpha: .14),
+            child: driverName == null
+                ? const Icon(Icons.person_outline)
+                : ClipOval(
+                    child: SizedBox.square(
+                        dimension: 40,
+                        child: FittedBox(
+                            fit: BoxFit.cover,
+                            alignment: Alignment.topCenter,
+                            child: ImageResolver.heroPortrait(
+                                favorites.favoriteDriverId!, driverName))))),
         title: const Text('Favorite Driver'),
         subtitle: Text(
           driverName != null
@@ -271,7 +361,7 @@ class DriverPicker extends StatelessWidget {
         (id == "ocon" && standings.any((row) => row.driverId == "camara")));
     final groups = [
       current,
-      for (final roster in [reserveRoster, testRoster])
+      for (final roster in [reserveRoster, testRoster, f2Roster])
         {
           for (final entry in roster.entries)
             entry.key: ('${entry.value.$1} ${entry.value.$2}', entry.value.$3)
@@ -282,7 +372,7 @@ class DriverPicker extends StatelessWidget {
         child: FractionallySizedBox(
             heightFactor: onPicked == null ? .82 : 1,
             child: DefaultTabController(
-                length: 3,
+                length: groups.length,
                 child: Column(children: [
                   Padding(
                       padding: const EdgeInsets.fromLTRB(20, 12, 8, 2),
@@ -305,7 +395,8 @@ class DriverPicker extends StatelessWidget {
                       tabs: const [
                         Tab(text: 'CURRENT'),
                         Tab(text: 'RESERVE'),
-                        Tab(text: 'TEST')
+                        Tab(text: 'TEST'),
+                        Tab(text: 'F2')
                       ]),
                   Expanded(
                       child: TabBarView(children: [
@@ -551,7 +642,7 @@ class _SettingsItem extends StatelessWidget {
   }
 }
 
-/// Debug-only tile to unlock PRO without payment (testing only)
+/// Available only in debug and explicitly opted-in private builds.
 class _DebugProTile extends StatelessWidget {
   final ThemeData theme;
 
@@ -566,12 +657,16 @@ class _DebugProTile extends StatelessWidget {
       child: ListTile(
         leading: Icon(Icons.bug_report, color: theme.colorScheme.error),
         title: Text(
-          proProvider.isDevUnlock
-              ? 'PRO Unlocked (DEV)'
-              : 'Unlock PRO (DEV MODE)',
+          ProProvider.privateBuild
+              ? 'Private Pro'
+              : proProvider.isDevUnlock
+                  ? 'PRO Unlocked (DEV)'
+                  : 'Unlock PRO (DEV MODE)',
           style: TextStyle(color: theme.colorScheme.error),
         ),
-        subtitle: const Text('Testing only — remove before release'),
+        subtitle: const Text(ProProvider.privateBuild
+            ? 'Saved on this device'
+            : 'Testing only — remove before release'),
         trailing: proProvider.isDevUnlock
             ? TextButton(
                 onPressed: () => proProvider.lockPro(),

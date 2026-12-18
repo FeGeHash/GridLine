@@ -4,6 +4,13 @@ import 'package:flutter/material.dart';
 class ImageResolver {
   // Transparent Formula 1 driver portraits, framed at the shoulders.
   static Widget heroPortrait(String id, String name) {
+    if (id.startsWith('f2_'))
+      return Image.asset('assets/images/$id.webp',
+          width: 200,
+          height: 200,
+          fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
+          semanticLabel: name);
     final key = id.toLowerCase().split('_').last;
     if (key == 'leclerc') {
       return Image.asset('assets/images/leclerc_hero.png',
@@ -36,7 +43,16 @@ class ImageResolver {
       'verstappen'
     };
     if (!portraits.contains(key))
-      return SizedBox(width:145,height:170,child:Center(child:Text(name.split(' ').map((part)=>part[0]).take(2).join(),style:const TextStyle(fontWeight:FontWeight.w900,fontStyle:FontStyle.italic,fontSize:76,color:Colors.white38))));
+      return SizedBox(
+          width: 145,
+          height: 170,
+          child: Center(
+              child: Text(name.split(' ').map((part) => part[0]).take(2).join(),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontStyle: FontStyle.italic,
+                      fontSize: 76,
+                      color: Colors.white38))));
     return Image.asset('assets/images/drivers/$key.webp',
         width: 216,
         height: 198,
@@ -64,7 +80,29 @@ class ImageResolver {
   };
 
   /// Get team image path from team name
+  static String? teamAsset(String name) {
+    final key = name.toLowerCase().replaceAll(RegExp('[^a-z]'), '');
+    return const {
+      'redbull': 'redbullracing',
+      'redbullracing': 'redbullracing',
+      'rb': 'racingbulls',
+      'racingbulls': 'racingbulls',
+      'haas': 'haasf1team',
+      'haasf1team': 'haasf1team',
+      'astonmartin': 'astonmartin',
+      'mercedes': 'mercedes',
+      'audi': 'audi',
+      'cadillac': 'cadillac',
+      'alpine': 'alpine',
+      'williams': 'williams',
+      'mclaren': 'mclaren',
+      'ferrari': 'ferrari'
+    }[key];
+  }
+
   static String? getTeamImagePath(String teamName) {
+    final logo = teamAsset(teamName);
+    if (logo != null) return 'assets/images/teams/$logo.webp';
     final key = teamName.toLowerCase().trim().replaceAll(' ', '_');
     if (const {'mercedes', 'red_bull', 'ferrari', 'mclaren'}.contains(key))
       return 'assets/images/badge_$key.png';
@@ -75,11 +113,14 @@ class ImageResolver {
   static Widget teamImage(String teamName,
       {double? width, double? height, BoxFit fit = BoxFit.contain}) {
     final path = getTeamImagePath(teamName);
-    final fallback = SizedBox(width: width, height: height, child: FittedBox(child: Icon(Icons.flag_outlined)));
+    final fallback = SizedBox(
+        width: width,
+        height: height,
+        child: FittedBox(child: Icon(Icons.flag_outlined)));
     if (path == null) return fallback;
     return Image.asset(
       path,
-      cacheWidth: 180,
+      filterQuality: FilterQuality.high,
       width: width,
       height: height,
       fit: fit,

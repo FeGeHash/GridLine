@@ -1,3 +1,4 @@
+import 'package:gridline/core/theme/theme_data.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:flutter/material.dart';
@@ -65,8 +66,47 @@ void main() {
                   data: MediaQuery.of(c).copyWith(disableAnimations: reduce),
                   child: child!),
               home: home));
+  if (ProProvider.privateBuild) {
+    testWidgets('Private Pro can be enabled and locked across launches',
+        (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await t.pumpWidget(app(const SettingsScreen(), reduce: true));
+      await t.pumpAndSettle();
+      await t.scrollUntilVisible(find.text('Private Pro'), 350,
+          scrollable: find.byType(Scrollable).first);
+      final pro = t.element(find.byType(SettingsScreen)).read<ProProvider>();
+      expect(pro.isPro, isFalse);
+      await t.tap(find.text('Unlock'));
+      await t.pumpAndSettle();
+      expect(pro.isDevUnlock, isTrue);
+      final reopened = ProProvider();
+      await reopened.initialize();
+      expect(reopened.isPro, isTrue);
+      reopened.dispose();
+      await t.tap(find.text('Lock'));
+      await t.pumpAndSettle();
+      expect(pro.isPro, isFalse);
+      final locked = ProProvider();
+      await locked.initialize();
+      expect(locked.isPro, isFalse);
+      locked.dispose();
+    });
+  }
+  test('Carbon Red is the default and saved palettes are respected', () async {
+    final theme = ThemeProvider();
+    await Future<void>.delayed(Duration.zero);
+    expect(theme.currentTheme, GridLineTheme.carbonRed);
+    expect(theme.followTeam, isFalse);
+    expect(theme.accentFor('mercedes'), isNull);
+    await theme.setTheme(GridLineTheme.apex);
+    final restored = ThemeProvider();
+    await Future<void>.delayed(Duration.zero);
+    expect(restored.currentTheme, GridLineTheme.apex);
+  });
   test('Fixed colors survive restart and switching back to team mode',
       () async {
+    SharedPreferences.setMockInitialValues({'followTeam': true});
     final initial = ThemeProvider();
     await Future<void>.delayed(Duration.zero);
     final mercedes = initial.accentFor('mercedes');

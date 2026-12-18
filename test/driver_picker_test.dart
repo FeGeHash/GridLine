@@ -65,6 +65,21 @@ void main() {
     await tester.tap(find.text('Dino Beganovic'));
     await tester.pumpAndSettle();
     expect(favorites.favoriteDriverId, 'beganovic');
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('F2'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Alexander Dunne'), 160,
+        scrollable: find
+            .descendant(
+                of: find.byType(ListView), matching: find.byType(Scrollable))
+            .last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alexander Dunne'));
+    await tester.pumpAndSettle();
+    expect(favorites.favoriteDriverId, 'f2_aledun01');
+    expect(DriversProvider().getDriverById('f2_aledun01')?.constructorName,
+        'Rodin Motorsport');
     expect(DriversProvider().getDriverById('beganovic')?.constructorName,
         'Ferrari');
   });

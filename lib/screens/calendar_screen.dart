@@ -8,6 +8,7 @@ import '../core/models/race.dart';
 import '../core/providers/races_provider.dart';
 import '../core/theme/dashboard.dart';
 import 'race_weekend_screen.dart';
+import 'series.dart';
 
 String raceKey(Race race) => '${race.season}/${race.round}';
 
@@ -22,6 +23,7 @@ class _CalendarState extends State<SeasonCalendar> {
   static const key = 'saved_races';
   Set<String>? saved;
   bool utc = false;
+  bool f2=false;
   String filter = 'All';
   @override
   void initState() {
@@ -73,8 +75,17 @@ class _CalendarState extends State<SeasonCalendar> {
     return Scaffold(
         appBar: AppBar(
             automaticallyImplyLeading: !widget.inTour,
-            title: const FittedBox(child: Text('Race calendar')),
-            actions: [
+            title: FittedBox(
+                child: Row(children: [
+              Container(
+                  width: 4,
+                  height: 19,
+                  color: Theme.of(context).colorScheme.primary),
+              const SizedBox(width: 10),
+              const Text('Race calendar')
+            ])),
+            bottom: widget.inTour?null:SeriesSwitch(f2,(v)=>setState(()=>f2=v)),
+            actions: f2?[]:[
               IconButton(
                   tooltip: 'Map & flag credits',
                   icon: const Icon(Icons.info_outline, size: 19),
@@ -95,14 +106,16 @@ class _CalendarState extends State<SeasonCalendar> {
                   label: Text(utc ? 'UTC' : 'Local'),
                   onPressed: () => setState(() => utc = !utc))
             ]),
-        body: SafeArea(
+        body: f2?const F2Calendar():SafeArea(
             child: Center(
                 child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 580),
                     child: Column(children: [
                       Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 10, horizontal: 14),
                           child: SegmentedButton<String>(
+                              expandedInsets: EdgeInsets.zero,
                               showSelectedIcon: false,
                               segments: [
                                 for (final f in ['All', 'Sprints', 'Saved'])
@@ -115,7 +128,7 @@ class _CalendarState extends State<SeasonCalendar> {
                         Padding(
                             padding: const EdgeInsets.only(bottom: 10),
                             child: Text(
-                                '${data.races.first.season}   /   ${rows.length} rounds   •   ${utc ? "UTC" : "Phone time"}',
+                                '${data.races.first.season}   /   ${rows.length} ${rows.length == 1 ? 'round' : 'rounds'}   •   ${utc ? "UTC" : "Phone time"}',
                                 style: const TextStyle(color: Colors.white70))),
                       if (data.isLoading || saved == null)
                         const LinearProgressIndicator()
@@ -264,15 +277,9 @@ class _RaceTile extends StatelessWidget {
         child: Material(
             color: Colors.transparent,
             clipBehavior: Clip.antiAlias,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(16),
             child: Ink(
-                decoration: next
-                    ? dashboardPanel(color)
-                    : BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: Colors.white12),
-                        gradient: const LinearGradient(
-                            colors: [Color(0xff17191f), Color(0xff0d0e13)])),
+                decoration: raceSurface(context, highlight: next),
                 child: InkWell(
                     onTap: onTap,
                     child: Padding(
@@ -312,6 +319,8 @@ class _RaceTile extends StatelessWidget {
                                 const SizedBox(height: 8),
                                 Text(race.raceName,
                                     style: const TextStyle(
+                                        fontFamily: 'Montserrat',
+                                        letterSpacing: -.4,
                                         fontSize: 16,
                                         fontWeight: FontWeight.w800)),
                                 const SizedBox(height: 4),
